@@ -27,7 +27,7 @@ Follow the [quickstart](docs/quickstart.md) to declare a law, generate Lean, wri
 | Example | Techniques |
 | --- | --- |
 | [Bootstrapping go-lean (ongoing)](docs/bootstrap.md) | Modeling the subset checker and IR construction, with Lean laws over compiler internals |
-| [c_subset_to_wasm](examples/proven/c_subset_to_wasm/README.md) | Opt-in C compiler with checked pass simulations and named Wasm exports |
+| [C subset to WebAssembly](examples/proven/c_subset_to_wasm/README.md) | Partial CompCert port with Clight and Cminor in Go, a Wasm backend, and composed Lean proofs |
 | [Stack-machine compiler](examples/proven/stack_machine_compiler/README.md) | Early-stopping folds, boxed recursion, and compiler correctness |
 | [Ten-pin bowling](examples/proven/bowling/README.md) | Value-state transitions, list folds, and refinement against scoring rules |
 | [Grid game](examples/proven/grid_game/README.md) | Finite step checks and induction over arbitrary move histories |

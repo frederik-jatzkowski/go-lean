@@ -1,0 +1,9 @@
+/.lake/
+/.agents/skills/go-lean/
+/lake-manifest.json
+/internal/ir/ir.lean
+/internal/ir/lean.gen.go
+/internal/passes/clight2cminor/clight2cminor.lean
+/internal/passes/cminor2wasm/cminor2wasm.lean
+/internal/passes/cminor2wasm/lean.gen.go
+/fib.wasm

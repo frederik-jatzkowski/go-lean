@@ -1,0 +1,78 @@
+name = "goLeanWorkspace"
+defaultTargets = ["lean_core", "GoLeanProofs", "IRSpecs"]
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "GoLeanProofs"
+srcDir = "."
+roots = [
+  "internal.ir.Termination",
+  # BEGIN go-lean managed roots
+  'internal.ir.ir',
+  'internal.passes.clight2cminor.clight2cminor',
+  'internal.passes.cminor2wasm.cminor2wasm',
+  # END go-lean managed roots
+]
+
+[[lean_lib]]
+name = "lean_core"
+srcDir = "."
+roots = ["lean_core.Values", "lean_core.Memory", "lean_core.MemoryLemmas"]
+
+[[lean_lib]]
+name = "IRSpecs"
+srcDir = "."
+roots = [
+  "internal.passes.clight2cminor.lean.Spec",
+  "internal.passes.cminor2wasm.lean.Spec",
+  "lean_core.Contracts.ClightToCminor",
+  "lean_core.Contracts.CminorToWasm",
+  "lean_core.Contracts.CheckedCompiler",
+  "test.lean_composition.MainTheorem",
+  "lean_core.ImpByteLemmas",
+  "lean_core.WasmMemoryLemmas",
+  "lean_core.SimulationLemmas",
+  "internal.passes.clight2cminor.lean.Invariants",
+  "internal.passes.clight2cminor.lean.Layout",
+  "internal.passes.clight2cminor.lean.Regions",
+  "internal.passes.clight2cminor.lean.Eval",
+  "internal.passes.clight2cminor.lean.Store",
+  "internal.passes.clight2cminor.lean.Allocation",
+  "internal.passes.clight2cminor.lean.Frames",
+  "internal.passes.clight2cminor.lean.SimulationRel",
+  "internal.passes.clight2cminor.lean.SimulationStep",
+  "internal.passes.clight2cminor.lean.Target",
+  "internal.passes.clight2cminor.lean.Proofs",
+  "internal.passes.cminor2wasm.lean.Invariants",
+  "internal.passes.cminor2wasm.lean.Labels",
+  "internal.passes.cminor2wasm.lean.Locals",
+  "internal.passes.cminor2wasm.lean.Pages",
+  "internal.passes.cminor2wasm.lean.Pointers",
+  "internal.passes.cminor2wasm.lean.Proofs",
+  "internal.passes.cminor2wasm.lean.Module",
+  "internal.passes.cminor2wasm.lean.Initial",
+  "internal.passes.cminor2wasm.lean.FrameClear",
+  "internal.passes.cminor2wasm.lean.FrameLoop",
+  "internal.passes.cminor2wasm.lean.FrameEntry",
+  "internal.passes.cminor2wasm.lean.ExpressionCode",
+  "internal.passes.cminor2wasm.lean.Expressions",
+  "internal.passes.cminor2wasm.lean.Arguments",
+  "internal.passes.cminor2wasm.lean.Control",
+  "internal.passes.cminor2wasm.lean.MemoryCorrespondence",
+  "internal.passes.cminor2wasm.lean.Store",
+  "internal.passes.cminor2wasm.lean.Conditionals",
+  "internal.passes.cminor2wasm.lean.FrameAgreement",
+  "internal.passes.cminor2wasm.lean.LocalAgreement",
+  "internal.passes.cminor2wasm.lean.CallReturn",
+  "internal.passes.cminor2wasm.lean.SimulationRel",
+  "internal.passes.cminor2wasm.lean.InitialAgreement",
+  "internal.passes.cminor2wasm.lean.SimulationStep",
+  "internal.passes.cminor2wasm.lean.SimulationCall",
+  "internal.passes.cminor2wasm.lean.SimulationReturn",
+  "internal.passes.cminor2wasm.lean.Simulation",
+  "internal.passes.clight2cminor.lean.Bridge",
+  "internal.passes.cminor2wasm.lean.Bridge",
+  "test.spec_eval.Imp",
+  "test.spec_eval.Wasm",
+  "test.e2e.Bridge",
+]

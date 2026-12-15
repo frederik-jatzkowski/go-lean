@@ -29,10 +29,10 @@ func checkedTypeEdges(t CheckedType, direct bool, tail lean.List[CheckedTypeEdge
 			nextDirect := direct && (first.Kind == RecordShape || first.Kind == EnumShape)
 			return checkedTypeEdges(first, nextDirect, tail)
 		}
-		if t.Curated == CuratedMap {
+		if t.Curated == CuratedMap || t.Curated == CuratedResult {
 			if t.Second.IsSome() {
-				keys := checkedTypeEdges(first, false, tail)
-				return checkedTypeEdges(t.Second.Get(), false, keys)
+				firstEdges := checkedTypeEdges(first, false, tail)
+				return checkedTypeEdges(t.Second.Get(), false, firstEdges)
 			}
 		}
 		return checkedTypeEdges(first, false, tail)

@@ -43,6 +43,24 @@ func PrimitiveFromOperation(op loaded.PrimitiveOp, t Type, args lean.Array[Expr]
 	if op == loaded.OpOptionUnwrapOr {
 		return primitiveExpr(NewPrimitiveOptionUnwrapOr(OptionUnwrapOr{Option: first, Fallback: second}))
 	}
+	if op == loaded.OpMakeOk {
+		return resultOkExpr(t, first)
+	}
+	if op == loaded.OpMakeErr {
+		return primitiveExpr(NewPrimitiveMakeErr(MakeErr{Type: t, Failure: first}))
+	}
+	if op == loaded.OpResultIsOk {
+		return primitiveExpr(NewPrimitiveResultIsOk(ResultIsOk{Result: first}))
+	}
+	if op == loaded.OpResultIsErr {
+		return primitiveExpr(NewPrimitiveResultIsErr(ResultIsErr{Result: first}))
+	}
+	if op == loaded.OpResultValue {
+		return primitiveExpr(NewPrimitiveResultValue(ResultValue{Result: first}))
+	}
+	if op == loaded.OpResultError {
+		return primitiveExpr(NewPrimitiveResultError(ResultError{Result: first}))
+	}
 	if op == loaded.OpBoxRead {
 		return primitiveExpr(NewPrimitiveBoxRead(BoxRead{Box: first, Fallback: fallback}))
 	}
@@ -110,6 +128,10 @@ func PrimitiveFromOperation(op loaded.PrimitiveOp, t Type, args lean.Array[Expr]
 		return primitiveExpr(NewPrimitiveBitVecToUint64(BitVecToUint64{Bits: first}))
 	}
 	return Expr{}
+}
+
+func resultOkExpr(t Type, value Expr) Expr {
+	return primitiveExpr(NewPrimitiveMakeOk(MakeOk{Type: t, Value: value}))
 }
 
 // ScalarFromLoaded constructs the IR type for a supported Go scalar.
@@ -211,6 +233,9 @@ func CuratedTypeFromArguments(kind loaded.CuratedType, first Type, second Type) 
 	}
 	if kind == loaded.CuratedBox {
 		return NewTypeBoxType(BoxType{Element: first})
+	}
+	if kind == loaded.CuratedResult {
+		return NewTypeResultType(ResultType{Value: first, Failure: second})
 	}
 	return Type{}
 }

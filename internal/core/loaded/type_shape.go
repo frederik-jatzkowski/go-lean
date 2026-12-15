@@ -25,6 +25,7 @@ const (
 	CuratedBitVec
 	CuratedList
 	CuratedFoldControl
+	CuratedResult
 )
 
 type TypeShape struct {
@@ -64,6 +65,9 @@ func classifyCuratedType(name string) CuratedType {
 	}
 	if name == "FoldControl" {
 		return CuratedFoldControl
+	}
+	if name == "Result" {
+		return CuratedResult
 	}
 	return UnknownCuratedType
 }

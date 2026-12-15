@@ -58,7 +58,7 @@ func visitZeroType(w zeroWalk, frame zeroFrame, rest lean.Array[zeroFrame]) zero
 	}
 	entry := w.Program.LookupObject(t.Object).UnwrapOr(emptyLoadedObject())
 	if entry.Package == Curated {
-		if entry.Name == "FoldControl" {
+		if entry.Name == "FoldControl" || entry.Name == "Result" {
 			return w.withStack(rest.Push(enterZeroType(t.Args.Get(0).UnwrapOr(0))))
 		}
 		return w.withStack(rest)

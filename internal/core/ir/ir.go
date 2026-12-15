@@ -1,10 +1,10 @@
 // Package ir defines the closed, typed representation consumed by Lean emission.
 //
-//golean:generate:enum Type { MissingType default, ScalarType, RecordType, EnumTypeRef, ArrayType, ByteArrayType, MapType, SetType, OptionType, BitVecType, ListType, FoldControlType, BoxType }
+//golean:generate:enum Type { MissingType default, ScalarType, RecordType, EnumTypeRef, ArrayType, ByteArrayType, MapType, SetType, OptionType, BitVecType, ListType, FoldControlType, BoxType, ResultType }
 //golean:generate:enum Expr { MissingExpr default, Constant, Local, Let, If, Join, Jump, Unary, Binary, FieldRead, FoldStateRead, FoldStopRead, StructLiteral, Constructor, Match, Call, AbstractCall, PrimitiveExpr, FoldExpr, FoldControlLiteral }
 //golean:generate:enum Declaration { MissingDeclaration default, Struct, Enum, Mutual, TypeAlias, NamedConstant, Function, Contract }
 //golean:generate:enum MutualMember { MutualRecord default, MutualEnum }
-//golean:generate:enum Primitive { MissingPrimitive default, EmptyValue, MakeSome, MakeNone, ListNil, ListCons, ListIsEmpty, OptionIsSome, OptionUnwrapOr, BoxRead, ArrayPush, ByteArrayPush, ArrayPop, ArrayGet, ByteArrayGet, BitVecGet, ArraySet, ByteArraySet, BitVecSet, CollectionSize, ByteArrayExtract, MapFind, MapContains, MapInsert, MapErase, SetContains, SetInsert, SetErase, MakeBitVec, BitVecWidth, BitVecToUint64 }
+//golean:generate:enum Primitive { MissingPrimitive default, EmptyValue, MakeSome, MakeNone, ListNil, ListCons, ListIsEmpty, OptionIsSome, OptionUnwrapOr, BoxRead, ArrayPush, ByteArrayPush, ArrayPop, ArrayGet, ByteArrayGet, BitVecGet, ArraySet, ByteArraySet, BitVecSet, CollectionSize, ByteArrayExtract, MapFind, MapContains, MapInsert, MapErase, SetContains, SetInsert, SetErase, MakeBitVec, BitVecWidth, BitVecToUint64, MakeOk, MakeErr, ResultIsOk, ResultIsErr, ResultValue, ResultError }
 //golean:generate:enum Fold { CountFold default, CountUntilFold, ListFold, ListUntilFold }
 //golean:generate:enum FoldStep { DirectStep default, AbstractStep }
 //golean:verify emptyValueKeepsType : ∀ t : «Type»,
@@ -49,6 +49,7 @@ const (
 	FoldControl
 	Box
 	EnumType
+	Result
 )
 
 type MissingType struct{}
@@ -64,6 +65,7 @@ type BitVecType struct{}
 type ListType struct{ Element Type }
 type FoldControlType struct{ Element Type }
 type BoxType struct{ Element Type }
+type ResultType struct{ Value, Failure Type }
 
 type Field struct {
 	Name string
@@ -264,6 +266,18 @@ type ListCons struct{ Head, Tail Expr }
 type ListIsEmpty struct{ Items Expr }
 type OptionIsSome struct{ Option Expr }
 type OptionUnwrapOr struct{ Option, Fallback Expr }
+type MakeOk struct {
+	Type  Type
+	Value Expr
+}
+type MakeErr struct {
+	Type    Type
+	Failure Expr
+}
+type ResultIsOk struct{ Result Expr }
+type ResultIsErr struct{ Result Expr }
+type ResultValue struct{ Result Expr }
+type ResultError struct{ Result Expr }
 type BoxRead struct{ Box, Fallback Expr }
 type ArrayPush struct{ Array, Value Expr }
 type ByteArrayPush struct{ Bytes, Value Expr }
@@ -321,6 +335,8 @@ func (t Type) Kind() Kind {
 		return FoldControl
 	case BoxType:
 		return Box
+	case ResultType:
+		return Result
 	}
 	return 0
 }

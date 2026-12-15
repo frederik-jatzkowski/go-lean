@@ -16,6 +16,7 @@ Use immutable local initializers, fully keyed value literals, conditionals, earl
 | Generated enums | Lean inductives with one constructor per declared payload type. |
 | `lean.Array[T]`, `lean.ByteArray` | `Array` and `ByteArray`. Out-of-bounds reads return `None`, and out-of-bounds updates preserve the input. |
 | `lean.List[T]`, `lean.Option[T]` | `List` and `Option`. |
+| `lean.Result[T, E]` | `Except E T`. Use `lean.Ok[T, E](value)` and `lean.Err[T, E](failure)` to construct results. `IsOk()` and `IsErr()` inspect the branch, and `Value()` and `Error()` return `lean.Option` payloads. The Go zero value succeeds with the zero value of `T`. |
 | `lean.OrderedMap[K,V]`, `lean.OrderedSet[K]` | `Std.TreeMap` and `Std.TreeSet`. |
 | `lean.Box[T]` | `Option`. Reading an empty box with `Get()` returns the modeled Go zero value. |
 | `lean.BitVec` | A width paired with a bit vector of that width. Widths above 64 yield `None`. Index zero is the least significant bit. |

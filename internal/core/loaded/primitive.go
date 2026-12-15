@@ -32,6 +32,12 @@ const (
 	OpMakeBitVec
 	OpBitVecWidth
 	OpBitVecToUint64
+	OpMakeOk
+	OpMakeErr
+	OpResultIsOk
+	OpResultIsErr
+	OpResultValue
+	OpResultError
 )
 
 // CuratedConstructor identifies an allowed package-level constructor.
@@ -55,6 +61,12 @@ func CuratedConstructor(name string) PrimitiveOp {
 	}
 	if name == "NewBitVec" {
 		return OpMakeBitVec
+	}
+	if name == "Ok" {
+		return OpMakeOk
+	}
+	if name == "Err" {
+		return OpMakeErr
 	}
 	return 0
 }
@@ -136,6 +148,20 @@ func CuratedMethod(receiver string, name string) PrimitiveOp {
 		}
 		if name == "UnwrapOr" {
 			return OpOptionUnwrapOr
+		}
+	}
+	if receiver == "Result" {
+		if name == "IsOk" {
+			return OpResultIsOk
+		}
+		if name == "IsErr" {
+			return OpResultIsErr
+		}
+		if name == "Value" {
+			return OpResultValue
+		}
+		if name == "Error" {
+			return OpResultError
 		}
 	}
 	if receiver == "List" {

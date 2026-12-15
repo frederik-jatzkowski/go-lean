@@ -66,6 +66,18 @@ func (r renderer) primitive(value ir.Primitive) string {
 		return call("Option.isSome", r.expr(v.Option))
 	case ir.OptionUnwrapOr:
 		return call("Option.getD", r.expr(v.Option), r.expr(v.Fallback))
+	case ir.MakeOk:
+		return as(v.Type, call("Except.ok", r.expr(v.Value)))
+	case ir.MakeErr:
+		return as(v.Type, call("Except.error", r.expr(v.Failure)))
+	case ir.ResultIsOk:
+		return call("Option.isSome", call("Except.toOption", r.expr(v.Result)))
+	case ir.ResultIsErr:
+		return call("Option.isNone", call("Except.toOption", r.expr(v.Result)))
+	case ir.ResultValue:
+		return call("Except.toOption", r.expr(v.Result))
+	case ir.ResultError:
+		return "(match " + r.expr(v.Result) + " with | .ok _ => _root_.Option.none | .error failure => _root_.Option.some failure)"
 	case ir.BoxRead:
 		return call("Option.getD", r.expr(v.Box), r.expr(v.Fallback))
 	case ir.ArrayPush:

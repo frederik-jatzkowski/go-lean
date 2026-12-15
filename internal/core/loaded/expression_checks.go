@@ -38,7 +38,7 @@ type CompositeKind uint8
 const (
 	CompositeRecord CompositeKind = iota
 	CompositeEmpty
-	CompositeEnumZero
+	CompositeZero
 	CompositeFoldControl
 )
 
@@ -56,9 +56,12 @@ func (p Program) CheckComposite(id TypeID, shape CheckedType, pos string, size u
 	if shape.Kind == EnumShape {
 		if size != 0 {
 			issue := Diagnostic{Code: NonEmptyEnumLiteral, Pos: pos, Detail: ""}
-			return CompositeCheck{Kind: CompositeEnumZero, Fields: lean.Array[ObjectID]{}, Diagnostic: issue}
+			return CompositeCheck{Kind: CompositeZero, Fields: lean.Array[ObjectID]{}, Diagnostic: issue}
 		}
-		return CompositeCheck{Kind: CompositeEnumZero, Fields: lean.Array[ObjectID]{}, Diagnostic: validDiagnostic()}
+		return CompositeCheck{Kind: CompositeZero, Fields: lean.Array[ObjectID]{}, Diagnostic: validDiagnostic()}
+	}
+	if shape.Kind == CuratedShape && shape.Curated == CuratedResult && size == 0 {
+		return CompositeCheck{Kind: CompositeZero, Fields: lean.Array[ObjectID]{}, Diagnostic: validDiagnostic()}
 	}
 	if shape.Kind == CuratedShape && shape.Curated != CuratedFoldControl && size == 0 {
 		return CompositeCheck{Kind: CompositeEmpty, Fields: lean.Array[ObjectID]{}, Diagnostic: validDiagnostic()}

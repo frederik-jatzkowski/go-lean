@@ -10,6 +10,7 @@ const (
 	wrapZeroRecord
 	wrapZeroFold
 	cacheZeroNamed
+	wrapZeroResult
 )
 
 type zeroFrame struct {
@@ -97,6 +98,9 @@ func AdvanceZero(w ZeroWalk) ZeroTransition {
 		stop := NewExprConstant(Constant{Type: NewTypeScalarType(ScalarType{Scalar: Bool}), Value: "false"})
 		return rest.withValue(NewExprFoldControlLiteral(FoldControlLiteral{State: w.Value, Stop: stop})).next()
 	}
+	if frame.Frame.Step == wrapZeroResult {
+		return rest.withValue(resultOkExpr(frame.Frame.Type, w.Value)).next()
+	}
 	if frame.Frame.Step == cacheZeroNamed {
 		return rest.saveZero(frame.Frame.Symbol).next()
 	}
@@ -113,6 +117,10 @@ func (w ZeroWalk) visitZeroType(t Type) ZeroTransition {
 		frame := zeroFrame{Step: wrapZeroFold, Type: Type{}, Symbol: Symbol{Package: "", Name: ""},
 			Variant: "", Fields: lean.Array[Field]{}, Results: lean.Array[Expr]{}, Index: 0}
 		return w.push(frame).push(zeroVisit(form.Element)).next()
+	case ResultType:
+		frame := zeroFrame{Step: wrapZeroResult, Type: t, Symbol: Symbol{Package: "", Name: ""},
+			Variant: "", Fields: lean.Array[Field]{}, Results: lean.Array[Expr]{}, Index: 0}
+		return w.push(frame).push(zeroVisit(form.Value)).next()
 	case ScalarType:
 		return w.withValue(NewExprConstant(Constant{Type: t, Value: scalarZero(form.Scalar)})).next()
 	case MissingType:

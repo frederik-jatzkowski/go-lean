@@ -59,6 +59,10 @@ func NewTypeBoxType(value BoxType) Type {
 	return Type{payload: value}
 }
 
+func NewTypeResultType(value ResultType) Type {
+	return Type{payload: value}
+}
+
 func (value Type) Case() interface{} {
 	var empty interface{}
 	if value.payload == empty {
@@ -356,6 +360,30 @@ func NewPrimitiveBitVecWidth(value BitVecWidth) Primitive {
 }
 
 func NewPrimitiveBitVecToUint64(value BitVecToUint64) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveMakeOk(value MakeOk) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveMakeErr(value MakeErr) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveResultIsOk(value ResultIsOk) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveResultIsErr(value ResultIsErr) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveResultValue(value ResultValue) Primitive {
+	return Primitive{payload: value}
+}
+
+func NewPrimitiveResultError(value ResultError) Primitive {
 	return Primitive{payload: value}
 }
 

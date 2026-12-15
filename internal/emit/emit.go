@@ -114,6 +114,8 @@ func renderType(t ir.Type, mutual map[ir.Symbol]bool) string {
 		return "(_root_.Std.TreeSet " + renderType(t.Key, mutual) + " _root_.Ord.compare)"
 	case ir.OptionType:
 		return "(_root_.Option " + renderType(t.Element, mutual) + ")"
+	case ir.ResultType:
+		return "(_root_.Except " + renderType(t.Failure, mutual) + " " + renderType(t.Value, mutual) + ")"
 	case ir.BoxType:
 		return "(_root_.Option " + renderType(t.Element, mutual) + ")"
 	case ir.ListType:

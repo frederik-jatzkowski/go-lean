@@ -47,7 +47,7 @@ func (w ExprWalk) prepareLiteral(e Expression, literal CompositeExpr) ExprTransi
 	if checked.Diagnostic.Code != Valid {
 		return w.reject(checked.Diagnostic)
 	}
-	if checked.Kind == CompositeEnumZero {
+	if checked.Kind == CompositeZero {
 		return w.appendExpression(recipe(CheckedZero, w.Shape, 0, "", 0, false, lean.Array[CheckedExprID]{})).more()
 	}
 	if checked.Kind == CompositeEmpty {

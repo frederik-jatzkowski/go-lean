@@ -187,8 +187,7 @@ func emptyCheckedFunction() loaded.CheckedFunction {
 
 func emptyCheckedContract() loaded.CheckedContractDeclaration {
 	return loaded.CheckedContractDeclaration{Caller: 0, Callee: 0, Assumptions: lean.Array[loaded.Proposition]{},
-		Signature: loaded.CheckedContract{Params: lean.List[loaded.ScalarKind]{}, Result: loaded.NotScalar,
-			Diagnostic: typeDiagnostic()}}
+		Signature: loaded.CheckedContract{Params: lean.Array[loaded.CheckedType]{}, Result: emptyExpressionType()}}
 }
 
 type checkedGroup struct {
@@ -227,7 +226,7 @@ func emitCheckedDeclaration(context namedIR, value loaded.CheckedDeclaration) de
 		return emitCheckedFunction(context, symbol, value.Function.UnwrapOr(emptyCheckedFunction()))
 	}
 	contract := value.Contract.UnwrapOr(emptyCheckedContract())
-	item := ContractFromChecked(modeledSymbol(source, contract.Caller), modeledSymbol(source, contract.Callee), contract.Assumptions, contract.Signature)
+	item := ContractFromChecked(source, modeledSymbol(source, contract.Caller), modeledSymbol(source, contract.Callee), contract.Assumptions, contract.Signature)
 	return declarationEmit{Declaration: NewDeclarationContract(item), Complete: true}
 }
 

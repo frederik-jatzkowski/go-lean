@@ -344,28 +344,158 @@ func Items(items lean.List[uint]) uint { return lean.FoldList(items, uint(2), st
 	}
 }
 
-func TestAbstractEarlyStopFoldDiagnostics(t *testing.T) {
+func TestAbstractEarlyStopFolds(t *testing.T) {
+	if _, err := exec.LookPath("lake"); err != nil {
+		t.Skip("lake is unavailable")
+	}
 	workspace(t, true)
-	for _, body := range []string{
-		"return lean.FoldNUntil(1, uint(0), step)",
-		"return lean.FoldListUntil(lean.Nil[uint](), uint(0), step)",
-	} {
-		put(t, "model.go", `package model
+	put(t, "model.go", `package model
 import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 
-//golean:assume stopLaw : True
-func step(i, state uint) lean.FoldControl[uint] {
+//golean:assume stopLaw : forall i s, step i s = (s, true)
+func step(_, state uint) lean.FoldControl[uint] {
 	return lean.FoldControl[uint]{State: state, Stop: true}
 }
 
-//golean:verify law : True
+//golean:verify countLaw : Count dependency0 = (0, true)
 //golean:abstract step
-func Run() lean.FoldControl[uint] { `+body+` }
+func Count() lean.FoldControl[uint] { return lean.FoldNUntil(1, uint(0), step) }
+
+//golean:verify listLaw : Items dependency0 = (0, true)
+//golean:abstract step
+func Items() lean.FoldControl[uint] { return lean.FoldListUntil(lean.Cons(uint(1), lean.Nil[uint]()), uint(0), step) }
 `)
-		err := command("transpile", ".")
-		if err == nil || !strings.Contains(err.Error(), "abstract callee step requires scalar types") {
-			t.Errorf("%s: expected scalar contract diagnostic, got %v", body, err)
-		}
+	put(t, "model_proofs.lean", `import model
+
+namespace GoLean.«example.test/model».Proofs
+
+theorem countLaw : Laws.countLaw := by
+  intro dep
+  have h := dep.stopLaw 0 0
+  simp [Count, «fold».countUntil, h]
+
+theorem listLaw : Laws.listLaw := by
+  intro dep
+  have h := dep.stopLaw 1 0
+  simp [Items, «fold».listUntil, h]
+
+end GoLean.«example.test/model».Proofs
+`)
+	if err := command("verify", "."); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAbstractModeledSignature(t *testing.T) {
+	if _, err := exec.LookPath("lake"); err != nil {
+		t.Skip("lake is unavailable")
+	}
+	workspace(t, true)
+	put(t, "ast/ast.go", `//golean:generate:enum Program { Empty default, Literal }
+package ast
+
+type Empty struct{}
+type Literal struct{ Value int64 }
+type CompileError struct{ Code int64 }
+`)
+	if err := command("generate", "./ast"); err != nil {
+		t.Fatal(err)
+	}
+	put(t, "parser/parser.go", `package parser
+import (
+	"example.test/model/ast"
+	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
+)
+
+//golean:assume parseLaw : forall input flags,
+//golean:assume+   match Parse input flags with
+//golean:assume+   | .ok (.Literal literal) => literal.«field:Value» = 7
+//golean:assume+   | .ok (.Empty _) => False
+//golean:assume+   | .error failure => failure.«field:Code» = 1
+func Parse(input lean.ByteArray, flags lean.List[lean.Option[bool]]) lean.Result[ast.Program, ast.CompileError] {
+	return parse(int(input.Size()))
+}
+func parse(n int) lean.Result[ast.Program, ast.CompileError] {
+	if n == 0 { return lean.Err[ast.Program](ast.CompileError{Code: 1}) }
+	return next(n - 1)
+}
+func next(n int) lean.Result[ast.Program, ast.CompileError] {
+	if n == 0 { return lean.Ok[ast.Program, ast.CompileError](ast.NewProgramLiteral(ast.Literal{Value: 7})) }
+	return parse(n - 1)
+}
+`)
+	put(t, "client/client.go", `package client
+import (
+	"example.test/model/ast"
+	"example.test/model/parser"
+	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
+)
+
+//golean:abstract parser.Parse
+//golean:verify checkedParse : forall input flags,
+//golean:verify+   match Check dependency0 input flags with
+//golean:verify+   | .ok (.Literal literal) => literal.«field:Value» = 7
+//golean:verify+   | .ok (.Empty _) => False
+//golean:verify+   | .error failure => failure.«field:Code» = 1
+func Check(input lean.ByteArray, flags lean.List[lean.Option[bool]]) lean.Result[ast.Program, ast.CompileError] {
+	return parser.Parse(input, flags)
+}
+`)
+	put(t, "client/client_proofs.lean", `import «client».«client»
+
+namespace GoLean.«example.test/model/client».Proofs
+
+theorem checkedParse : Laws.checkedParse := by
+  intro dep input flags
+  exact dep.parseLaw input flags
+
+end GoLean.«example.test/model/client».Proofs
+`)
+	if err := command("verify", "./client"); err != nil {
+		t.Fatal(err)
+	}
+	model := get(t, "client/client.lean")
+	if !strings.Contains(model, "import «ast».«ast»") || strings.Contains(model, "import «parser»") {
+		t.Fatalf("unexpected imports in model:\n%s", model)
+	}
+	missing(t, "parser/parser.lean")
+	if !strings.Contains(get(t, "client/client_verify.lean"), "preserve the modeled representation") {
+		t.Fatal("expected runtime contract assumption in verification module")
+	}
+}
+
+func TestAbstractUnsupportedSignature(t *testing.T) {
+	workspace(t, false)
+	for _, tc := range []struct {
+		name, signature, diagnostic string
+	}{
+		{"slice parameter", "(x []int) int", "unsupported type []int"},
+		{"map result", "() map[int]int", "unsupported type map[int]int"},
+		{"pointer parameter", "(x *int) int", "unsupported type *int"},
+		{"interface parameter", "(x any) int", "unsupported type any"},
+		{"function result", "() func() int", "unsupported type func() int"},
+		{"variadic", "(x ...int) int", "must be a non-generic, non-variadic function with one result"},
+		{"generic", "[T any](x T) int", "must be a non-generic, non-variadic function with one result"},
+		{"multiple results", "() (int, int)", "must be a non-generic, non-variadic function with one result"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			put(t, "worker/worker.go", `package worker
+const Marker = true
+
+//golean:assume law : True
+func Work`+tc.signature+` { panic("opaque") }
+`)
+			put(t, "model.go", `package model
+import "example.test/model/worker"
+//golean:abstract worker.Work
+//golean:verify law : True
+func Run() bool { return worker.Marker }
+`)
+			err := command("transpile", ".")
+			if err == nil || !strings.Contains(err.Error(), tc.diagnostic) {
+				t.Fatalf("expected %q, got %v", tc.diagnostic, err)
+			}
+		})
 	}
 }
 

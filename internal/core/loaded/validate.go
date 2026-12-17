@@ -61,7 +61,6 @@ const (
 	UnusedContractTarget
 	MissingMeasuredSelfCall
 	InvalidContractSignature
-	ContractScalarRequired
 	UnsupportedFunctionDeclaration
 	UnsupportedGenericAlias
 	UnsupportedPackageVariable

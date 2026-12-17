@@ -11,6 +11,7 @@ nav:
       - CLI and directives: docs/reference.md
   - Example walkthroughs:
       - Bootstrapping go-lean (ongoing): docs/bootstrap.md
+      - C subset to WebAssembly: examples/proven/c_subset_to_wasm/README.md
       - Stack-machine compiler: examples/proven/stack_machine_compiler/README.md
       - Ten-pin bowling: examples/proven/bowling/README.md
       - Grid game: examples/proven/grid_game/README.md

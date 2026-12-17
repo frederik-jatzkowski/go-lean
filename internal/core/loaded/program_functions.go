@@ -40,22 +40,25 @@ const (
 	functionParamReady
 	functionResultReady
 	functionContracts
+	functionContractParamReady
+	functionContractResultReady
 	functionBodyReady
 )
 
 type CheckFunctionWork struct {
-	Local       checkLocal
-	Signature   Type
-	Phase       functionPhase
-	Index       uint
-	Params      lean.Array[CheckedParameter]
-	Result      CheckedType
-	ContractIDs lean.Array[ObjectID]
+	Local          checkLocal
+	Signature      Type
+	Phase          functionPhase
+	Index          uint
+	Params         lean.Array[CheckedParameter]
+	Result         CheckedType
+	ContractIDs    lean.Array[ObjectID]
+	ContractParams lean.Array[CheckedType]
 }
 
 func (w CheckFunctionWork) next(phase functionPhase, index uint) CheckFunctionWork {
 	return CheckFunctionWork{Local: w.Local, Signature: w.Signature, Phase: phase, Index: index,
-		Params: w.Params, Result: w.Result, ContractIDs: w.ContractIDs}
+		Params: w.Params, Result: w.Result, ContractIDs: w.ContractIDs, ContractParams: w.ContractParams}
 }
 
 func (r checkRun) pushFunction(work CheckFunctionWork) checkRun {
@@ -84,7 +87,7 @@ func (r checkRun) startFunction(id ObjectID) checkRun {
 		Contracts: LocalContracts{Uses: lean.OrderedMap[ObjectID, bool]{}}, Recursive: false}
 	data := r.Data.discover(pkg.Path).withCalls(r.Data.Calls.Start(id))
 	work := CheckFunctionWork{Local: local, Signature: sig, Phase: functionParams, Index: 0,
-		Params: lean.Array[CheckedParameter]{}, Result: noCheckedType(), ContractIDs: lean.Array[ObjectID]{}}
+		Params: lean.Array[CheckedParameter]{}, Result: noCheckedType(), ContractIDs: lean.Array[ObjectID]{}, ContractParams: lean.Array[CheckedType]{}}
 	return r.withData(data).pushFunction(work)
 }
 
@@ -121,7 +124,7 @@ func (r checkRun) resumeFunction(work CheckFunctionWork) checkRun {
 		binding := work.Local.Scope.Bind(id, param.Name != "_")
 		value := CheckedParameter{Type: r.Returned.Type, Binding: binding.ID, Name: param.Name, Unused: param.Name == "_" || param.Name == ""}
 		next := CheckFunctionWork{Local: work.Local.withScope(binding.Scope), Signature: work.Signature, Phase: functionParams,
-			Index: work.Index + 1, Params: work.Params.Push(value), Result: work.Result, ContractIDs: work.ContractIDs}
+			Index: work.Index + 1, Params: work.Params.Push(value), Result: work.Result, ContractIDs: work.ContractIDs, ContractParams: work.ContractParams}
 		return r.pushFunction(next)
 	}
 	if work.Phase == functionResultReady {
@@ -130,10 +133,10 @@ func (r checkRun) resumeFunction(work CheckFunctionWork) checkRun {
 			return r.fail(issue)
 		}
 		next := CheckFunctionWork{Local: work.Local, Signature: work.Signature, Phase: functionContracts,
-			Index: 0, Params: work.Params, Result: r.Returned.Type, ContractIDs: work.ContractIDs}
+			Index: 0, Params: work.Params, Result: r.Returned.Type, ContractIDs: work.ContractIDs, ContractParams: work.ContractParams}
 		return r.pushFunction(next)
 	}
-	if work.Phase == functionContracts {
+	if work.Phase == functionContracts || work.Phase == functionContractParamReady || work.Phase == functionContractResultReady {
 		return r.functionContracts(work)
 	}
 	return r.finishFunction(work)
@@ -148,21 +151,46 @@ func (r checkRun) functionContracts(work CheckFunctionWork) checkRun {
 	}
 	target := local.Source.Abstract.Get(work.Index).UnwrapOr(AbstractCallee{Name: "", Object: 0})
 	object := r.Data.Source.ObjectOrMissing(target.Object)
-	checked := local.Contracts.CheckContractTarget(local.Object, target, object, local.Source.Pos)
-	if checked.Diagnostic.Code != Valid {
-		return r.fail(checked.Diagnostic)
+	signature := r.Data.Source.TypeOrMissing(object.Type)
+	if work.Phase == functionContractResultReady {
+		return r.finishContract(work, target.Object, object.Function.UnwrapOr(emptyFunction()))
 	}
-	sig := r.Data.Source.CheckContractSignature(object, local.Package.WordBits, local.Source.Pos)
-	if sig.Diagnostic.Code != Valid {
-		return r.fail(sig.Diagnostic)
+	if work.Phase == functionContracts {
+		checked := local.Contracts.CheckContractTarget(local.Object, target, object, local.Source.Pos)
+		if checked.Diagnostic.Code != Valid {
+			return r.fail(checked.Diagnostic)
+		}
+		issue := validateContractSignature(object, signature, local.Source.Pos)
+		if issue.Code != Valid {
+			return r.fail(issue)
+		}
+		return r.scheduleContractType(work, signature)
 	}
-	contract := CheckedContractDeclaration{Caller: local.Object, Callee: target.Object, Assumptions: checked.Source.Assumptions, Signature: sig}
+	next := CheckFunctionWork{Local: local, Signature: work.Signature, Phase: work.Phase, Index: work.Index,
+		Params: work.Params, Result: work.Result, ContractIDs: work.ContractIDs, ContractParams: work.ContractParams.Push(r.Returned.Type)}
+	return r.scheduleContractType(next, signature)
+}
+
+func (r checkRun) scheduleContractType(work CheckFunctionWork, signature Type) checkRun {
+	index := work.ContractParams.Size()
+	if index < signature.Params.Size() {
+		param := r.Data.Source.ObjectOrMissing(signature.Params.Get(index).UnwrapOr(0))
+		return r.pushFunction(work.next(functionContractParamReady, work.Index)).scheduleType(work.Local.Package, param.Type, work.Local.Source.Pos)
+	}
+	result := r.Data.Source.ObjectOrMissing(signature.Results.Get(0).UnwrapOr(0))
+	return r.pushFunction(work.next(functionContractResultReady, work.Index)).scheduleType(work.Local.Package, result.Type, work.Local.Source.Pos)
+}
+
+func (r checkRun) finishContract(work CheckFunctionWork, target ObjectID, source Function) checkRun {
+	local := work.Local
+	sig := CheckedContract{Params: work.ContractParams, Result: r.Returned.Type}
+	contract := CheckedContractDeclaration{Caller: local.Object, Callee: target, Assumptions: source.Assumptions, Signature: sig}
 	decl := CheckedDeclaration{Kind: CheckedContractDecl, Object: 0, Type: noCheckedType(), Group: lean.Array[ObjectID]{},
 		Function: lean.None[CheckedFunction](), Contract: lean.Some(contract)}
 	data := r.Data.addDeclaration(local.Package.Path, decl)
-	next := CheckFunctionWork{Local: local.withContracts(local.Contracts.Declare(target.Object)), Signature: work.Signature,
+	next := CheckFunctionWork{Local: local.withContracts(local.Contracts.Declare(target)), Signature: work.Signature,
 		Phase: functionContracts, Index: work.Index + 1, Params: work.Params, Result: work.Result,
-		ContractIDs: work.ContractIDs.Push(target.Object)}
+		ContractIDs: work.ContractIDs.Push(target), ContractParams: lean.Array[CheckedType]{}}
 	return r.withData(data).pushFunction(next)
 }
 

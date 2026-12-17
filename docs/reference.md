@@ -25,9 +25,9 @@ Use the exact `//golean:` prefix in Go doc comments.
 | `//golean:verify name : proposition` | Declare a package-unique law and make the package modeled. Attach it to a function, method, or package doc comment. |
 | `//golean:verify+ continuation` | Continue a law on consecutive lines. |
 | `//golean:verify:import Lean.Module` | Import one Lean module from a package doc comment. |
-| `//golean:assume name : proposition` | Declare a law about a scalar dependency function. Use its unqualified Go name in the law. |
+| `//golean:assume name : proposition` | Declare a law about a dependency function with modeled parameter and result types. Use its unqualified Go name in the law. |
 | `//golean:assume+ continuation` | Continue a dependency law on consecutive lines. |
-| `//golean:abstract alias.Function` | Replace an explicitly named direct call from a verified root with a contract parameter. A local function can use an unqualified name. |
+| `//golean:abstract alias.Function` | Replace an explicitly named direct call from a verified root with a contract parameter. A local function can use an unqualified name. The generated caller imports the modules for named types in the contract signature. |
 | `//golean:termination:by measure` | Supply a Lean `Nat` measure over a directly recursive function's entry parameters. |
 
 ## Lean files

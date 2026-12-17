@@ -4,7 +4,11 @@ go-lean currently checks laws over generated Lean models. A long-term goal is a 
 
 Broader coverage would require models and validation for additional Go operations. Each extension should cover a reusable class of programs and specify what a Lean theorem says about their Go executions. For an overview of the current scope, see [Supported Go](supported-go.md).
 
-External APIs are another area for exploration. Today a project can use a checked concrete dependency or declare a contract on a scalar call it controls. A mechanism for external library models would need a way to state and justify the connection to the actual API. [Dependency contracts](verification.md#use-dependencies-in-a-proof)
+External APIs are another area for exploration. Today a project can use a checked concrete dependency or declare a contract on a call it controls whose signature uses modeled types. A mechanism for external library models would need a way to state and justify the connection to the actual API. [Dependency contracts](verification.md#use-dependencies-in-a-proof)
+
+## Dependency contracts on modeled types
+
+An abstract dependency can use any modeled parameter or result type, including a parser with the signature `Parse(lean.ByteArray) lean.Result[Program, CompileError]`. The caller imports the generated modules for the AST and error types. The parser can run as ordinary Go in an assume-only package, and applying the checked caller law to a Go execution depends on the parser satisfying its contract.
 
 ## Termination across package boundaries
 

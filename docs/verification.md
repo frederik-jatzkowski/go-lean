@@ -23,7 +23,7 @@ State rules about visible outcomes. For example, bowling gives a strike the next
 
 With a concrete call, mark the dependency function with `//golean:export`. The caller model imports the dependency model. Import the dependency's verification module in the handwritten proof to apply its `Checked` theorems. [Imported clamp walkthrough](../examples/proven/clamp_import/README.md)
 
-For an explicit contract on a scalar function, declare its law with `//golean:assume` and name the direct call with `//golean:abstract` on the verified root. The generated function takes contract arguments before its ordinary inputs. Use `dependency0`, `dependency1`, and so on in law propositions, in directive order. A checked caller law is conditional on the runtime dependency returning normally, satisfying the contract, and behaving as the modeled function for the observations the law covers. [Assumed worker walkthrough](../examples/proven/assumed_worker/README.md)
+For an explicit contract on a function with a modeled signature, declare its law with `//golean:assume` and name the direct call with `//golean:abstract` on the verified root. The generated function takes contract arguments before its ordinary inputs. Use `dependency0`, `dependency1`, and so on in law propositions, in directive order. A checked caller law is conditional on the runtime dependency returning normally, satisfying the contract, and behaving as the modeled function for the observations the law covers. Signature types use the same checks and automatic Lean imports as concrete exports. Use `//golean:verify:import` for Lean modules referenced only in proposition text. [Assumed worker walkthrough](../examples/proven/assumed_worker/README.md)
 
 ## Register modules with Lake
 

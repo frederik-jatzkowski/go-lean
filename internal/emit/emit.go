@@ -285,6 +285,10 @@ func (r renderer) verify(p *ir.Package, model, proofs string) string {
 	b.WriteString(audit)
 	for _, law := range toSlice(p.Laws) {
 		ns, name := namespace(p.Path), identifier(law.Proposition.Name)
+		if !law.Contracts.IsEmpty() {
+			b.WriteString("\n-- Applying this theorem to Go executions assumes the runtime callees return normally,\n")
+			b.WriteString("-- preserve the modeled representation, and satisfy their declared contracts.\n")
+		}
 		fmt.Fprintf(&b, "\nrun_cmd auditGoProof `%s `%s.Proofs.%s `%s.Laws.%s\n", proofs, ns, name, ns, name)
 		fmt.Fprintf(&b, "theorem %s.Checked.%s : %s.Laws.%s := %s.Proofs.%s\n", ns, name, ns, name, ns, name)
 	}

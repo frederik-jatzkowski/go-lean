@@ -107,9 +107,7 @@ func subsetError(issue loaded.Diagnostic) error {
 	case loaded.MissingMeasuredSelfCall:
 		return diagnostic(issue.Pos, "termination measure requires a direct recursive call")
 	case loaded.InvalidContractSignature:
-		return diagnostic(issue.Pos, "abstract callee %s must have a scalar function signature", issue.Detail)
-	case loaded.ContractScalarRequired:
-		return diagnostic(issue.Pos, "abstract callee %s requires scalar types", issue.Detail)
+		return diagnostic(issue.Pos, "abstract callee %s must be a non-generic, non-variadic function with one result", issue.Detail)
 	case loaded.UnsupportedFunctionDeclaration:
 		return diagnostic(issue.Pos, "unsupported function declaration %s", issue.Detail)
 	case loaded.UnsupportedGenericAlias:

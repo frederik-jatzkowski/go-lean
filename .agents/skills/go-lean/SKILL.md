@@ -73,10 +73,10 @@ Use directives in function or package doc comments with the exact `//golean:` pr
 | `//golean:export` | Make the package modeled and permit concrete calls to the annotated function or method from other packages. |
 | `//golean:verify name : proposition` | Declare a Lean proposition with a name unique within the package. On a function, method, or package, make the package modeled. Continue it on consecutive `//golean:verify+` lines. |
 | `//golean:verify:import Lean.Module` | In a package doc comment, import a Lean module into the generated model and law file. Use one dot-separated module name per directive. |
-| `//golean:assume name : proposition` | Declare an explicit law about a scalar function. Refer to the operation by its unqualified Go name. Continue it with `//golean:assume+`. |
+| `//golean:assume name : proposition` | Declare an explicit law about a function with a modeled signature. Refer to the operation by its unqualified Go name. Continue it with `//golean:assume+`. |
 | `//golean:abstract alias.Function` | In a verified root, replace an explicitly named direct call with a contract parameter. Use the Go import alias or an unqualified local function name. |
 
-An abstract root takes the generated contracts before its ordinary arguments. In its laws, use `dependency0`, `dependency1`, and so on in directive order. Its checked claims are conditional on the runtime callees satisfying those laws. Keep the assumption narrow and state independently what runtime behavior warrants it. See [assumed_worker](../../../examples/proven/assumed_worker/assumed_worker.go).
+An abstract root takes the generated contracts before its ordinary arguments. In its laws, use `dependency0`, `dependency1`, and so on in directive order. Its checked claims are conditional on the runtime callees satisfying those laws. Keep the assumption narrow and state independently what runtime behavior warrants it. Signature types use the same checks and automatic Lean imports as concrete exports. Use `//golean:verify:import` for Lean modules referenced only in proposition text. See [assumed_worker](../../../examples/proven/assumed_worker/assumed_worker.go).
 
 Concrete cross-package calls use the dependency's generated model. Export each called function and import the dependency's verification module from a handwritten proof to reuse its `Checked` theorems. See [clamp_import](../../../examples/proven/clamp_import/clamp_import_proofs.lean).
 

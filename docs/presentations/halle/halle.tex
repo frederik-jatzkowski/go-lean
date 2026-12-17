@@ -1,0 +1,240 @@
+% Build from this directory with: tectonic halle.tex
+% Use the default overlay mode for the talk. Timing and cues are in \note.
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern}
+\usepackage{listings}
+\graphicspath{{../../images/}{docs/images/}}
+
+\definecolor{blockGray}{gray}{0.90}
+\definecolor{codeGray}{gray}{0.95}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{block title}{fg=black,bg=blockGray}
+\setbeamercolor{block body}{fg=black,bg=blockGray}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=1cm,rightskip=1cm,sep=.25em]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+  \end{beamercolorbox}%
+}
+
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\enspace\rule{0pt}{3ex}}
+\setbeamersize{text margin left=1cm,text margin right=1cm}
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{codeGray},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  xleftmargin=.55em,framexleftmargin=.55em}
+
+\title{Automatische, formale Verifikation\protect\\von Go-Programmen in Lean}
+\subtitle{Forschungsgruppenmodul Softwaretechnik und Übersetzerbau}
+\author{Frederik Jatzkowski}
+\date{Martin-Luther-Universität Halle-Wittenberg\\1. Dezember 2026}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+  \note{0:00--0:45. Einstieg mit der Frage, wie wir im Alltag feststellen,
+  ob sich ein Programm wie gewünscht verhält.}
+\end{frame}
+
+\begin{frame}{Wie kontrollieren wir das Verhalten von Software?}
+  \begin{itemize}
+    \item \textbf{Unit-Tests} prüfen einzelne Funktionen an ausgewählten Eingaben.
+    \pause
+    \item \textbf{Code-Reviews} prüfen Logik, Annahmen und Randfälle.
+    \pause
+    \item \textbf{Integrationstests} prüfen das Zusammenspiel der Komponenten.
+    \pause
+    \item \textbf{Manuelle Tests} prüfen konkrete Abläufe aus Nutzersicht.
+  \end{itemize}
+  \pause
+  \begin{block}{Wo bleiben Lücken?}
+    Ungetestete Eingaben und Zustände bleiben offen. Auch im Review können
+    Fehler übersehen werden.
+  \end{block}
+  \note{0:45--2:00. Beispiel: Testfälle für einen Grenzwert zeigen,
+  dass ausgewählte Eingaben funktionieren. Gilt die Schranke für alle Eingaben?}
+\end{frame}
+
+\begin{frame}{Formale Verifikation?}
+  Ein Beweis kann eine Eigenschaft für alle Eingaben zeigen,
+  die ihre Vorbedingungen erfüllen.
+
+  \pause
+  \medskip
+  \textbf{Herausforderungen:}\par
+  \begin{enumerate}
+    \item Anforderungen als präzise Eigenschaften formulieren.
+    \pause
+    \item Das Verhalten der Implementierung im Beweis zugänglich machen.
+    \pause
+    \item Beweise schreiben und bei Änderungen pflegen.
+    \pause
+    \item In der Industrie eingesetzte Sprachen wie Go sind schwer
+      formal zu verifizieren. Heap, Seiteneffekte und Nebenläufigkeit
+      erschweren die Modellierung.
+  \end{enumerate}
+  \note{2:00--3:30. Den Unterschied zwischen einzelnen Testfällen
+  und einer quantifizierten Aussage am Grenzwert erklären.}
+\end{frame}
+
+\begin{frame}{Darum habe ich mir eine Brücke gebaut}
+  \centering
+  \includegraphics[width=.9\linewidth,height=.47\textheight,keepaspectratio]{go-lean-hero.png}
+  \pause
+  \begin{block}{Ansatz von \texttt{go-lean}}
+    Ein funktionales Subset von Go automatisch nach Lean übersetzen
+    und Beweise über das erzeugte Modell prüfen.
+  \end{block}
+  \note{3:30--4:30. Projekt in einem Satz vorstellen. Dann den Ansatz
+  einblenden und zum Go-Paket überleiten.}
+\end{frame}
+
+\begin{frame}[fragile]{Eine Eigenschaft am Go-Code}
+  \begin{lstlisting}[language=Go,basicstyle=\footnotesize\ttfamily,escapeinside={(*@}{@*)}]
+//golean:verify clampBounds : (*@$\forall$@*) value low high : Int64, low (*@$\le$@*) high (*@$\to$@*)
+//golean:verify+ low (*@$\le$@*) Clamp value low high (*@$\land$@*) Clamp value low high (*@$\le$@*) high
+func Clamp(value, low, high int64) int64 {
+    return limits.Min(limits.Max(value, low), high)
+}
+  \end{lstlisting}
+  \pause
+  \begin{block}{Dateien nach \texttt{go-lean verify}}
+    \small
+    \begin{tabular}{@{}ll@{}}
+      \texttt{clamp\_import.go} & Mensch / LLM: Go-Code und Gesetze \\
+      \texttt{clamp\_import.lean} & go-lean: Modell und formale Aussagen \\
+      \texttt{clamp\_import\_proofs.lean} & LLM: Lean-Beweise \\
+      \texttt{clamp\_import\_verify.lean} & go-lean: Prüfmodul
+    \end{tabular}
+  \end{block}
+  \note{4:30--7:00. Beispiel aus examples/proven/clamp\_import.
+  go-lean legt die Beweisdatei beim ersten Lauf als Gerüst an und
+  erhält sie bei späteren Läufen.
+  Erst fragen, welche Vorbedingung für die Schranken fehlt.
+  Den Go-Kommentar in Lean-Syntax von links nach rechts lesen. Ein zweites
+  Gesetz im Paket zeigt Idempotenz unter derselben Vorbedingung.}
+\end{frame}
+
+\begin{frame}[fragile]{Generiertes Modell und Beweis}
+  \begin{lstlisting}[escapeinside={(*@}{@*)}]
+def Clamp (value low high : Int64) : Int64 := (*@\textsuperscript{*}@*)
+  Min (Max value low) high
+  \end{lstlisting}
+  {\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+   \footnotetext[1]{Generierte Definition mit gekürzten Namen.}}
+  \pause
+  \medskip
+  \begin{lstlisting}
+theorem clampBounds : Laws.clampBounds := by
+  intro value low high ordered
+  -- ... reuse the checked Min and Max laws ...
+  \end{lstlisting}
+  \normalsize
+  Lean prüft den Beweisterm. \texttt{go-lean} prüft den Theoremtyp
+  und die Axiomabhängigkeiten, darunter den Ausschluss von \texttt{sorryAx}.
+  \note{7:00--8:15. Vollständigen Beweis bei Bedarf in
+  clamp\_import\_proofs.lean zeigen. Die obere Schranke folgt aus Min.
+  Für die untere Schranke eine Fallunterscheidung über Max und high zeigen.}
+\end{frame}
+
+\begin{frame}[t,fragile]{Ein Compiler für eine Stack-Maschine}
+  \begin{lstlisting}
+and eq add 255 1 0 not false
+  \end{lstlisting}
+  \[
+    \text{Quelltext}\to\text{Syntaxbaum}\to\text{Typprüfung}
+    \to\text{Bytecode}\to\text{Stack-VM}
+  \]
+  \pause
+  \begin{onlyenv}<2-6>
+  \begin{block}{Vollständiger Korrektheitsbeweis in Lean}
+    \begin{itemize}
+      \item Formale Sprachspezifikation in Lean als Grundlage
+      \pause
+      \item Genau die spezifizierte Sprache wird erkannt.
+      \pause
+      \item Übersetzung in Bytecode erhält Bedeutung
+      \pause
+      \item VM-Schritte und ganze Läufe folgen der Spezifikation.
+      \pause
+      \item Für jeden akzeptierten Ausdruck hält die VM mit dem richtigen Ergebnis.
+    \end{itemize}
+  \end{block}
+  \end{onlyenv}
+  \begin{onlyenv}<7>
+  \begin{block}{Umfang des Korrektheitsbeweises}
+    \begin{itemize}
+      \item \textbf{62} formale Sätze
+      \item \textbf{1.380} Zeilen Lean-Beweiscode
+      \item Beweisführung mithilfe von \textbf{GPT-6.2-Sol} binnen einer Stunde.
+    \end{itemize}
+  \end{block}
+  \end{onlyenv}
+  \note{8:15--12:00. Das Beispiel ergibt true: Die Addition läuft als
+  Byte auf null über. Der geprüfte Satz bündelt alle vier Teile.
+  Die Aussagen gelten für die erzeugten Lean-Modelle unter den
+  Größen- und Zustandsvoraussetzungen der Spezifikation.
+  Quelle im Repository: examples/proven/stack\_machine\_compiler.}
+\end{frame}
+
+\begin{frame}{LLMs ermöglichen einen Paradigmenwechsel}
+  \begin{block}{LLMs schreiben bereits viel neuen Code}
+    Google meldete im April 2026, dass 75\,\% seines neuen Codes
+    KI-generiert und von Softwareentwickler/-innen freigegeben wurden.
+  \end{block}
+  \pause
+  \medskip
+  \textbf{Arbeit mit go-lean}
+  \begin{enumerate}
+    \item Schnittstellen und gewünschtes Verhalten werden vom Menschen spezifiziert.
+    \pause
+    \item Das LLM schreibt die Go-Implementierung als Black Box.
+    \pause
+    \item \texttt{go-lean} generiert das Modell und fordert den Korrektheitsbeweis.
+    \pause
+    \item Das LLM schreibt den Beweis für seine Implementierung und deckt dabei selbst Fehler auf.
+  \end{enumerate}
+  \note{12:00--17:00. Die Spezifikation legt das beobachtbare Verhalten
+  fest. Das LLM wählt die Umsetzung und liefert den Beweis für das
+  erzeugte Modell. Eigene Erfahrungen mit dem Compilerbeweis als
+  Beispiel für die Beweisarbeit mit LLMs aufgreifen.
+  Quelle zur Google-Zahl:
+  \href{https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/}{Sundar Pichai, Google Cloud Next 2026}.}
+\end{frame}
+
+\begin{frame}{Ausblick}
+  \begin{enumerate}
+    \item \textbf{Bootstrapping von go-lean} (in Arbeit)
+    \pause
+    \item \textbf{Interaktionen mit externen Interfaces modellieren}
+      (Verification Boundaries)
+    \pause
+    \item \textbf{Mehr Go-Idiome unterstützen}
+      (\texttt{context.Context}, mehrere Rückgabewerte)
+    \pause
+    \item \textbf{Externe Bibliotheken} über Verträge in die Modellierung einbeziehen
+  \end{enumerate}
+  \note{17:00--18:00. Bootstrapping ist bereits in Arbeit. Die weiteren
+  Punkte betreffen Schnittstellen, Go-Idiome und Verträge für externe Bibliotheken.}
+\end{frame}
+
+\begin{frame}{Diskussion}
+  \large
+  Vielen Dank für Ihre Aufmerksamkeit.
+
+  \bigskip
+  \normalsize
+  \textbf{Projekt auf GitHub}\par
+  \url{https://github.com/frederik-jatzkowski/go-lean}
+  \note{Ab Minute 18. Zur Diskussion überleiten.}
+\end{frame}
+
+\end{document}

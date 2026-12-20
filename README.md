@@ -45,4 +45,4 @@ Follow the [quickstart](docs/quickstart.md) to declare a law, generate Lean, wri
 
 ## License
 
-Copyright © 2026 Frederik Jatzkowski. Licensed under the [GNU General Public License, version 3](LICENSE).
+Copyright © 2026 Frederik Jatzkowski. Licensed under the [MIT License](LICENSE).

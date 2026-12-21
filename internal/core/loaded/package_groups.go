@@ -46,7 +46,7 @@ func appendCheckedEdge(edge CheckedTypeEdge, state checkedEdges) checkedEdges {
 		return state
 	}
 	id := target.UnwrapOr(0)
-	value := RecursiveEdge{Target: id, Direct: edge.Direct}
+	value := RecursiveEdge{Target: id, Kind: edge.Kind}
 	return checkedEdges{Ordinals: state.Ordinals, Targets: state.Targets.Push(id), Edges: state.Edges.Push(value)}
 }
 

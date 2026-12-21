@@ -53,7 +53,9 @@ Run `go tool go-lean generate ./pkg` before building, then commit `lean.gen.go` 
 
 A type switch on `expr.Case()` must list every payload type in its own clause. Use `switch value := expr.Case().(type)` to bind the payload inside each clause. Go requires a trailing return when the switch is the final statement. The generated backing fields are private to `lean.gen.go` in modeled code.
 
-A recursive group can contain enum types and payload records connected through direct fields or `lean.Box`. The default must have a finite zero value. For example, `Add` cannot be the default in the example above because a zero `Add` would itself contain two zero `Expr` values.
+A recursive group can contain enum types and payload records connected through direct fields or `lean.Box`. In a group containing an enum, an outermost field of type `lean.List`, `lean.Array`, `lean.Option`, `lean.FoldControl`, or `lean.Result` may take a named member of that group as a type argument. Either argument of `lean.Result` can reference such a member. For example, a statement enum can have a loop payload with a `Body lean.List[Stmt]` field. Recursive references through deeper wrappers or ordered collections are unsupported.
+
+The default must have a finite zero value. A recursive list starts empty. A zero `Add` in the example above would itself need two zero `Expr` values, so `Add` cannot be the default.
 
 ## Calls and traversal
 

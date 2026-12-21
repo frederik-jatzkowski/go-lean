@@ -56,15 +56,15 @@ func TestRecursiveTypeDiagnosticOrder(t *testing.T) {
 	graph := testGraph([]uint{1}, []uint{0}, []uint{2})
 	groups := StrongComponents(graph)
 	nodes := []RecursiveTypeNode{
-		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 1, Direct: true}})},
-		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 0, Direct: false}})},
-		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 2, Direct: false}})},
+		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 1, Kind: DirectRecursiveEdge}})},
+		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 0, Kind: UnsupportedRecursiveContainer}})},
+		{Edges: lean.ArrayFromSlice([]RecursiveEdge{{Target: 2, Kind: UnsupportedRecursiveContainer}})},
 	}
 	check := CheckRecursiveTypes(lean.ArrayFromSlice(nodes), groups)
 	if check != (RecursiveTypeCheck{Problem: UnsupportedRecursiveEdge, Source: 1, Target: 0}) {
 		t.Fatalf("expected the first component's unsupported edge, got %+v", check)
 	}
-	nodes[1].Edges = lean.ArrayFromSlice([]RecursiveEdge{{Target: 0, Direct: true}})
+	nodes[1].Edges = lean.ArrayFromSlice([]RecursiveEdge{{Target: 0, Kind: DirectRecursiveEdge}})
 	check = CheckRecursiveTypes(lean.ArrayFromSlice(nodes), groups)
 	if check != (RecursiveTypeCheck{Problem: UnsupportedRecursiveRecord, Source: 1}) {
 		t.Fatalf("expected the first component's recursive record, got %+v", check)

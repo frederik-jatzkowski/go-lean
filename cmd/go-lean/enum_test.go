@@ -129,6 +129,126 @@ func TestEnumRejections(t *testing.T) {
 	}
 }
 
+func TestRecursiveEnumContainers(t *testing.T) {
+	workspace(t, true)
+	put(t, "model.go", `//golean:generate:enum Stmt { Halt default, While, Branches }
+//golean:generate:enum Tree { Branch default, Leaf }
+package model
+
+import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
+
+type Halt byte
+type While struct { Body lean.List[Stmt] }
+type Branches struct {
+ Payloads lean.List[While]
+ Array lean.Array[Stmt]
+ Option lean.Option[Stmt]
+ Fold lean.FoldControl[Stmt]
+ Success lean.Result[Stmt, byte]
+ Failure lean.Result[byte, Stmt]
+ Either lean.Result[Stmt, Stmt]
+}
+type Branch struct { Children lean.List[Tree] }
+type Leaf byte
+
+func loopBody(stmt Stmt) lean.List[Stmt] {
+ switch value := stmt.Case().(type) {
+ case Halt:
+  return lean.Nil[Stmt]()
+ case While:
+  return value.Body
+ case Branches:
+  return lean.Nil[Stmt]()
+ }
+ return lean.Nil[Stmt]()
+}
+
+//golean:verify nestedLoop : demo = [Stmt.While (While.mk [])]
+func demo() lean.List[Stmt] {
+ inner := NewStmtWhile(While{Body: lean.Nil[Stmt]()})
+ outer := NewStmtWhile(While{Body: lean.Cons(inner, lean.Nil[Stmt]())})
+ return loopBody(outer)
+}
+
+//golean:verify emptyDefault : initial = Tree.Branch (Branch.mk [])
+func initial() Tree {
+ var zero Tree
+ return zero
+}
+`)
+	if err := command("generate", "."); err != nil {
+		t.Fatal(err)
+	}
+	if err := command("transpile", "."); err != nil {
+		t.Fatal(err)
+	}
+	put(t, "runtime_test.go", `package model
+import "testing"
+
+func TestRuntime(t *testing.T) {
+ if demo().IsEmpty() || !initial().Case().(Branch).Children.IsEmpty() {
+  t.Fatal("unexpected recursive list contents")
+ }
+}
+`)
+	if output, err := exec.Command("go", "test", ".").CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	if _, err := exec.LookPath("lake"); err != nil {
+		t.Skip("lake is unavailable")
+	}
+	proofs := "model_proofs.lean"
+	put(t, proofs, strings.ReplaceAll(get(t, proofs), "  sorry", "  rfl"))
+	if err := command("verify", "."); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRejectRecursiveEnumContainers(t *testing.T) {
+	const unsupportedEdge = "recursive type edge While -> Stmt through unsupported container"
+	const zeroCycle = "cyclic enum zero value: Stmt -> While -> Stmt"
+	for _, tc := range []struct{ name, directive, field, want string }{
+		{"map value", "Halt default, While", "lean.OrderedMap[byte, Stmt]", unsupportedEdge},
+		{"nested wrapper", "Halt default, While", "lean.List[lean.Box[Stmt]]", unsupportedEdge},
+		{"fold default cycle", "Halt, While default", "lean.FoldControl[Stmt]", zeroCycle},
+		{"result default cycle", "Halt, While default", "lean.Result[Stmt, byte]", zeroCycle},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			workspace(t, true)
+			put(t, "model.go", "//golean:generate:enum Stmt { "+tc.directive+" }\n"+`package model
+import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
+type Halt byte
+type While struct { Body `+tc.field+` }
+//golean:export
+func Identity(stmt Stmt) Stmt { return stmt }
+`)
+			if err := command("generate", "."); err != nil {
+				t.Fatal(err)
+			}
+			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("wanted %q, got %v", tc.want, err)
+			}
+		})
+	}
+}
+
+func TestRejectRecursiveRecordList(t *testing.T) {
+	workspace(t, true)
+	put(t, "model.go", `package model
+import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
+type Node struct {
+ Next lean.Box[Node]
+ Children lean.List[Node]
+}
+//golean:export
+func Identity(node Node) Node { return node }
+`)
+	const want = "recursive type edge Node -> Node through unsupported container"
+	if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), want) {
+		t.Fatalf("wanted %q, got %v", want, err)
+	}
+}
+
 func TestBoxedEnumDefault(t *testing.T) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")

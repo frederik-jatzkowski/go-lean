@@ -1,0 +1,45 @@
+name: Compiler frontend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GOWORK: "off"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.0"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/gosetta/generate.py --check
+      - name: Check downstream Go module
+        run: |
+          export GOTOOLCHAIN=go1.26.0
+          modules=$(go list -m all)
+          if grep -Fq github.com/frederik-jatzkowski/gosetta <<< "$modules"; then
+            exit 1
+          fi
+          workspace=$(mktemp -d)
+          cd "$workspace"
+          go mod init example.test/consumer
+          go mod edit -replace "github.com/frederik-jatzkowski/go-lean=$GITHUB_WORKSPACE"
+          go get -tool github.com/frederik-jatzkowski/go-lean/cmd/go-lean@v0.0.0
+          go tool go-lean setup
+          printf 'package consumer\n//golean:export\nfunc Value() bool { return true }\n' > consumer.go
+          go tool go-lean transpile .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+      - run: lake build CoreIR
+      - run: go test ./...

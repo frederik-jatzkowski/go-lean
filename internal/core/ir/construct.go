@@ -1,7 +1,8 @@
 package ir
 
 import (
-	"github.com/frederik-jatzkowski/go-lean/internal/core/loaded"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
+
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -18,113 +19,113 @@ func NewEmptyValueExpr(t Type) Expr {
 // operation, type, arguments, and Box.Get zero fallback.
 //
 //golean:export
-func PrimitiveFromOperation(op loaded.PrimitiveOp, t Type, args lean.Array[Expr], fallback Expr) Expr {
+func PrimitiveFromOperation(op supportedgo.PrimitiveOp, t Type, args lean.Array[Expr], fallback Expr) Expr {
 	first := args.Get(0).UnwrapOr(Expr{})
 	second := args.Get(1).UnwrapOr(Expr{})
 	third := args.Get(2).UnwrapOr(Expr{})
-	if op == loaded.OpMakeSome {
+	if op == supportedgo.OpMakeSome {
 		return primitiveExpr(NewPrimitiveMakeSome(MakeSome{Value: first}))
 	}
-	if op == loaded.OpMakeNone {
+	if op == supportedgo.OpMakeNone {
 		return primitiveExpr(NewPrimitiveMakeNone(MakeNone{Type: t}))
 	}
-	if op == loaded.OpListNil {
+	if op == supportedgo.OpListNil {
 		return primitiveExpr(NewPrimitiveListNil(ListNil{Type: t}))
 	}
-	if op == loaded.OpListCons {
+	if op == supportedgo.OpListCons {
 		return primitiveExpr(NewPrimitiveListCons(ListCons{Head: first, Tail: second}))
 	}
-	if op == loaded.OpListIsEmpty {
+	if op == supportedgo.OpListIsEmpty {
 		return primitiveExpr(NewPrimitiveListIsEmpty(ListIsEmpty{Items: first}))
 	}
-	if op == loaded.OpOptionIsSome {
+	if op == supportedgo.OpOptionIsSome {
 		return primitiveExpr(NewPrimitiveOptionIsSome(OptionIsSome{Option: first}))
 	}
-	if op == loaded.OpOptionUnwrapOr {
+	if op == supportedgo.OpOptionUnwrapOr {
 		return primitiveExpr(NewPrimitiveOptionUnwrapOr(OptionUnwrapOr{Option: first, Fallback: second}))
 	}
-	if op == loaded.OpMakeOk {
+	if op == supportedgo.OpMakeOk {
 		return resultOkExpr(t, first)
 	}
-	if op == loaded.OpMakeErr {
+	if op == supportedgo.OpMakeErr {
 		return primitiveExpr(NewPrimitiveMakeErr(MakeErr{Type: t, Failure: first}))
 	}
-	if op == loaded.OpResultIsOk {
+	if op == supportedgo.OpResultIsOk {
 		return primitiveExpr(NewPrimitiveResultIsOk(ResultIsOk{Result: first}))
 	}
-	if op == loaded.OpResultIsErr {
+	if op == supportedgo.OpResultIsErr {
 		return primitiveExpr(NewPrimitiveResultIsErr(ResultIsErr{Result: first}))
 	}
-	if op == loaded.OpResultValue {
+	if op == supportedgo.OpResultValue {
 		return primitiveExpr(NewPrimitiveResultValue(ResultValue{Result: first}))
 	}
-	if op == loaded.OpResultError {
+	if op == supportedgo.OpResultError {
 		return primitiveExpr(NewPrimitiveResultError(ResultError{Result: first}))
 	}
-	if op == loaded.OpBoxRead {
+	if op == supportedgo.OpBoxRead {
 		return primitiveExpr(NewPrimitiveBoxRead(BoxRead{Box: first, Fallback: fallback}))
 	}
-	if op == loaded.OpArrayPush {
+	if op == supportedgo.OpArrayPush {
 		return primitiveExpr(NewPrimitiveArrayPush(ArrayPush{Array: first, Value: second}))
 	}
-	if op == loaded.OpByteArrayPush {
+	if op == supportedgo.OpByteArrayPush {
 		return primitiveExpr(NewPrimitiveByteArrayPush(ByteArrayPush{Bytes: first, Value: second}))
 	}
-	if op == loaded.OpArrayPop {
+	if op == supportedgo.OpArrayPop {
 		return primitiveExpr(NewPrimitiveArrayPop(ArrayPop{Array: first}))
 	}
-	if op == loaded.OpArrayGet {
+	if op == supportedgo.OpArrayGet {
 		return primitiveExpr(NewPrimitiveArrayGet(ArrayGet{Array: first, Index: second}))
 	}
-	if op == loaded.OpByteArrayGet {
+	if op == supportedgo.OpByteArrayGet {
 		return primitiveExpr(NewPrimitiveByteArrayGet(ByteArrayGet{Bytes: first, Index: second}))
 	}
-	if op == loaded.OpBitVecGet {
+	if op == supportedgo.OpBitVecGet {
 		return primitiveExpr(NewPrimitiveBitVecGet(BitVecGet{Bits: first, Index: second}))
 	}
-	if op == loaded.OpArraySet {
+	if op == supportedgo.OpArraySet {
 		return primitiveExpr(NewPrimitiveArraySet(ArraySet{Array: first, Index: second, Value: third}))
 	}
-	if op == loaded.OpByteArraySet {
+	if op == supportedgo.OpByteArraySet {
 		return primitiveExpr(NewPrimitiveByteArraySet(ByteArraySet{Bytes: first, Index: second, Value: third}))
 	}
-	if op == loaded.OpBitVecSet {
+	if op == supportedgo.OpBitVecSet {
 		return primitiveExpr(NewPrimitiveBitVecSet(BitVecSet{Type: t, Bits: first, Index: second, Value: third}))
 	}
-	if op == loaded.OpCollectionSize {
+	if op == supportedgo.OpCollectionSize {
 		return primitiveExpr(NewPrimitiveCollectionSize(CollectionSize{Collection: first}))
 	}
-	if op == loaded.OpByteArrayExtract {
+	if op == supportedgo.OpByteArrayExtract {
 		return primitiveExpr(NewPrimitiveByteArrayExtract(ByteArrayExtract{Bytes: first, Start: second, End: third}))
 	}
-	if op == loaded.OpMapFind {
+	if op == supportedgo.OpMapFind {
 		return primitiveExpr(NewPrimitiveMapFind(MapFind{Map: first, Key: second}))
 	}
-	if op == loaded.OpMapContains {
+	if op == supportedgo.OpMapContains {
 		return primitiveExpr(NewPrimitiveMapContains(MapContains{Map: first, Key: second}))
 	}
-	if op == loaded.OpMapInsert {
+	if op == supportedgo.OpMapInsert {
 		return primitiveExpr(NewPrimitiveMapInsert(MapInsert{Map: first, Key: second, Value: third}))
 	}
-	if op == loaded.OpMapErase {
+	if op == supportedgo.OpMapErase {
 		return primitiveExpr(NewPrimitiveMapErase(MapErase{Map: first, Key: second}))
 	}
-	if op == loaded.OpSetContains {
+	if op == supportedgo.OpSetContains {
 		return primitiveExpr(NewPrimitiveSetContains(SetContains{Set: first, Key: second}))
 	}
-	if op == loaded.OpSetInsert {
+	if op == supportedgo.OpSetInsert {
 		return primitiveExpr(NewPrimitiveSetInsert(SetInsert{Set: first, Key: second}))
 	}
-	if op == loaded.OpSetErase {
+	if op == supportedgo.OpSetErase {
 		return primitiveExpr(NewPrimitiveSetErase(SetErase{Set: first, Key: second}))
 	}
-	if op == loaded.OpMakeBitVec {
+	if op == supportedgo.OpMakeBitVec {
 		return primitiveExpr(NewPrimitiveMakeBitVec(MakeBitVec{Width: first, Value: second}))
 	}
-	if op == loaded.OpBitVecWidth {
+	if op == supportedgo.OpBitVecWidth {
 		return primitiveExpr(NewPrimitiveBitVecWidth(BitVecWidth{Bits: first}))
 	}
-	if op == loaded.OpBitVecToUint64 {
+	if op == supportedgo.OpBitVecToUint64 {
 		return primitiveExpr(NewPrimitiveBitVecToUint64(BitVecToUint64{Bits: first}))
 	}
 	return Expr{}
@@ -137,35 +138,35 @@ func resultOkExpr(t Type, value Expr) Expr {
 // ScalarFromLoaded constructs the IR type for a supported Go scalar.
 //
 //golean:export
-func ScalarFromLoaded(s loaded.ScalarKind) Type {
-	if s == loaded.ScalarBool {
+func ScalarFromLoaded(s supportedgo.ScalarKind) Type {
+	if s == supportedgo.ScalarBool {
 		return NewTypeScalarType(ScalarType{Scalar: Bool})
 	}
-	if s == loaded.ScalarString {
+	if s == supportedgo.ScalarString {
 		return NewTypeScalarType(ScalarType{Scalar: String})
 	}
-	if s == loaded.ScalarInt8 {
+	if s == supportedgo.ScalarInt8 {
 		return NewTypeScalarType(ScalarType{Scalar: Int8})
 	}
-	if s == loaded.ScalarInt16 {
+	if s == supportedgo.ScalarInt16 {
 		return NewTypeScalarType(ScalarType{Scalar: Int16})
 	}
-	if s == loaded.ScalarInt32 {
+	if s == supportedgo.ScalarInt32 {
 		return NewTypeScalarType(ScalarType{Scalar: Int32})
 	}
-	if s == loaded.ScalarInt64 {
+	if s == supportedgo.ScalarInt64 {
 		return NewTypeScalarType(ScalarType{Scalar: Int64})
 	}
-	if s == loaded.ScalarUInt8 {
+	if s == supportedgo.ScalarUInt8 {
 		return NewTypeScalarType(ScalarType{Scalar: UInt8})
 	}
-	if s == loaded.ScalarUInt16 {
+	if s == supportedgo.ScalarUInt16 {
 		return NewTypeScalarType(ScalarType{Scalar: UInt16})
 	}
-	if s == loaded.ScalarUInt32 {
+	if s == supportedgo.ScalarUInt32 {
 		return NewTypeScalarType(ScalarType{Scalar: UInt32})
 	}
-	if s == loaded.ScalarUInt64 {
+	if s == supportedgo.ScalarUInt64 {
 		return NewTypeScalarType(ScalarType{Scalar: UInt64})
 	}
 	return Type{}
@@ -206,35 +207,35 @@ func foldExpr(f Fold) Expr {
 // Each argument is the already-resolved IR type in the corresponding position.
 //
 //golean:export
-func CuratedTypeFromArguments(kind loaded.CuratedType, first Type, second Type) Type {
-	if kind == loaded.CuratedArray {
+func CuratedTypeFromArguments(kind supportedgo.CuratedType, first Type, second Type) Type {
+	if kind == supportedgo.CuratedArray {
 		return NewTypeArrayType(ArrayType{Element: first})
 	}
-	if kind == loaded.CuratedBytes {
+	if kind == supportedgo.CuratedBytes {
 		return NewTypeByteArrayType(ByteArrayType{})
 	}
-	if kind == loaded.CuratedMap {
+	if kind == supportedgo.CuratedMap {
 		return NewTypeMapType(MapType{Key: first, Value: second})
 	}
-	if kind == loaded.CuratedSet {
+	if kind == supportedgo.CuratedSet {
 		return NewTypeSetType(SetType{Key: first})
 	}
-	if kind == loaded.CuratedOption {
+	if kind == supportedgo.CuratedOption {
 		return NewTypeOptionType(OptionType{Element: first})
 	}
-	if kind == loaded.CuratedBitVec {
+	if kind == supportedgo.CuratedBitVec {
 		return NewTypeBitVecType(BitVecType{})
 	}
-	if kind == loaded.CuratedList {
+	if kind == supportedgo.CuratedList {
 		return NewTypeListType(ListType{Element: first})
 	}
-	if kind == loaded.CuratedFoldControl {
+	if kind == supportedgo.CuratedFoldControl {
 		return NewTypeFoldControlType(FoldControlType{Element: first})
 	}
-	if kind == loaded.CuratedBox {
+	if kind == supportedgo.CuratedBox {
 		return NewTypeBoxType(BoxType{Element: first})
 	}
-	if kind == loaded.CuratedResult {
+	if kind == supportedgo.CuratedResult {
 		return NewTypeResultType(ResultType{Value: first, Failure: second})
 	}
 	return Type{}

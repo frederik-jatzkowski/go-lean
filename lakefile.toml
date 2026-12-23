@@ -47,15 +47,20 @@ roots = [
 
 [[lean_lib]]
 name = "CoreIR"
-srcDir = "internal/core"
+srcDir = "."
 roots = [
-  'loaded.checked_type_termination',
+  'internal.core.frontend.supportedgo.checked_type_termination',
+  'internal.core.frontend.supportcheck.pass_gen',
   # BEGIN go-lean managed roots
-  'ir.ir',
-  'ir.ir_proofs',
-  'ir.ir_verify',
-  'loaded.loaded',
-  'loaded.loaded_proofs',
-  'loaded.loaded_verify',
+  'internal.core.build.build',
+  'internal.core.frontend.filter.model.filtermodel',
+  'internal.core.frontend.filter.model.filtermodel_proofs',
+  'internal.core.frontend.filter.model.filtermodel_verify',
+  'internal.core.frontend.loadedgo.loadedgo',
+  'internal.core.frontend.supportcheck.model.supportcheckmodel',
+  'internal.core.frontend.supportedgo.supportedgo',
+  'internal.core.ir.ir',
+  'internal.core.ir.ir_proofs',
+  'internal.core.ir.ir_verify',
   # END go-lean managed roots
 ]

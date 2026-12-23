@@ -7,6 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filter/model"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
 	"github.com/frederik-jatzkowski/go-lean/internal/core/ir"
 	"github.com/frederik-jatzkowski/go-lean/internal/emit"
 	"github.com/frederik-jatzkowski/go-lean/internal/genfile"
@@ -22,15 +25,22 @@ func generate(ctx context.Context, pattern string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	checked := source.Check()
+	checked := frontend.Run(source)
 	if !checked.Complete {
 		return nil, fmt.Errorf("internal error: program checking exceeded its traversal bound")
 	}
-	if err := checkError(checked.Failure); err != nil {
+	var diagnostics []error
+	for i := range checked.SemanticFailures.Size() {
+		diagnostics = append(diagnostics, checkError(checked.SemanticFailures.Get(i).UnwrapOr(filtermodel.CheckFailure{})))
+	}
+	if err := reportSubset(checked.SyntaxFindings, diagnostics...); err != nil {
 		return nil, err
 	}
 
-	program := ir.FromLoaded(checked.Program)
+	if !checked.Program.IsSome() {
+		return nil, fmt.Errorf("internal error: validated input did not produce a supported program")
+	}
+	program := ir.FromSupported(checked.Program.UnwrapOr(supportedgo.Program{}))
 	if !program.Complete {
 		return nil, fmt.Errorf("internal error: checked IR construction exceeded its traversal bound")
 	}

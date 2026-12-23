@@ -925,3 +925,78 @@ func Bad(n byte) byte { return Bad(n + 1) }
 		t.Fatalf("expected Lean to reject the decrease, got %v\n%s", err, out)
 	}
 }
+
+func TestCollectSubsetDiagnostics(t *testing.T) {
+	workspace(t, false)
+	put(t, "sample/model.go", `package sample
+//golean:export
+func Loop(n uint) uint {
+    for n > 0 {
+        n = n - 1
+    }
+    return n
+}
+`)
+	put(t, "sample/other.go", `package sample
+func Named[T any]() (result uint) { return 1 }
+func Recursive() bool { return Recursive() }
+`)
+	originalLake := get(t, "lakefile.toml")
+	err := command("transpile", "./sample")
+	if err == nil {
+		t.Fatal("expected subset violations")
+	}
+	model, pathErr := filepath.Abs("sample/model.go")
+	if pathErr != nil {
+		t.Fatal(pathErr)
+	}
+	other, pathErr := filepath.Abs("sample/other.go")
+	if pathErr != nil {
+		t.Fatal(pathErr)
+	}
+	messages := strings.Split(err.Error(), "\n")
+	if len(messages) != 5 ||
+		!strings.HasPrefix(messages[0], model+":4:5: raw loops are unsupported") ||
+		!strings.HasPrefix(messages[1], model+":5:9: only immutable short declarations") ||
+		messages[2] != other+":2:1: expected a concrete, non-variadic function with one result" ||
+		messages[3] != other+":2:1: named results are unsupported" ||
+		!strings.Contains(messages[4], "recursive call") {
+		t.Fatalf("unexpected diagnostics:\n%s", err)
+	}
+	missing(t, "sample/sample.lean")
+	if get(t, "lakefile.toml") != originalLake {
+		t.Fatal("failed validation modified Lake roots")
+	}
+}
+
+func TestRelatedCalleeLocation(t *testing.T) {
+	workspace(t, false)
+	put(t, "provider/provider.go", `package provider
+//golean:export
+func Public() bool { return true }
+
+func Hidden() bool { return true }
+`)
+	put(t, "consumer/consumer.go", `package consumer
+import "example.test/model/provider"
+//golean:export
+func Call() bool { return provider.Hidden() }
+`)
+	err := command("transpile", "./consumer")
+	provider, pathErr := filepath.Abs("provider/provider.go")
+	if pathErr != nil {
+		t.Fatal(pathErr)
+	}
+	consumer, pathErr := filepath.Abs("consumer/consumer.go")
+	if pathErr != nil {
+		t.Fatal(pathErr)
+	}
+	if err == nil {
+		t.Fatal("expected an export diagnostic")
+	}
+	lines := strings.Split(err.Error(), "\n")
+	if len(lines) != 2 || !strings.HasPrefix(lines[0], consumer+":4:27: cross-package call") ||
+		lines[1] != provider+":5:6: note: the callee is declared here" {
+		t.Fatalf("unexpected diagnostics:\n%s", err)
+	}
+}

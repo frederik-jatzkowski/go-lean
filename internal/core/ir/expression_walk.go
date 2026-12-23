@@ -1,7 +1,8 @@
 package ir
 
 import (
-	"github.com/frederik-jatzkowski/go-lean/internal/core/loaded"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
+
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -50,12 +51,12 @@ func selectorValue(kind Kind, field string, value Expr) Expr {
 }
 
 type checkedArgs struct {
-	IDs    lean.Array[loaded.CheckedExprID]
+	IDs    lean.Array[supportedgo.CheckedExprID]
 	Nodes  lean.Array[Expr]
 	Values lean.Array[Expr]
 }
 
-func checkedOperand(nodes lean.Array[Expr], id loaded.CheckedExprID) Expr {
+func checkedOperand(nodes lean.Array[Expr], id supportedgo.CheckedExprID) Expr {
 	if id == 0 {
 		return Expr{}
 	}
@@ -76,49 +77,49 @@ func expressionSequence(values lean.Array[Expr]) ExprSeq {
 // lowered operands. The surrounding compiler supplies symbols and zero values.
 //
 //golean:export
-func ExpressionFromChecked(node loaded.CheckedExpr, nodes lean.Array[Expr], t Type, symbol Symbol, zero Expr) Expr {
+func ExpressionFromChecked(node supportedgo.CheckedExpr, nodes lean.Array[Expr], t Type, symbol Symbol, zero Expr) Expr {
 	initial := checkedArgs{IDs: node.Arguments, Nodes: nodes, Values: lean.Array[Expr]{}}
 	args := lean.FoldN(node.Arguments.Size(), initial, takeCheckedOperand).Values
 	first := args.Get(0).UnwrapOr(Expr{})
 	second := args.Get(1).UnwrapOr(Expr{})
-	if node.Kind == loaded.CheckedConstant {
+	if node.Kind == supportedgo.CheckedConstant {
 		return NewExprConstant(Constant{Type: t, Value: node.Name})
 	}
-	if node.Kind == loaded.CheckedLocal {
+	if node.Kind == supportedgo.CheckedLocal {
 		return NewExprLocal(Local{ID: node.Binding})
 	}
-	if node.Kind == loaded.CheckedUnary {
+	if node.Kind == supportedgo.CheckedUnary {
 		return NewExprUnary(Unary{Op: Not, Value: first})
 	}
-	if node.Kind == loaded.CheckedBinary {
-		kind := ScalarFromLoaded(loaded.ScalarKind(node.Operation)).Kind()
+	if node.Kind == supportedgo.CheckedBinary {
+		kind := ScalarFromLoaded(supportedgo.ScalarKind(node.Operation)).Kind()
 		return NewExprBinary(Binary{Op: binaryOperator(node.Name), Kind: kind, Left: first, Right: second})
 	}
-	if node.Kind == loaded.CheckedSelector {
+	if node.Kind == supportedgo.CheckedSelector {
 		if node.Operation == 1 {
 			return selectorValue(FoldControl, node.Name, first)
 		}
 		return selectorValue(Record, node.Name, first)
 	}
-	if node.Kind == loaded.CheckedComposite {
-		if node.Type.Curated == loaded.CuratedFoldControl {
+	if node.Kind == supportedgo.CheckedComposite {
+		if node.Type.Curated == supportedgo.CuratedFoldControl {
 			return NewExprFoldControlLiteral(FoldControlLiteral{State: first, Stop: second})
 		}
 		return NewExprStructLiteral(StructLiteral{Type: symbol, Fields: expressionSequence(args)})
 	}
-	if node.Kind == loaded.CheckedEmpty {
+	if node.Kind == supportedgo.CheckedEmpty {
 		return NewEmptyValueExpr(t)
 	}
-	if node.Kind == loaded.CheckedZero {
+	if node.Kind == supportedgo.CheckedZero {
 		return zero
 	}
-	if node.Kind == loaded.CheckedConstructor {
+	if node.Kind == supportedgo.CheckedConstructor {
 		return NewExprConstructor(Constructor{Enum: symbol, Variant: node.Name, Value: first})
 	}
-	if node.Kind == loaded.CheckedPrimitive {
-		return PrimitiveFromOperation(loaded.PrimitiveOp(node.Operation), t, args, zero)
+	if node.Kind == supportedgo.CheckedPrimitive {
+		return PrimitiveFromOperation(supportedgo.PrimitiveOp(node.Operation), t, args, zero)
 	}
-	if node.Kind == loaded.CheckedCall {
+	if node.Kind == supportedgo.CheckedCall {
 		if node.Operation != 0 {
 			return FoldFromOperation(FoldKind(node.Operation), first, second, symbol, node.Abstract)
 		}
@@ -127,19 +128,19 @@ func ExpressionFromChecked(node loaded.CheckedExpr, nodes lean.Array[Expr], t Ty
 		}
 		return NewExprCall(Call{Target: symbol, Args: expressionSequence(args)})
 	}
-	if node.Kind == loaded.CheckedIf {
+	if node.Kind == supportedgo.CheckedIf {
 		return NewExprIf(If{Cond: first, Then: second, Else: args.Get(2).UnwrapOr(Expr{})})
 	}
-	if node.Kind == loaded.CheckedLet {
+	if node.Kind == supportedgo.CheckedLet {
 		return NewExprLet(Let{ID: node.Binding, Value: first, Body: second})
 	}
-	if node.Kind == loaded.CheckedJoin {
+	if node.Kind == supportedgo.CheckedJoin {
 		return NewExprJoin(Join{ID: node.Binding, Next: first, Body: second})
 	}
-	if node.Kind == loaded.CheckedJump {
+	if node.Kind == supportedgo.CheckedJump {
 		return NewExprJump(Jump{ID: node.Binding})
 	}
-	if node.Kind == loaded.CheckedMatch {
+	if node.Kind == supportedgo.CheckedMatch {
 		initial := checkedMatchBuild{Cases: node.Cases, Nodes: nodes, Result: MatchSeq{First: lean.Box[MatchSeqItem]{}}}
 		sequence := lean.FoldN(node.Cases.Size(), initial, prependCheckedCase).Result
 		return NewExprMatch(Match{Value: first, Cases: sequence})
@@ -148,13 +149,13 @@ func ExpressionFromChecked(node loaded.CheckedExpr, nodes lean.Array[Expr], t Ty
 }
 
 type checkedMatchBuild struct {
-	Cases  lean.Array[loaded.CheckedMatchCase]
+	Cases  lean.Array[supportedgo.CheckedMatchCase]
 	Nodes  lean.Array[Expr]
 	Result MatchSeq
 }
 
 func prependCheckedCase(index uint, state checkedMatchBuild) checkedMatchBuild {
-	item := state.Cases.Get(state.Cases.Size() - 1 - index).UnwrapOr(loaded.CheckedMatchCase{Variant: "", Binding: -1, Value: 0})
+	item := state.Cases.Get(state.Cases.Size() - 1 - index).UnwrapOr(supportedgo.CheckedMatchCase{Variant: "", Binding: -1, Value: 0})
 	arm := MatchCase{Variant: item.Variant, Binding: item.Binding, Body: checkedOperand(state.Nodes, item.Value)}
 	result := MatchSeq{First: lean.NewBox(MatchSeqItem{Value: arm, Rest: state.Result})}
 	return checkedMatchBuild{Cases: state.Cases, Nodes: state.Nodes, Result: result}

@@ -1,4 +1,4 @@
-import «ir».«ir»
+import internal.core.ir.ir
 
 namespace GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs
 

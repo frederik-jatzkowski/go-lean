@@ -4,6 +4,7 @@ package load
 import (
 	"context"
 	"fmt"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -12,20 +13,21 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/frederik-jatzkowski/go-lean/internal/core/loaded"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filter/model"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
 	"github.com/frederik-jatzkowski/go-lean/internal/enums"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 	"golang.org/x/tools/go/packages"
 )
 
-func Read(ctx context.Context, dir, pattern string) (loaded.Program, error) {
+func Read(ctx context.Context, dir, pattern string) (loadedgo.Input, error) {
 	if err := enums.Process(ctx, dir, pattern, false); err != nil {
-		return loaded.Program{}, err
+		return loadedgo.Input{}, err
 	}
 	cfg := &packages.Config{Context: ctx, Dir: dir, Mode: packages.LoadAllSyntax | packages.NeedModule}
 	roots, err := packages.Load(cfg, pattern)
 	if err != nil {
-		return loaded.Program{}, err
+		return loadedgo.Input{}, err
 	}
 	var diagnostics []string
 	packages.Visit(roots, nil, func(p *packages.Package) {
@@ -35,7 +37,7 @@ func Read(ctx context.Context, dir, pattern string) (loaded.Program, error) {
 	})
 	if len(diagnostics) != 0 {
 		slices.Sort(diagnostics)
-		return loaded.Program{}, fmt.Errorf("%s", strings.Join(slices.Compact(diagnostics), "\n"))
+		return loadedgo.Input{}, fmt.Errorf("%s", strings.Join(slices.Compact(diagnostics), "\n"))
 	}
 	return build(roots)
 }
@@ -49,10 +51,10 @@ func directive(text string) (kind, value string, ok bool) {
 	return kind, value, ok
 }
 
-func proposition(value string) (loaded.Proposition, bool) {
+func proposition(value string) (supportedgo.Proposition, bool) {
 	name, lean, ok := strings.Cut(value, ":")
 	name, lean = strings.TrimSpace(name), strings.TrimSpace(lean)
-	return loaded.Proposition{Name: name, Lean: lean}, ok && token.IsIdentifier(name) && name != "_" && lean != ""
+	return supportedgo.Proposition{Name: name, Lean: lean}, ok && token.IsIdentifier(name) && name != "_" && lean != ""
 }
 
 func validModule(value string) bool {
@@ -64,19 +66,19 @@ func validModule(value string) bool {
 	return true
 }
 
-func readPackageDirectives(p *packages.Package, doc *ast.CommentGroup, laws []loaded.Proposition, imports []string) ([]loaded.Proposition, []string, string) {
+func readPackageDirectives(p *packages.Package, doc *ast.CommentGroup, laws []supportedgo.Proposition, imports []string) ([]supportedgo.Proposition, []string, string) {
 	if doc == nil {
 		return laws, imports, ""
 	}
 	initialLaws := laws
-	var previous *loaded.Proposition
+	var previous *supportedgo.Proposition
 	for _, comment := range doc.List {
 		kind, value, ok := directive(comment.Text)
 		if !ok {
 			previous = nil
 			continue
 		}
-		fail := func(message string, args ...any) ([]loaded.Proposition, []string, string) {
+		fail := func(message string, args ...any) ([]supportedgo.Proposition, []string, string) {
 			return initialLaws, imports, sourceError(p, comment.Pos(), message, args...)
 		}
 		switch kind {
@@ -134,18 +136,18 @@ func packageDir(p *packages.Package) string {
 }
 
 func sourceError(p *packages.Package, pos token.Pos, message string, args ...any) string {
-	return fmt.Sprintf("%s: %s", p.Fset.Position(pos), fmt.Sprintf(message, args...))
+	return fmt.Sprintf("%s: %s", p.Fset.PositionFor(pos, false), fmt.Sprintf(message, args...))
 }
 
-func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, objectID func(types.Object) loaded.ObjectID) loaded.Function {
-	f := loaded.Function{Pos: p.Fset.Position(decl.Pos()).String()}
+func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, objectID func(types.Object) supportedgo.ObjectID) filtermodel.Function {
+	f := filtermodel.Function{Pos: p.Fset.PositionFor(decl.Pos(), false).String()}
 	if decl.Doc == nil {
 		return f
 	}
-	var laws, assumptions []loaded.Proposition
+	var laws, assumptions []supportedgo.Proposition
 	var positions []string
-	var abstract []loaded.AbstractCallee
-	var previous *loaded.Proposition
+	var abstract []filtermodel.AbstractCallee
+	var previous *supportedgo.Proposition
 	var continuation string
 	for _, comment := range decl.Doc.List {
 		kind, value, ok := directive(comment.Text)
@@ -182,15 +184,15 @@ func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, obj
 			}
 			f.Termination = value
 		case "abstract":
-			if value == "" || slices.ContainsFunc(abstract, func(target loaded.AbstractCallee) bool { return target.Name == value }) {
+			if value == "" || slices.ContainsFunc(abstract, func(target filtermodel.AbstractCallee) bool { return target.Name == value }) {
 				fail("expected a unique golean:abstract callee")
 			}
 			target := resolveCallee(p, file, value)
-			var id loaded.ObjectID
+			var id supportedgo.ObjectID
 			if target != nil {
 				id = objectID(target)
 			}
-			abstract = append(abstract, loaded.AbstractCallee{Name: value, Object: id})
+			abstract = append(abstract, filtermodel.AbstractCallee{Name: value, Object: id})
 		case "assume", "verify":
 			law, ok := proposition(value)
 			if !ok {
@@ -201,7 +203,7 @@ func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, obj
 			if kind == "assume" {
 				list = &assumptions
 			} else {
-				positions = append(positions, p.Fset.Position(comment.Pos()).String())
+				positions = append(positions, p.Fset.PositionFor(comment.Pos(), false).String())
 			}
 			for _, existing := range *list {
 				if existing.Name == law.Name {

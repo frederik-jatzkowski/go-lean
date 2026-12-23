@@ -1,7 +1,8 @@
 package ir
 
 import (
-	"github.com/frederik-jatzkowski/go-lean/internal/core/loaded"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
+
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -12,30 +13,30 @@ type Program struct {
 }
 
 type namedIR struct {
-	Source       loaded.CheckedProgram
+	Source       supportedgo.Program
 	Declarations lean.OrderedMap[string, lean.OrderedMap[string, Declaration]]
 }
 
-func modeledSymbol(source loaded.Program, id loaded.ObjectID) Symbol {
+func modeledSymbol(source supportedgo.Program, id supportedgo.ObjectID) Symbol {
 	object := source.ObjectOrMissing(id)
 	return Symbol{Package: object.Package, Name: object.ModelName}
 }
 
 func indexNamedIR(index uint, state namedIR) namedIR {
-	id := loaded.ObjectID(index)
+	id := supportedgo.ObjectID(index)
 	checked := state.Source.NamedTypes.Find(id)
 	if !checked.IsSome() {
 		return state
 	}
 	t := checked.UnwrapOr(emptyTypeDeclaration())
-	value := DeclarationFromCheckedType(state.Source.Source, t)
-	object := modeledSymbol(state.Source.Source, id)
+	value := DeclarationFromCheckedType(state.Source, t)
+	object := modeledSymbol(state.Source, id)
 	pkg := state.Declarations.Find(object.Package).UnwrapOr(lean.OrderedMap[string, Declaration]{})
 	return namedIR{Source: state.Source, Declarations: state.Declarations.Insert(object.Package, pkg.Insert(object.Name, value))}
 }
 
-func emptyTypeDeclaration() loaded.CheckedTypeDeclaration {
-	return loaded.CheckedTypeDeclaration{Kind: loaded.UnsupportedShape, Object: 0, Fields: lean.List[loaded.CheckedField]{}, Default: 0, SelfBox: false}
+func emptyTypeDeclaration() supportedgo.CheckedTypeDeclaration {
+	return supportedgo.CheckedTypeDeclaration{Kind: supportedgo.UnsupportedShape, Object: 0, Fields: lean.List[supportedgo.CheckedField]{}, Default: 0, SelfBox: false}
 }
 
 func (state namedIR) find(id Symbol) Declaration {
@@ -68,15 +69,15 @@ func advanceZeroDriver(_ uint, driver zeroDriver) lean.FoldControl[zeroDriver] {
 }
 
 func zeroTypeBudget(_ uint, driver zeroDriver) lean.FoldControl[zeroDriver] {
-	return lean.FoldNUntil(driver.Context.Source.Source.Types.Size()+1, driver, advanceZeroDriver)
+	return lean.FoldNUntil(driver.Context.Source.TypeCount+1, driver, advanceZeroDriver)
 }
 
 func zeroFieldBudget(_ uint, driver zeroDriver) lean.FoldControl[zeroDriver] {
-	return lean.FoldNUntil(driver.Context.Source.Source.Objects.Size()+1, driver, zeroTypeBudget)
+	return lean.FoldNUntil(driver.Context.Source.Symbols.Size()+1, driver, zeroTypeBudget)
 }
 
 func zeroNamedBudget(_ uint, driver zeroDriver) lean.FoldControl[zeroDriver] {
-	return lean.FoldNUntil(driver.Context.Source.Source.Objects.Size()+1, driver, zeroFieldBudget)
+	return lean.FoldNUntil(driver.Context.Source.Symbols.Size()+1, driver, zeroFieldBudget)
 }
 
 func zeroFromContext(context namedIR, t Type) zeroResult {
@@ -87,22 +88,22 @@ func zeroFromContext(context namedIR, t Type) zeroResult {
 
 type bodyEmit struct {
 	Context  namedIR
-	Body     lean.Array[loaded.CheckedExpr]
+	Body     lean.Array[supportedgo.CheckedExpr]
 	Nodes    lean.Array[Expr]
 	Complete bool
 }
 
-func checkedZeroFor(context namedIR, node loaded.CheckedExpr, typ Type) zeroResult {
-	if node.Kind == loaded.CheckedZero {
+func checkedZeroFor(context namedIR, node supportedgo.CheckedExpr, typ Type) zeroResult {
+	if node.Kind == supportedgo.CheckedZero {
 		return zeroFromContext(context, typ)
 	}
-	if node.Kind == loaded.CheckedPrimitive && loaded.PrimitiveOp(node.Operation) == loaded.OpBoxRead {
-		return zeroFromContext(context, checkedBoxElement(context.Source.Source, node.Type))
+	if node.Kind == supportedgo.CheckedPrimitive && supportedgo.PrimitiveOp(node.Operation) == supportedgo.OpBoxRead {
+		return zeroFromContext(context, checkedBoxElement(context.Source, node.Type))
 	}
 	return zeroResult{Value: Expr{}, Complete: true}
 }
 
-func checkedBoxElement(source loaded.Program, typ loaded.CheckedType) Type {
+func checkedBoxElement(source supportedgo.Program, typ supportedgo.CheckedType) Type {
 	if typ.First.IsSome() {
 		return TypeFromChecked(source, typ.First.Get())
 	}
@@ -117,18 +118,18 @@ func emitBodyNode(index uint, state bodyEmit) bodyEmit {
 	return appendBodyNode(state, node.UnwrapOr(emptyCheckedExpression()))
 }
 
-func emptyExpressionType() loaded.CheckedType {
-	return loaded.CheckedType{Kind: loaded.UnsupportedShape, Scalar: loaded.NotScalar, Curated: loaded.UnknownCuratedType,
-		Object: 0, First: lean.Box[loaded.CheckedType]{}, Second: lean.Box[loaded.CheckedType]{}}
+func emptyExpressionType() supportedgo.CheckedType {
+	return supportedgo.CheckedType{Kind: supportedgo.UnsupportedShape, Scalar: supportedgo.NotScalar, Curated: supportedgo.UnknownCuratedType,
+		Object: 0, First: lean.Box[supportedgo.CheckedType]{}, Second: lean.Box[supportedgo.CheckedType]{}}
 }
 
-func emptyCheckedExpression() loaded.CheckedExpr {
-	return loaded.CheckedExpr{Kind: 0, Type: emptyExpressionType(), Object: 0, Name: "", Operation: 0,
-		Abstract: false, Arguments: lean.Array[loaded.CheckedExprID]{}, Binding: 0, Cases: lean.Array[loaded.CheckedMatchCase]{}}
+func emptyCheckedExpression() supportedgo.CheckedExpr {
+	return supportedgo.CheckedExpr{Kind: 0, Type: emptyExpressionType(), Object: 0, Name: "", Operation: 0,
+		Abstract: false, Arguments: lean.Array[supportedgo.CheckedExprID]{}, Binding: 0, Cases: lean.Array[supportedgo.CheckedMatchCase]{}}
 }
 
-func appendBodyNode(state bodyEmit, node loaded.CheckedExpr) bodyEmit {
-	source := state.Context.Source.Source
+func appendBodyNode(state bodyEmit, node supportedgo.CheckedExpr) bodyEmit {
+	source := state.Context.Source
 	typ := TypeFromChecked(source, node.Type)
 	zero := checkedZeroFor(state.Context, node, typ)
 	result := ExpressionFromChecked(node, state.Nodes, typ, modeledSymbol(source, node.Object), zero.Value)
@@ -137,21 +138,21 @@ func appendBodyNode(state bodyEmit, node loaded.CheckedExpr) bodyEmit {
 }
 
 type parameterBuild struct {
-	Source loaded.Program
-	Params lean.Array[loaded.CheckedParameter]
+	Source supportedgo.Program
+	Params lean.Array[supportedgo.CheckedParameter]
 	Result lean.List[Binding]
 }
 
 func prependParameter(index uint, state parameterBuild) parameterBuild {
-	p := state.Params.Get(state.Params.Size() - 1 - index).UnwrapOr(loaded.CheckedParameter{
+	p := state.Params.Get(state.Params.Size() - 1 - index).UnwrapOr(supportedgo.CheckedParameter{
 		Type: emptyExpressionType(), Binding: 0, Name: "", Unused: false})
 	value := Binding{ID: p.Binding, Name: p.Name, Type: TypeFromChecked(state.Source, p.Type), Unused: p.Unused}
 	return parameterBuild{Source: state.Source, Params: state.Params, Result: lean.Cons(value, state.Result)}
 }
 
 type symbolBuild struct {
-	Source  loaded.Program
-	Objects lean.Array[loaded.ObjectID]
+	Source  supportedgo.Program
+	Objects lean.Array[supportedgo.ObjectID]
 	Result  lean.List[Symbol]
 }
 
@@ -160,7 +161,7 @@ func prependSymbol(index uint, state symbolBuild) symbolBuild {
 	return symbolBuild{Source: state.Source, Objects: state.Objects, Result: lean.Cons(modeledSymbol(state.Source, id), state.Result)}
 }
 
-func symbolsFromChecked(source loaded.Program, ids lean.Array[loaded.ObjectID]) lean.List[Symbol] {
+func symbolsFromChecked(source supportedgo.Program, ids lean.Array[supportedgo.ObjectID]) lean.List[Symbol] {
 	return lean.FoldN(ids.Size(), symbolBuild{Source: source, Objects: ids, Result: lean.List[Symbol]{}}, prependSymbol).Result
 }
 
@@ -169,8 +170,8 @@ type declarationEmit struct {
 	Complete    bool
 }
 
-func emitCheckedFunction(context namedIR, symbol Symbol, function loaded.CheckedFunction) declarationEmit {
-	source := context.Source.Source
+func emitCheckedFunction(context namedIR, symbol Symbol, function supportedgo.CheckedFunction) declarationEmit {
+	source := context.Source
 	initial := bodyEmit{Context: context, Body: function.Body, Nodes: lean.Array[Expr]{}, Complete: true}
 	body := lean.FoldN(function.Body.Size(), initial, emitBodyNode)
 	params := parameterBuild{Source: source, Params: function.Params, Result: lean.List[Binding]{}}
@@ -180,59 +181,51 @@ func emitCheckedFunction(context namedIR, symbol Symbol, function loaded.Checked
 	return declarationEmit{Declaration: NewDeclarationFunction(value), Complete: body.Complete}
 }
 
-func emptyCheckedFunction() loaded.CheckedFunction {
-	return loaded.CheckedFunction{Body: lean.Array[loaded.CheckedExpr]{}, Root: 0, Result: emptyExpressionType(),
-		Params: lean.Array[loaded.CheckedParameter]{}, Contracts: lean.Array[loaded.ObjectID]{}, Termination: ""}
-}
-
-func emptyCheckedContract() loaded.CheckedContractDeclaration {
-	return loaded.CheckedContractDeclaration{Caller: 0, Callee: 0, Assumptions: lean.Array[loaded.Proposition]{},
-		Signature: loaded.CheckedContract{Params: lean.Array[loaded.CheckedType]{}, Result: emptyExpressionType()}}
-}
-
 type checkedGroup struct {
 	Context  namedIR
-	IDs      lean.Array[loaded.ObjectID]
+	IDs      lean.Array[supportedgo.ObjectID]
 	Declared lean.Array[Declaration]
 }
 
 func appendNamedGroup(index uint, state checkedGroup) checkedGroup {
 	id := state.IDs.Get(index).UnwrapOr(0)
-	named := state.Context.find(modeledSymbol(state.Context.Source.Source, id))
+	named := state.Context.find(modeledSymbol(state.Context.Source, id))
 	return checkedGroup{Context: state.Context, IDs: state.IDs, Declared: state.Declared.Push(named)}
 }
 
-func emitCheckedDeclaration(context namedIR, value loaded.CheckedDeclaration) declarationEmit {
-	source := context.Source.Source
-	symbol := modeledSymbol(source, value.Object)
-	if value.Kind == loaded.CheckedNamedType {
+func emitCheckedDeclaration(context namedIR, value supportedgo.CheckedDeclaration) declarationEmit {
+	source := context.Source
+	switch decl := value.Case().(type) {
+	case supportedgo.MissingDeclaration:
+		return declarationEmit{Declaration: Declaration{}, Complete: false}
+	case supportedgo.NamedTypeDeclaration:
+		symbol := modeledSymbol(source, decl.Object)
 		return declarationEmit{Declaration: context.find(symbol), Complete: true}
-	}
-	if value.Kind == loaded.CheckedMutualTypes {
-		initial := checkedGroup{Context: context, IDs: value.Group, Declared: lean.Array[Declaration]{}}
-		members := lean.FoldN(value.Group.Size(), initial, appendNamedGroup).Declared
+	case supportedgo.MutualTypeDeclaration:
+		initial := checkedGroup{Context: context, IDs: decl.Group, Declared: lean.Array[Declaration]{}}
+		members := lean.FoldN(decl.Group.Size(), initial, appendNamedGroup).Declared
 		return declarationEmit{Declaration: RecursiveGroupFromDeclarations(members), Complete: true}
-	}
-	if value.Kind == loaded.CheckedAlias {
-		decl := NewDeclarationTypeAlias(TypeAlias{Symbol: symbol, Type: TypeFromChecked(source, value.Type)})
-		return declarationEmit{Declaration: decl, Complete: true}
-	}
-	if value.Kind == loaded.CheckedNamedConstant {
-		object := source.ObjectOrMissing(value.Object)
-		c := Constant{Type: TypeFromChecked(source, value.Type), Value: object.Value.Value}
+	case supportedgo.AliasDeclaration:
+		symbol := modeledSymbol(source, decl.Object)
+		item := NewDeclarationTypeAlias(TypeAlias{Symbol: symbol, Type: TypeFromChecked(source, decl.Type)})
+		return declarationEmit{Declaration: item, Complete: true}
+	case supportedgo.ConstantDeclaration:
+		symbol := modeledSymbol(source, decl.Object)
+		object := source.ObjectOrMissing(decl.Object)
+		c := Constant{Type: TypeFromChecked(source, decl.Type), Value: object.ConstantValue}
 		return declarationEmit{Declaration: NewDeclarationNamedConstant(NamedConstant{Symbol: symbol, Value: c}), Complete: true}
+	case supportedgo.FunctionDeclaration:
+		return emitCheckedFunction(context, modeledSymbol(source, decl.Object), decl.Function)
+	case supportedgo.CheckedContractDeclaration:
+		item := ContractFromChecked(source, modeledSymbol(source, decl.Caller), modeledSymbol(source, decl.Callee), decl.Assumptions, decl.Signature)
+		return declarationEmit{Declaration: NewDeclarationContract(item), Complete: true}
 	}
-	if value.Kind == loaded.CheckedFunctionDecl {
-		return emitCheckedFunction(context, symbol, value.Function.UnwrapOr(emptyCheckedFunction()))
-	}
-	contract := value.Contract.UnwrapOr(emptyCheckedContract())
-	item := ContractFromChecked(source, modeledSymbol(source, contract.Caller), modeledSymbol(source, contract.Callee), contract.Assumptions, contract.Signature)
-	return declarationEmit{Declaration: NewDeclarationContract(item), Complete: true}
+	return declarationEmit{Declaration: Declaration{}, Complete: false}
 }
 
 type declarationList struct {
 	Context      namedIR
-	Source       lean.Array[loaded.CheckedDeclaration]
+	Source       lean.Array[supportedgo.CheckedDeclaration]
 	Declarations lean.List[Declaration]
 	Complete     bool
 }
@@ -242,21 +235,20 @@ func prependCheckedDeclaration(index uint, state declarationList) declarationLis
 	if !checked.IsSome() {
 		return state
 	}
-	item := checked.UnwrapOr(loaded.CheckedDeclaration{Kind: 0, Object: 0, Type: emptyExpressionType(), Group: lean.Array[loaded.ObjectID]{},
-		Function: lean.None[loaded.CheckedFunction](), Contract: lean.None[loaded.CheckedContractDeclaration]()})
+	item := checked.UnwrapOr(supportedgo.CheckedDeclaration{})
 	value := emitCheckedDeclaration(state.Context, item)
 	return declarationList{Context: state.Context, Source: state.Source, Declarations: lean.Cons(value.Declaration, state.Declarations),
 		Complete: state.Complete && value.Complete}
 }
 
 type lawBuild struct {
-	Source loaded.Program
-	Laws   lean.Array[loaded.CheckedLaw]
+	Source supportedgo.Program
+	Laws   lean.Array[supportedgo.CheckedLaw]
 	Result lean.List[Law]
 }
 
 func prependCheckedLaw(index uint, state lawBuild) lawBuild {
-	fallback := loaded.CheckedLaw{Proposition: loaded.Proposition{Name: "", Lean: ""}, Caller: 0, Contracts: lean.Array[loaded.ObjectID]{}}
+	fallback := supportedgo.CheckedLaw{Proposition: supportedgo.Proposition{Name: "", Lean: ""}, Caller: 0, Contracts: lean.Array[supportedgo.ObjectID]{}}
 	law := state.Laws.Get(state.Laws.Size() - 1 - index).UnwrapOr(fallback)
 	prop := Proposition{Name: law.Proposition.Name, Lean: law.Proposition.Lean}
 	value := Law{Proposition: prop, Caller: modeledSymbol(state.Source, law.Caller), Contracts: symbolsFromChecked(state.Source, law.Contracts)}
@@ -287,13 +279,13 @@ func emitPackage(index uint, state programBuild) programBuild {
 	if !item.IsSome() {
 		return state
 	}
-	pkg := item.UnwrapOr(loaded.CheckedPackage{Source: state.Context.Source.Source.PackageOrMissing(""),
-		Imports: lean.Array[string]{}, LeanImports: lean.Array[string]{}, Declarations: lean.Array[loaded.CheckedDeclaration]{},
-		Laws: lean.Array[loaded.CheckedLaw]{}, Folds: 0})
+	pkg := item.UnwrapOr(supportedgo.CheckedPackage{Path: "", Name: "", Dir: "", WordBits: 0,
+		Imports: lean.Array[string]{}, LeanImports: lean.Array[string]{}, Declarations: lean.Array[supportedgo.CheckedDeclaration]{},
+		Laws: lean.Array[supportedgo.CheckedLaw]{}, Folds: 0})
 	initial := declarationList{Context: state.Context, Source: pkg.Declarations, Declarations: lean.List[Declaration]{}, Complete: true}
 	decls := lean.FoldN(pkg.Declarations.Size(), initial, prependCheckedDeclaration)
-	laws := lawBuild{Source: state.Context.Source.Source, Laws: pkg.Laws, Result: lean.List[Law]{}}
-	value := Package{Path: pkg.Source.Path, Name: pkg.Source.Name, Dir: pkg.Source.Dir, Word: wordFromLoaded(pkg.Source.WordBits),
+	laws := lawBuild{Source: state.Context.Source, Laws: pkg.Laws, Result: lean.List[Law]{}}
+	value := Package{Path: pkg.Path, Name: pkg.Name, Dir: pkg.Dir, Word: wordFromLoaded(pkg.WordBits),
 		Imports: stringsFromChecked(pkg.Imports), LeanImports: stringsFromChecked(pkg.LeanImports),
 		Decls: decls.Declarations, Laws: lean.FoldN(pkg.Laws.Size(), laws, prependCheckedLaw).Result, Folds: FoldKind(pkg.Folds)}
 	result := Program{Packages: state.Result.Packages.Push(value), Complete: state.Result.Complete && decls.Complete}
@@ -307,13 +299,13 @@ func wordFromLoaded(bits int) Kind {
 	return UInt64
 }
 
-// FromLoaded constructs IR from a validated program. Its only failure status
+// FromSupported constructs IR from a validated program. Its only failure status
 // indicates an internal traversal bound was exhausted.
 //
 //golean:export
-func FromLoaded(program loaded.CheckedProgram) Program {
+func FromSupported(program supportedgo.Program) Program {
 	initial := namedIR{Source: program, Declarations: lean.OrderedMap[string, lean.OrderedMap[string, Declaration]]{}}
-	named := lean.FoldN(program.Source.Objects.Size(), initial, indexNamedIR)
+	named := lean.FoldN(program.Symbols.Size(), initial, indexNamedIR)
 	state := programBuild{Context: named, Result: Program{Packages: lean.Array[Package]{}, Complete: true}}
 	return lean.FoldN(program.Packages.Size(), state, emitPackage).Result
 }

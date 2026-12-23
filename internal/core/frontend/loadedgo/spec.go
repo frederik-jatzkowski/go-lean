@@ -1,4 +1,4 @@
-//go:build gosetta
+//go:build ignore
 
 package loadedgo
 

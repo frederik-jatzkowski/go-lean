@@ -6,7 +6,6 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SPECS = Path(__file__).with_name("specs")
 MODULE = "github.com/frederik-jatzkowski/go-lean"
 GOSETTA = "github.com/frederik-jatzkowski/gosetta"
 STAGES = ("frontend/loadedgo", "frontend/supportcheck")
@@ -18,10 +17,15 @@ def go(root, *args):
 
 
 def generate(root):
-    for spec in SPECS.rglob("*.go"):
-        target = root / "internal/core" / spec.relative_to(SPECS)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(spec, target)
+    for spec in ("build/types.go", *(f"{stage}/spec.go" for stage in STAGES)):
+        target = root / "internal/core" / spec
+        content = target.read_text(encoding="utf-8")
+        # Enable the spec only in the staging copy. The ignore tag also keeps
+        # go mod tidy in the main module from pulling in the generator.
+        tag = "//go:build ignore\n"
+        if not content.startswith(tag):
+            raise ValueError(f"{spec} must start with {tag.strip()}")
+        target.write_text(content.replace(tag, "//go:build gosetta\n", 1), encoding="utf-8")
 
     pin = next(
         line.split()[-1]

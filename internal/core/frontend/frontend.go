@@ -1,3 +1,5 @@
+//go:build !gosettagen
+
 // Package frontend coordinates subset validation before Lean lowering.
 package frontend
 
@@ -17,11 +19,16 @@ type Result struct {
 	Complete         bool
 }
 
-func Run(input loadedgo.Program) Result {
+// Check validates the selected source and computes the checked declaration set.
+func Check(input loadedgo.Program) (build.Diagnostics, filtermodel.Analysis) {
 	validation := supportcheck.Run(selectedSyntax(input))
-	semantic := indexForFilter(input).Analyze()
-	result := Result{SyntaxFindings: validation.Error().UnwrapOr(build.Diagnostics{}), SemanticFailures: semantic.Failures, Complete: semantic.Complete}
-	if validation.IsOk() && semantic.Complete && semantic.Failures.Size() == 0 {
+	return validation.Error().UnwrapOr(build.Diagnostics{}), indexForFilter(input).Analyze()
+}
+
+func RunLegacy(input loadedgo.Program) Result {
+	findings, semantic := Check(input)
+	result := Result{SyntaxFindings: findings, SemanticFailures: semantic.Failures, Complete: semantic.Complete}
+	if findings.IsEmpty() && semantic.Complete && semantic.Failures.Size() == 0 {
 		result.Program = semantic.Lower()
 	}
 	return result

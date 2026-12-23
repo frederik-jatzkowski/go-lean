@@ -272,6 +272,10 @@ type Constant struct {
 	MagnitudeBits int
 	SignedBits    int
 	Value         string
+	FitsSigned    bool
+	Signed        int64
+	FitsUnsigned  bool
+	Unsigned      uint64
 }
 
 //golean:export
@@ -293,8 +297,20 @@ func (node Constant) UseSignedBits() int { return node.SignedBits }
 func (node Constant) UseValue() string { return node.Value }
 
 //golean:export
-func MakeConstant(arg0 bool, arg1 bool, arg2 bool, arg3 int, arg4 int, arg5 string) Constant {
-	return Constant{Present: arg0, Integer: arg1, Negative: arg2, MagnitudeBits: arg3, SignedBits: arg4, Value: arg5}
+func (node Constant) UseFitsSigned() bool { return node.FitsSigned }
+
+//golean:export
+func (node Constant) UseSigned() int64 { return node.Signed }
+
+//golean:export
+func (node Constant) UseFitsUnsigned() bool { return node.FitsUnsigned }
+
+//golean:export
+func (node Constant) UseUnsigned() uint64 { return node.Unsigned }
+
+//golean:export
+func MakeConstant(arg0 bool, arg1 bool, arg2 bool, arg3 int, arg4 int, arg5 string, arg6 bool, arg7 int64, arg8 bool, arg9 uint64) Constant {
+	return Constant{Present: arg0, Integer: arg1, Negative: arg2, MagnitudeBits: arg3, SignedBits: arg4, Value: arg5, FitsSigned: arg6, Signed: arg7, FitsUnsigned: arg8, Unsigned: arg9}
 }
 
 type Selection struct {

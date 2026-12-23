@@ -25,13 +25,13 @@ func generate(ctx context.Context, pattern string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	checked := frontend.Run(source)
+	checked := frontend.RunLegacy(source)
 	if !checked.Complete {
 		return nil, fmt.Errorf("internal error: program checking exceeded its traversal bound")
 	}
 	var diagnostics []error
 	for i := range checked.SemanticFailures.Size() {
-		diagnostics = append(diagnostics, checkError(checked.SemanticFailures.Get(i).UnwrapOr(filtermodel.CheckFailure{})))
+		diagnostics = append(diagnostics, frontend.FormatFailure(checked.SemanticFailures.Get(i).UnwrapOr(filtermodel.CheckFailure{})))
 	}
 	if err := reportSubset(checked.SyntaxFindings, diagnostics...); err != nil {
 		return nil, err

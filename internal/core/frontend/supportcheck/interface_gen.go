@@ -2,4 +2,4 @@
 
 package supportcheck
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck","Signature":"31486f830f4b532231ff840ec5b6703df1981d8f3c0ad33c654ea0c26d483d69","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo":"caec697733667859315173409802f1db94e1d6cc8a5dac5cee637da7fc1a5732"}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck","Signature":"31486f830f4b532231ff840ec5b6703df1981d8f3c0ad33c654ea0c26d483d69","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo":"c14818caf2bf79060b2eb0f25986de6699135b41245ae50fbb929729804f7a96"}}

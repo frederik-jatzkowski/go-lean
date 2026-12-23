@@ -28,12 +28,29 @@ func TestRunUsesGeneratedTree(t *testing.T) {
 		Objects: lean.Cons(loadedgo.Object{Identity: 1, Kind: "variable", Name: "Counter"}, lean.Cons(loadedgo.Object{Identity: 2, Kind: "function", Name: "Read"}, lean.Nil[loadedgo.Object]())),
 	}
 
-	result := Run(source)
+	result := RunLegacy(source)
 	if !result.Complete || result.SyntaxFindings.IsEmpty() || result.Program.IsSome() || result.SemanticFailures.Size() == 0 {
 		t.Fatalf("unexpected frontend result: %+v", result)
 	}
 	failure := result.SemanticFailures.Get(0).UnwrapOr(filtermodel.CheckFailure{}).Diagnostic
 	if failure.Code != filtermodel.UnsupportedPackageVariable || failure.Pos != "model.go:3:5" {
 		t.Fatalf("unexpected semantic diagnostic: %+v", failure)
+	}
+}
+
+func TestPipelineStopsAtSyntaxFailure(t *testing.T) {
+	loop := loadedgo.NewNodeForStmt(loadedgo.ForStmt{Span: build.SourceSpan{Path: "model.go", Line: 1, Column: 1}})
+	source := loadedgo.Program{
+		Packages: lean.Cons(loadedgo.Package{Files: lean.Cons(loop, lean.Nil[loadedgo.Node]())}, lean.Nil[loadedgo.Package]()),
+	}
+	result := Run(build.Settings{}, source)
+	if result.Value().IsSome() {
+		t.Fatal("invalid source produced a pipeline result")
+	}
+	code := lean.FoldList(result.Error().UnwrapOr(build.Diagnostics{}), "", func(d build.Diagnostic, _ string) string {
+		return d.Code
+	})
+	if code != "raw_loop" {
+		t.Fatalf("got diagnostic %q, want raw_loop from supportcheck", code)
 	}
 }

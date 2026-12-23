@@ -8,7 +8,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = "github.com/frederik-jatzkowski/go-lean"
 GOSETTA = "github.com/frederik-jatzkowski/gosetta"
-STAGES = ("frontend/loadedgo", "frontend/supportcheck")
+IR_STAGES = ("frontend/loadedgo", "middle/filteredgo")
+FILTERING_STAGE = "frontend/filtering"
+STAGES = (*IR_STAGES, "frontend/supportcheck", FILTERING_STAGE, "frontend")
 ENV = {**os.environ, "GOWORK": "off", "GOTOOLCHAIN": "go1.27.1"}
 
 
@@ -46,7 +48,9 @@ def generate(root):
         encoding="utf-8",
     )
     for stage in STAGES:
-        if stage == "frontend/loadedgo":
+        if stage == FILTERING_STAGE:
+            go(root, "run", "./cmd/go-lean", "generate", f"./internal/core/{stage}/model")
+        if stage in IR_STAGES:
             # The IR spec defines its own sorts and can bootstrap without
             # compiling an older copy of those declarations.
             for name in ("ir_gen.go", "lean.gen.go"):
@@ -58,6 +62,8 @@ def generate(root):
             encoding="utf-8",
         )
         go(root, "run", "-tags=gosetta,gosettagen", runner.name)
+        if stage == FILTERING_STAGE:
+            go(root, "run", "./cmd/go-lean", "generate", f"./internal/core/{stage}/model")
     go(root, "run", "./cmd/go-lean", "generate", "./internal/core/frontend/supportedgo")
     (cli / "main.go").unlink()
     cli.rmdir()
@@ -67,8 +73,10 @@ def generate(root):
     lake = root / "lakefile.toml"
     content = lake.read_text(encoding="utf-8")
     root_entry = "  'internal.core.frontend.supportcheck.pass_gen',\n"
+    filtering_root = "  'internal.core.frontend.filtering.pass_gen',\n"
+    frontend_root = "  'internal.core.frontend.pass_gen',\n"
     managed = "  'internal.core.frontend.supportedgo.checked_type_termination',\n"
-    content = content.replace(root_entry, "").replace(managed, managed + root_entry)
+    content = content.replace(root_entry, "").replace(filtering_root, "").replace(frontend_root, "").replace(managed, managed + root_entry + filtering_root + frontend_root)
     content = content.replace(
         "  # BEGIN gosetta managed roots\n  # END gosetta managed roots\n", ""
     )

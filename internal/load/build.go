@@ -193,6 +193,8 @@ func constantValue(value constant.Value) loadedgo.Constant {
 	entry := loadedgo.Constant{Present: true, Value: value.ExactString()}
 	if value.Kind() == constant.Int {
 		entry.Integer = true
+		entry.Signed, entry.FitsSigned = constant.Int64Val(value)
+		entry.Unsigned, entry.FitsUnsigned = constant.Uint64Val(value)
 		entry.Negative = constant.Sign(value) < 0
 		entry.MagnitudeBits = constant.BitLen(value)
 		if entry.Negative {

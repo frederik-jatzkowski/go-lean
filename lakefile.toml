@@ -51,16 +51,20 @@ srcDir = "."
 roots = [
   'internal.core.frontend.supportedgo.checked_type_termination',
   'internal.core.frontend.supportcheck.pass_gen',
+  'internal.core.frontend.filtering.pass_gen',
+  'internal.core.frontend.pass_gen',
   # BEGIN go-lean managed roots
   'internal.core.build.build',
   'internal.core.frontend.filter.model.filtermodel',
   'internal.core.frontend.filter.model.filtermodel_proofs',
   'internal.core.frontend.filter.model.filtermodel_verify',
+  'internal.core.frontend.filtering.model.filteringmodel',
   'internal.core.frontend.loadedgo.loadedgo',
   'internal.core.frontend.supportcheck.model.supportcheckmodel',
   'internal.core.frontend.supportedgo.supportedgo',
   'internal.core.ir.ir',
   'internal.core.ir.ir_proofs',
   'internal.core.ir.ir_verify',
+  'internal.core.middle.filteredgo.filteredgo',
   # END go-lean managed roots
 ]

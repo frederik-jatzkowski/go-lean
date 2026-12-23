@@ -60,7 +60,7 @@ def checkAbstractCallee : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean
     state
 
 def checkConstant : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant» → Findings → Findings
-  | (.mk _ _ _ _ _ _), state =>
+  | (.mk _ _ _ _ _ _ _ _ _ _), state =>
     state
 
 def checkSelection : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Selection» → Findings → Findings

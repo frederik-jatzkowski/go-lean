@@ -2,6 +2,40 @@
 
 package loadedgo
 
+type GoType struct {
+	_       [0]func()
+	payload interface{}
+}
+
+func NewGoTypeMissingType(value MissingType) GoType {
+	return GoType{payload: value}
+}
+
+func NewGoTypeRecursiveType(value RecursiveType) GoType {
+	return GoType{payload: value}
+}
+
+func NewGoTypeResolvedType(value ResolvedType) GoType {
+	return GoType{payload: value}
+}
+
+func NewGoTypeUnionTerm(value UnionTerm) GoType {
+	return GoType{payload: value}
+}
+
+func NewGoTypeTypeMember(value TypeMember) GoType {
+	return GoType{payload: value}
+}
+
+func (value GoType) Case() interface{} {
+	var empty interface{}
+	if value.payload == empty {
+		var zero MissingType
+		return zero
+	}
+	return value.payload
+}
+
 type Node struct {
 	_       [0]func()
 	payload interface{}
@@ -11,31 +45,231 @@ func NewNodeMissing(value Missing) Node {
 	return Node{payload: value}
 }
 
-func NewNodeSyntax(value Syntax) Node {
+func NewNodeComment(value Comment) Node {
 	return Node{payload: value}
 }
 
-func NewNodeFunction(value Function) Node {
+func NewNodeCommentGroup(value CommentGroup) Node {
 	return Node{payload: value}
 }
 
-func NewNodeLoop(value Loop) Node {
+func NewNodeField(value Field) Node {
 	return Node{payload: value}
 }
 
-func NewNodeIf(value If) Node {
+func NewNodeFieldList(value FieldList) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBadExpr(value BadExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeIdent(value Ident) Node {
+	return Node{payload: value}
+}
+
+func NewNodeEllipsis(value Ellipsis) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBasicLit(value BasicLit) Node {
+	return Node{payload: value}
+}
+
+func NewNodeFuncLit(value FuncLit) Node {
+	return Node{payload: value}
+}
+
+func NewNodeCompositeLit(value CompositeLit) Node {
+	return Node{payload: value}
+}
+
+func NewNodeParenExpr(value ParenExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeSelectorExpr(value SelectorExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeIndexExpr(value IndexExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeIndexListExpr(value IndexListExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeSliceExpr(value SliceExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeTypeAssertExpr(value TypeAssertExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeCallExpr(value CallExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeStarExpr(value StarExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeUnaryExpr(value UnaryExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBinaryExpr(value BinaryExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeKeyValueExpr(value KeyValueExpr) Node {
+	return Node{payload: value}
+}
+
+func NewNodeArrayType(value ArrayType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeStructType(value StructType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeFuncType(value FuncType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeInterfaceType(value InterfaceType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeMapType(value MapType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeChanType(value ChanType) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBadStmt(value BadStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeDeclStmt(value DeclStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeEmptyStmt(value EmptyStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeLabeledStmt(value LabeledStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeExprStmt(value ExprStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeSendStmt(value SendStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeIncDecStmt(value IncDecStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeAssignStmt(value AssignStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeGoStmt(value GoStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeDeferStmt(value DeferStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeReturnStmt(value ReturnStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBranchStmt(value BranchStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBlockStmt(value BlockStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeIfStmt(value IfStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeCaseClause(value CaseClause) Node {
+	return Node{payload: value}
+}
+
+func NewNodeSwitchStmt(value SwitchStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeTypeSwitchStmt(value TypeSwitchStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeCommClause(value CommClause) Node {
+	return Node{payload: value}
+}
+
+func NewNodeSelectStmt(value SelectStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeForStmt(value ForStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeRangeStmt(value RangeStmt) Node {
+	return Node{payload: value}
+}
+
+func NewNodeImportSpec(value ImportSpec) Node {
+	return Node{payload: value}
+}
+
+func NewNodeValueSpec(value ValueSpec) Node {
+	return Node{payload: value}
+}
+
+func NewNodeTypeSpec(value TypeSpec) Node {
+	return Node{payload: value}
+}
+
+func NewNodeBadDecl(value BadDecl) Node {
+	return Node{payload: value}
+}
+
+func NewNodeGenDecl(value GenDecl) Node {
+	return Node{payload: value}
+}
+
+func NewNodeFuncDecl(value FuncDecl) Node {
+	return Node{payload: value}
+}
+
+func NewNodeFile(value File) Node {
+	return Node{payload: value}
+}
+
+func NewNodeDirective(value Directive) Node {
 	return Node{payload: value}
 }
 
 func NewNodeUnsupportedSyntax(value UnsupportedSyntax) Node {
-	return Node{payload: value}
-}
-
-func NewNodeUnsupportedStatement(value UnsupportedStatement) Node {
-	return Node{payload: value}
-}
-
-func NewNodeAssignment(value Assignment) Node {
 	return Node{payload: value}
 }
 

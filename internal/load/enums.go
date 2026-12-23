@@ -2,19 +2,17 @@ package load
 
 import (
 	"fmt"
-	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
 	"go/ast"
 	"go/types"
 	"os"
 	"path/filepath"
 
-	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filter/model"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
 	"github.com/frederik-jatzkowski/go-lean/internal/enums"
-	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 	"golang.org/x/tools/go/packages"
 )
 
-func readEnums(p *packages.Package, files []*ast.File, objectID func(types.Object) supportedgo.ObjectID, objects *[]filtermodel.Object) (*ast.File, error) {
+func readEnums(p *packages.Package, files []*ast.File, objectID func(types.Object) uint, objects *[]loadedgo.Object) (*ast.File, error) {
 	var generated *ast.File
 	var specs []enums.Spec
 	for _, file := range files {
@@ -57,7 +55,7 @@ func readEnums(p *packages.Package, files []*ast.File, objectID func(types.Objec
 			return nil, fmt.Errorf("%s: invalid generated enum %s", path, spec.Name)
 		}
 		ownerID := objectID(owner)
-		var payloads []supportedgo.ObjectID
+		var payloads []uint
 		for _, name := range spec.Cases {
 			obj, ok := p.Types.Scope().Lookup(name).(*types.TypeName)
 			if !ok || obj.IsAlias() {
@@ -75,7 +73,7 @@ func readEnums(p *packages.Package, files []*ast.File, objectID func(types.Objec
 			payloads = append(payloads, objectID(obj))
 			fn := p.Types.Scope().Lookup(spec.Constructor(name)).(*types.Func)
 			id := objectID(fn)
-			(*objects)[id].Constructor = lean.Some(filtermodel.EnumConstructor{Owner: ownerID, Variant: name})
+			(*objects)[id].EnumConstructorOwner, (*objects)[id].EnumConstructorVariant = ownerID, name
 		}
 		typ := owner.Type().(*types.Named)
 		for method := range typ.Methods() {
@@ -85,7 +83,9 @@ func readEnums(p *packages.Package, files []*ast.File, objectID func(types.Objec
 				break
 			}
 		}
-		(*objects)[ownerID].Enum = lean.Some(filtermodel.Enum{Payloads: lean.ArrayFromSlice(payloads), Default: spec.Default})
+		(*objects)[ownerID].HasEnum = true
+		(*objects)[ownerID].EnumPayloads = mapList(payloads, loadedgo.MakeIdentity)
+		(*objects)[ownerID].EnumDefault = spec.Default
 	}
 	return generated, nil
 }

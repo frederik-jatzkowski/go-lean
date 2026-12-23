@@ -17,9 +17,9 @@ type Result struct {
 	Complete         bool
 }
 
-func Run(input loadedgo.Input) Result {
-	validation := supportcheck.Run(input.Syntax)
-	semantic := input.Facts.Analyze()
+func Run(input loadedgo.Program) Result {
+	validation := supportcheck.Run(selectedSyntax(input))
+	semantic := indexForFilter(input).Analyze()
 	result := Result{SyntaxFindings: validation.Error().UnwrapOr(build.Diagnostics{}), SemanticFailures: semantic.Failures, Complete: semantic.Complete}
 	if validation.IsOk() && semantic.Complete && semantic.Failures.Size() == 0 {
 		result.Program = semantic.Lower()

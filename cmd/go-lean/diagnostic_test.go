@@ -32,10 +32,10 @@ func TestDiagnosticSourceLocations(t *testing.T) {
 
 func TestUnknownSyntaxCollectsDescendantFindings(t *testing.T) {
 	span := build.SourceSpan{Path: "/work/source.go", Line: 2, Column: 1}
-	child := loadedgo.MakeLoop(span, loadedgo.SyntaxFacts{}, lean.List[loadedgo.Node]{})
+	child := loadedgo.NewNodeForStmt(loadedgo.ForStmt{Span: span})
 	children := lean.Cons(child, lean.List[loadedgo.Node]{})
-	unknown := loadedgo.MakeUnsupportedSyntax(span, loadedgo.SyntaxFacts{}, "*ast.FutureNode", children)
-	input := loadedgo.Program{Files: lean.Cons(unknown, lean.List[loadedgo.Node]{})}
+	unknown := loadedgo.MakeUnsupportedSyntax(span, "*ast.FutureNode", children)
+	input := loadedgo.Program{Packages: lean.Cons(loadedgo.Package{Files: lean.Cons(unknown, lean.Nil[loadedgo.Node]())}, lean.Nil[loadedgo.Package]())}
 	result := supportcheck.Run(input)
 	findings := result.Error().UnwrapOr(build.Diagnostics{})
 	if result.IsOk() {

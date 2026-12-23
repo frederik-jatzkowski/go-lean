@@ -7,12 +7,12 @@ import (
 )
 
 //golean:export
-func CheckLoop(node loadedgo.Loop) lean.Result[bool, build.Diagnostics] {
+func CheckLoop(node loadedgo.ForStmt) lean.Result[bool, build.Diagnostics] {
 	return reject("raw_loop", build.RawLoopMessage, node.Span)
 }
 
 //golean:export
-func CheckAssignment(node loadedgo.Assignment) lean.Result[bool, build.Diagnostics] {
+func CheckAssignment(node loadedgo.AssignStmt) lean.Result[bool, build.Diagnostics] {
 	if node.Short && node.Individual {
 		return lean.Ok[bool, build.Diagnostics](true)
 	}
@@ -20,7 +20,7 @@ func CheckAssignment(node loadedgo.Assignment) lean.Result[bool, build.Diagnosti
 }
 
 //golean:export
-func CheckIf(node loadedgo.If) lean.Result[bool, build.Diagnostics] {
+func CheckIf(node loadedgo.IfStmt) lean.Result[bool, build.Diagnostics] {
 	if !node.HasInitializer {
 		return lean.Ok[bool, build.Diagnostics](true)
 	}
@@ -28,30 +28,24 @@ func CheckIf(node loadedgo.If) lean.Result[bool, build.Diagnostics] {
 }
 
 //golean:export
-func CheckUnsupportedStatement(node loadedgo.UnsupportedStatement) lean.Result[bool, build.Diagnostics] {
-	return reject("unsupported_statement", node.Kind, node.Span)
-}
-
-//golean:export
-func CheckSignature(node loadedgo.Function) lean.Result[bool, build.Diagnostics] {
-	signature := node.Signature
-	if signature.Generic || signature.Variadic || !signature.HasBody || signature.Results != 1 {
+func CheckSignature(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
+	if node.Generic || node.Variadic || !node.HasBody || node.ResultCount != 1 {
 		return reject("invalid_signature", build.InvalidSignatureMessage, node.Span)
 	}
 	return lean.Ok[bool, build.Diagnostics](true)
 }
 
 //golean:export
-func CheckReceiver(node loadedgo.Function) lean.Result[bool, build.Diagnostics] {
-	if node.Signature.HasReceiver && !node.Signature.ValueReceiver {
+func CheckReceiver(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
+	if node.HasReceiver && !node.ValueReceiver {
 		return reject("invalid_receiver", build.InvalidReceiverMessage, node.Span)
 	}
 	return lean.Ok[bool, build.Diagnostics](true)
 }
 
 //golean:export
-func CheckResult(node loadedgo.Function) lean.Result[bool, build.Diagnostics] {
-	if node.Signature.NamedResult {
+func CheckResult(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
+	if node.NamedResult {
 		return reject("named_result", build.NamedResultMessage, node.Span)
 	}
 	return lean.Ok[bool, build.Diagnostics](true)
@@ -65,4 +59,69 @@ func CheckUnsupportedSyntax(node loadedgo.UnsupportedSyntax) lean.Result[bool, b
 func reject(code string, message string, span build.SourceSpan) lean.Result[bool, build.Diagnostics] {
 	issue := build.NewDiagnostic("supportcheck", code, message, lean.Some(span))
 	return lean.Err[bool](lean.Cons(issue, build.Diagnostics{}))
+}
+
+//golean:export
+func CheckBranchStmt(node loadedgo.BranchStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.BranchStmt", node.Span)
+}
+
+//golean:export
+func CheckDeferStmt(node loadedgo.DeferStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.DeferStmt", node.Span)
+}
+
+//golean:export
+func CheckEmptyStmt(node loadedgo.EmptyStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.EmptyStmt", node.Span)
+}
+
+//golean:export
+func CheckGoStmt(node loadedgo.GoStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.GoStmt", node.Span)
+}
+
+//golean:export
+func CheckIncDecStmt(node loadedgo.IncDecStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.IncDecStmt", node.Span)
+}
+
+//golean:export
+func CheckLabeledStmt(node loadedgo.LabeledStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.LabeledStmt", node.Span)
+}
+
+//golean:export
+func CheckSelectStmt(node loadedgo.SelectStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.SelectStmt", node.Span)
+}
+
+//golean:export
+func CheckSendStmt(node loadedgo.SendStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.SendStmt", node.Span)
+}
+
+//golean:export
+func CheckSwitchStmt(node loadedgo.SwitchStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_statement", "*ast.SwitchStmt", node.Span)
+}
+
+//golean:export
+func CheckRange(node loadedgo.RangeStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("raw_loop", build.RawLoopMessage, node.Span)
+}
+
+//golean:export
+func CheckBadDecl(node loadedgo.BadDecl) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_syntax", "*ast.BadDecl", node.Span)
+}
+
+//golean:export
+func CheckBadExpr(node loadedgo.BadExpr) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_syntax", "*ast.BadExpr", node.Span)
+}
+
+//golean:export
+func CheckBadStmt(node loadedgo.BadStmt) lean.Result[bool, build.Diagnostics] {
+	return reject("unsupported_syntax", "*ast.BadStmt", node.Span)
 }

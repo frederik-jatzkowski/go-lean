@@ -2,7 +2,6 @@ package load
 
 import (
 	"fmt"
-	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -10,24 +9,21 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filter/model"
 	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
-	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 	"golang.org/x/tools/go/packages"
 )
 
-func build(roots []*packages.Package) (loadedgo.Input, error) {
-	var program filtermodel.Program
-	objects := []filtermodel.Object{{}}
-	typeTable := []filtermodel.Type{{}}
-	expressions := []filtermodel.Expression{{}}
-	statements := []filtermodel.Statement{{}}
-	objectIDs := make(map[types.Object]supportedgo.ObjectID)
-	typeIDs := make(map[types.Type]filtermodel.TypeID)
+func build(roots []*packages.Package) (loadedgo.Program, error) {
+	var loadedPackages []loadedgo.Package
+	objects := []loadedgo.Object{{}}
+	rawObjects := []types.Object{nil}
+	typeCache := newLoadedTypeCache()
+	objectIDs := make(map[types.Object]uint)
+	typeIDs := make(map[types.Type]uint)
 	packagesByPath := make(map[string]*packages.Package)
 	packages.Visit(roots, nil, func(p *packages.Package) { packagesByPath[p.PkgPath] = p })
-	var typeID func(types.Type) filtermodel.TypeID
-	objectID := func(obj types.Object) supportedgo.ObjectID {
+
+	objectID := func(obj types.Object) uint {
 		if obj == nil {
 			return 0
 		}
@@ -35,22 +31,21 @@ func build(roots []*packages.Package) (loadedgo.Input, error) {
 			return id
 		}
 		// Reserve the ID before following types, which can refer back to this object.
-		id := supportedgo.ObjectID(len(objects))
+		id := uint(len(objects))
 		objectIDs[obj] = id
-		objects = append(objects, filtermodel.Object{})
-		entry := filtermodel.Object{Name: obj.Name(), ModelName: obj.Name()}
+		rawObjects = append(rawObjects, obj)
+		entry := loadedgo.Object{Identity: id, Name: obj.Name(), ModelName: obj.Name()}
 		if pkg := obj.Pkg(); pkg != nil {
 			entry.Package = pkg.Path()
 			if p := packagesByPath[entry.Package]; p != nil {
-				entry.Pos = p.Fset.PositionFor(obj.Pos(), false).String()
+				entry.Position = p.Fset.PositionFor(obj.Pos(), false).String()
 			}
 		}
-		entry.Type = typeID(obj.Type())
 		switch obj := obj.(type) {
 		case *types.TypeName:
-			entry.Kind = filtermodel.TypeName
+			entry.Kind = "type"
 		case *types.Func:
-			entry.Kind = filtermodel.FunctionObject
+			entry.Kind = "function"
 			entry.FullName = obj.FullName()
 			if receiver := obj.Signature().Recv(); receiver != nil {
 				if named, ok := types.Unalias(receiver.Type()).(*types.Named); ok {
@@ -58,42 +53,36 @@ func build(roots []*packages.Package) (loadedgo.Input, error) {
 				}
 			}
 		case *types.Var:
-			entry.Kind = filtermodel.Variable
+			entry.Kind = "variable"
 			entry.Embedded = obj.Embedded()
 		case *types.Const:
-			entry.Kind = filtermodel.ConstantObject
+			entry.Kind = "constant"
 			entry.Value = constantValue(obj.Val())
-			entry.DefaultType = typeID(types.Default(obj.Type()))
 		case *types.Builtin, *types.Label, *types.Nil, *types.PkgName:
 			// These have no declaration in the modeled subset. Their use is
 			// checked in context (for example, as a package qualifier).
-		default:
-			entry.Kind = filtermodel.UnknownObject
 		}
-		objects[id] = entry
+		objects = append(objects, entry)
 		return id
 	}
-	typeID = func(typ types.Type) filtermodel.TypeID {
+	typeID := func(typ types.Type) uint {
 		if typ == nil {
 			return 0
 		}
 		if id, ok := typeIDs[typ]; ok {
 			return id
 		}
-		id := filtermodel.TypeID(len(typeTable))
+		id := uint(len(typeIDs)) + 1
 		typeIDs[typ] = id
-		typeTable = append(typeTable, filtermodel.Type{})
-		typeTable[id] = readType(typ, typeID, objectID)
 		return id
 	}
 	requested := make(map[string]bool)
 	for _, p := range roots {
 		requested[p.ID] = true
 	}
-	var selected, diagnostics []string
-	var syntax []loadedgo.Node
+	var diagnostics []string
 	packages.Visit(roots, nil, func(p *packages.Package) {
-		entry := filtermodel.Package{Path: p.PkgPath, Name: p.Name, Dir: packageDir(p), WordBits: 64}
+		entry := loadedgo.Package{Path: p.PkgPath, Name: p.Name, Directory: packageDir(p), WordBits: 64, Selected: requested[p.ID]}
 		if p.Module != nil {
 			entry.Module = p.Module.Path
 		}
@@ -111,10 +100,10 @@ func build(roots []*packages.Package) (loadedgo.Input, error) {
 			if requested[p.ID] {
 				diagnostics = append(diagnostics, entry.Issue)
 			}
-			program.Packages = program.Packages.Insert(p.PkgPath, entry)
+			loadedPackages = append(loadedPackages, entry)
 			return
 		}
-		var laws []supportedgo.Proposition
+		var laws []loadedgo.Proposition
 		var imports []string
 		var marked bool
 		for _, file := range files {
@@ -134,24 +123,17 @@ func build(roots []*packages.Package) (loadedgo.Input, error) {
 					continue
 				}
 				meta := readDirectives(p, file, d, objectID)
-				if meta.Selected || meta.Assumptions.Size() != 0 || meta.Issue != "" {
+				if meta.Selected || !meta.Assumptions.IsEmpty() || meta.Issue != "" {
 					id := objectID(fn)
-					objects[id].Function = lean.Some(meta)
+					objects[id].Function, objects[id].HasFunction = meta, true
 				}
 				marked = marked || meta.Selected
 			}
 		}
-		entry.Modeled = p.PkgPath != filtermodel.Curated && (marked || generated != nil || len(laws) != 0)
+		entry.Modeled = p.PkgPath != "github.com/frederik-jatzkowski/go-lean/pkg/lean" && (marked || generated != nil || len(laws) != 0)
+		var syntax []loadedgo.Node
 		if entry.Modeled {
-			entry.Declarations = readDeclarations(p, files, generated, objectID, typeID, &objects, &expressions, &statements)
-			if requested[p.ID] {
-				selected = append(selected, p.PkgPath)
-				for _, file := range files {
-					if file != generated {
-						syntax = append(syntax, (syntaxLoader{pkg: p, objectID: objectID, typeID: typeID}).read(file))
-					}
-				}
-			}
+			readDeclarationMetadata(p, files, generated, objectID, &objects)
 		} else {
 			// A referenced type may belong to an otherwise unmodeled dependency.
 			for _, file := range files {
@@ -170,34 +152,45 @@ func build(roots []*packages.Package) (loadedgo.Input, error) {
 				}
 			}
 		}
-		entry.Laws = lean.ArrayFromSlice(laws)
-		entry.LeanImports = lean.ArrayFromSlice(imports)
+		if entry.Modeled || entry.Selected {
+			loader := syntaxLoader{pkg: p, generated: generated, objectID: objectID, typeID: typeID, typeCache: typeCache}
+			for _, file := range files {
+				syntax = append(syntax, loader.read(file))
+			}
+		}
+		entry.Laws = toList(laws)
+		entry.LeanImports = mapList(imports, loadedgo.MakeText)
+		entry.Files = toList(syntax)
 		if requested[p.ID] && entry.Issue != "" {
 			diagnostics = append(diagnostics, entry.Issue)
 		}
-		program.Packages = program.Packages.Insert(p.PkgPath, entry)
+		loadedPackages = append(loadedPackages, entry)
 	})
 	if len(diagnostics) != 0 {
 		slices.Sort(diagnostics)
-		return loadedgo.Input{}, fmt.Errorf("%s", strings.Join(slices.Compact(diagnostics), "\n"))
+		return loadedgo.Program{}, fmt.Errorf("%s", strings.Join(slices.Compact(diagnostics), "\n"))
 	}
-	slices.Sort(selected)
-	program.SelectedPackages = lean.ArrayFromSlice(selected)
-	program.Objects = lean.ArrayFromSlice(objects)
-	program.Types = lean.ArrayFromSlice(typeTable)
-	program.Expressions = lean.ArrayFromSlice(expressions)
-	program.Statements = lean.ArrayFromSlice(statements)
-	return loadedgo.Input{Facts: program, Syntax: loadedgo.Program{Files: nodeList(syntax)}}, nil
+	loader := syntaxLoader{objectID: objectID, typeID: typeID, typeCache: typeCache}
+	for i := 1; i < len(objects); i++ {
+		raw := rawObjects[i]
+		typ := loader.readType(raw.Type())
+		objects[i].Type = typ
+		if c, ok := raw.(*types.Const); ok {
+			fallback := loader.readType(types.Default(c.Type()))
+			objects[i].DefaultType = fallback
+		}
+	}
+	return loadedgo.Program{Packages: toList(loadedPackages), Objects: toList(objects[1:])}, nil
 }
 
-func constantValue(value constant.Value) filtermodel.Constant {
+func constantValue(value constant.Value) loadedgo.Constant {
 	if value == nil {
-		return filtermodel.Constant{}
+		return loadedgo.Constant{}
 	}
 	if value.Kind() == constant.String {
-		return filtermodel.Constant{Present: true, Value: constant.StringVal(value)}
+		return loadedgo.Constant{Present: true, Value: constant.StringVal(value)}
 	}
-	entry := filtermodel.Constant{Present: true, Value: value.ExactString()}
+	entry := loadedgo.Constant{Present: true, Value: value.ExactString()}
 	if value.Kind() == constant.Int {
 		entry.Integer = true
 		entry.Negative = constant.Sign(value) < 0
@@ -213,120 +206,39 @@ func constantValue(value constant.Value) filtermodel.Constant {
 	return entry
 }
 
-func readType(typ types.Type, typeID func(types.Type) filtermodel.TypeID, objectID func(types.Object) supportedgo.ObjectID) filtermodel.Type {
-	entry := filtermodel.Type{Display: typ.String()}
-	switch t := typ.(type) {
-	case *types.Basic:
-		entry.Kind, entry.Basic = filtermodel.BasicType, types.Typ[t.Kind()].Name()
-	case *types.Alias:
-		entry.Kind = filtermodel.AliasType
-		entry.Object = objectID(t.Obj())
-		entry.Generic = t.TypeParams().Len() != 0
-		entry.Underlying = typeID(types.Unalias(t))
-	case *types.Named:
-		entry.Kind = filtermodel.NamedType
-		entry.Object = objectID(t.Obj())
-		entry.Generic = t.TypeParams().Len() != 0
-		entry.PackageScope = t.Obj().Pkg() != nil && t.Obj().Parent() == t.Obj().Pkg().Scope()
-		entry.Underlying = typeID(t.Underlying())
-		var args []filtermodel.TypeID
-		for arg := range t.TypeArgs().Types() {
-			args = append(args, typeID(arg))
-		}
-		entry.Args = lean.ArrayFromSlice(args)
-	case *types.Struct:
-		entry.Kind = filtermodel.StructType
-		var fields []supportedgo.ObjectID
-		for field := range t.Fields() {
-			fields = append(fields, objectID(field))
-		}
-		entry.Fields = lean.ArrayFromSlice(fields)
-	case *types.Signature:
-		entry.Kind = filtermodel.SignatureType
-		entry.Generic = t.TypeParams().Len() != 0
-		entry.Variadic = t.Variadic()
-		if recv := t.Recv(); recv != nil {
-			entry.Receiver = objectID(recv)
-			named, ok := types.Unalias(recv.Type()).(*types.Named)
-			entry.ValueReceiver = ok && !types.IsInterface(named)
-		}
-		var params, results []supportedgo.ObjectID
-		for param := range t.Params().Variables() {
-			params = append(params, objectID(param))
-		}
-		for result := range t.Results().Variables() {
-			results = append(results, objectID(result))
-		}
-		entry.Params = lean.ArrayFromSlice(params)
-		entry.Results = lean.ArrayFromSlice(results)
-	case *types.Array, *types.Chan, *types.Interface, *types.Map, *types.Pointer,
-		*types.Slice, *types.Tuple, *types.TypeParam, *types.Union:
-		// Keep the printable type for a diagnostic if it is used in the subset.
-		entry.Kind = filtermodel.UnsupportedType
-	default:
-		entry.Kind = filtermodel.UnsupportedType
-		entry.Display = fmt.Sprintf("%s (%T)", entry.Display, typ)
-	}
-	return entry
-}
-
-func readDeclarations(p *packages.Package, files []*ast.File, generated *ast.File,
-	objectID func(types.Object) supportedgo.ObjectID, typeID func(types.Type) filtermodel.TypeID,
-	objects *[]filtermodel.Object, expressions *[]filtermodel.Expression, statements *[]filtermodel.Statement,
-) lean.Array[filtermodel.Declaration] {
-	var declarations []filtermodel.Declaration
-	add := func(pos token.Pos, obj types.Object) supportedgo.ObjectID {
-		id := objectID(obj)
-		declarations = append(declarations, filtermodel.Declaration{Pos: p.Fset.PositionFor(pos, false).String(), Object: id})
-		return id
-	}
+func readDeclarationMetadata(p *packages.Package, files []*ast.File, generated *ast.File,
+	objectID func(types.Object) uint, objects *[]loadedgo.Object,
+) {
 	for _, file := range files {
+		if file == generated {
+			continue
+		}
 		for _, raw := range file.Decls {
 			switch d := raw.(type) {
 			case *ast.GenDecl:
+				if d.Tok != token.TYPE {
+					continue
+				}
 				for _, raw := range d.Specs {
-					switch spec := raw.(type) {
-					case *ast.TypeSpec:
-						id := add(spec.Pos(), p.TypesInfo.Defs[spec.Name])
-						if file != generated {
-							if pos := firstDirective(d.Doc, spec.Doc); pos.IsValid() {
-								(*objects)[id].Issue = sourceError(p, pos, "type directives are unsupported; attach laws to functions")
-							}
-						}
-					case *ast.ValueSpec:
-						if file != generated {
-							for _, name := range spec.Names {
-								add(name.Pos(), p.TypesInfo.Defs[name])
-							}
-						}
-					case *ast.ImportSpec:
-						// Imports are resolved by go/types.
-					default:
-						add(spec.Pos(), nil)
+					spec := raw.(*ast.TypeSpec)
+					if pos := firstDirective(d.Doc, spec.Doc); pos.IsValid() {
+						id := objectID(p.TypesInfo.Defs[spec.Name])
+						(*objects)[id].Issue = sourceError(p, pos, "type directives are unsupported; attach laws to functions")
 					}
 				}
 			case *ast.FuncDecl:
-				if file == generated {
+				fn, ok := p.TypesInfo.Defs[d.Name].(*types.Func)
+				if !ok {
 					continue
 				}
-				id := add(d.Pos(), p.TypesInfo.Defs[d.Name])
-				if (*objects)[id].Kind != filtermodel.FunctionObject {
-					continue
-				}
-				stored := (*objects)[id].Function
-				meta := stored.UnwrapOr(filtermodel.Function{})
-				if !stored.IsSome() {
+				id := objectID(fn)
+				meta := (*objects)[id].Function
+				if !(*objects)[id].HasFunction {
 					meta = readDirectives(p, file, d, objectID)
 				}
-				if d.Body != nil {
-					meta.HasBody = true
-					meta.Body = readBody(p, d.Body.List, objectID, typeID, expressions, statements)
-				}
-				(*objects)[id].Function = lean.Some(meta)
-			default:
-				add(d.Pos(), nil)
+				meta.HasBody = d.Body != nil
+				(*objects)[id].Function, (*objects)[id].HasFunction = meta, true
 			}
 		}
 	}
-	return lean.ArrayFromSlice(declarations)
 }

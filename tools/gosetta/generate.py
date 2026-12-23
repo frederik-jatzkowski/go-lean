@@ -46,6 +46,11 @@ def generate(root):
         encoding="utf-8",
     )
     for stage in STAGES:
+        if stage == "frontend/loadedgo":
+            # The IR spec defines its own sorts and can bootstrap without
+            # compiling an older copy of those declarations.
+            for name in ("ir_gen.go", "lean.gen.go"):
+                (root / "internal/core" / stage / name).unlink(missing_ok=True)
         runner.write_text(
             "//go:build ignore\n\n"
             'package main\nimport ("log"; stage "' + MODULE + "/internal/core/" + stage + '")\n'

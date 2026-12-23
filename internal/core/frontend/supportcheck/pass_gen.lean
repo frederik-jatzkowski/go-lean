@@ -13,47 +13,408 @@ def collectFailure (state : Findings) (result : Except (List _root_.GoLean.«git
   | .error diagnostics => some (diagnostics.reverseAux (state.getD []))
 
 mutual
+def checkText : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Text» → Findings → Findings
+  | (.mk _), state =>
+    state
+
+def checkIdentity : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Identity» → Findings → Findings
+  | (.mk _), state =>
+    state
+
 def checkProgram : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Program» → Findings → Findings
-  | (.mk field0), state =>
-    let child0 := checkNodeList field0 state
-    child0
+  | (.mk field0 field1), state =>
+    let child0 := checkPackageList field0 state
+    let child1 := checkObjectList field1 child0
+    child1
+
+def checkPackage : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Package» → Findings → Findings
+  | (.mk _ _ _ _ _ _ _ _ field8 field9 field10), state =>
+    let child8 := checkNodeList field8 state
+    let child9 := checkPropositionList field9 child8
+    let child10 := checkTextList field10 child9
+    child10
+
+def checkObject : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Object» → Findings → Findings
+  | (.mk _ _ _ _ _ _ _ _ _ field9 field10 field11 field12 _ _ field15 _ _ _ _), state =>
+    let child9 := checkGoType field9 state
+    let child10 := checkGoType field10 child9
+    let child11 := checkConstant field11 child10
+    let child12 := checkFunctionMetadata field12 child11
+    let child15 := checkIdentityList field15 child12
+    child15
+
+def checkFunctionMetadata : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FunctionMetadata» → Findings → Findings
+  | (.mk _ _ _ _ _ _ field6 field7 field8 field9), state =>
+    let child6 := checkPropositionList field6 state
+    let child7 := checkPropositionList field7 child6
+    let child8 := checkTextList field8 child7
+    let child9 := checkAbstractCalleeList field9 child8
+    child9
+
+def checkProposition : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Proposition» → Findings → Findings
+  | (.mk _ _), state =>
+    state
+
+def checkAbstractCallee : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AbstractCallee» → Findings → Findings
+  | (.mk _ _), state =>
+    state
+
+def checkConstant : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant» → Findings → Findings
+  | (.mk _ _ _ _ _ _), state =>
+    state
+
+def checkSelection : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Selection» → Findings → Findings
+  | (.mk _ field1 _ _), state =>
+    let child1 := checkGoType field1 state
+    child1
+
+def checkGoType : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» → Findings → Findings
+  | .«MissingType» (.mk), state =>
+    state
+  | .«RecursiveType» (.mk _), state =>
+    state
+  | .«ResolvedType» (.mk _ _ _ _ _ field5 field6 field7 field8 field9 field10 field11 field12 _ _ _ _ _ _), state =>
+    let child5 := checkGoType field5 state
+    let child6 := checkGoTypeList field6 child5
+    let child7 := checkGoType field7 child6
+    let child8 := checkGoTypeList field8 child7
+    let child9 := checkGoTypeList field9 child8
+    let child10 := checkGoTypeList field10 child9
+    let child11 := checkGoTypeList field11 child10
+    let child12 := checkGoTypeList field12 child11
+    child12
+  | .«UnionTerm» (.mk _ field1), state =>
+    let child1 := checkGoType field1 state
+    child1
+  | .«TypeMember» (.mk _ _ _ _ field4), state =>
+    let child4 := checkGoType field4 state
+    child4
 
 def checkNode : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» → Findings → Findings
   | .«Missing» (.mk), state =>
     state
-  | .«Syntax» (.mk _ _ _ field3), state =>
-    let child3 := checkNodeList field3 state
-    child3
-  | .«Function» (.mk field0 field1 field2 field3), state =>
-    let child3 := checkNodeList field3 state
-    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckSignature» (.mk field0 field1 field2 field3))
-    let checked1 := collectFailure checked0 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckReceiver» (.mk field0 field1 field2 field3))
-    let checked2 := collectFailure checked1 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckResult» (.mk field0 field1 field2 field3))
-    checked2
-  | .«Loop» (.mk field0 field1 field2), state =>
+  | .«Comment» (.mk _ _ _), state =>
+    state
+  | .«CommentGroup» (.mk _ field1), state =>
+    let child1 := checkNodeList field1 state
+    child1
+  | .«Field» (.mk _ field1 field2 field3 field4 field5 _), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNodeList field2 child1
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let child5 := checkNode field5 child4
+    child5
+  | .«FieldList» (.mk _ _ field2 _), state =>
     let child2 := checkNodeList field2 state
-    let checked0 := collectFailure child2 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckLoop» (.mk field0 field1 field2))
+    child2
+  | .«BadExpr» (.mk field0 field1 field2 field3 field4 field5), state =>
+    let child3 := checkGoType field3 state
+    let child4 := checkConstant field4 child3
+    let checked0 := collectFailure child4 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckBadExpr» (.mk field0 field1 field2 field3 field4 field5))
     checked0
-  | .«If» (.mk field0 field1 field2 field3), state =>
-    let child3 := checkNodeList field3 state
-    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckIf» (.mk field0 field1 field2 field3))
+  | .«Ident» (.mk _ _ _ field3 field4 _ _ _ field8 field9), state =>
+    let child3 := checkGoType field3 state
+    let child4 := checkConstant field4 child3
+    let child8 := checkGoTypeList field8 child4
+    let child9 := checkGoType field9 child8
+    child9
+  | .«Ellipsis» (.mk _ _ field2 field3 field4 _), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkGoType field3 child2
+    let child4 := checkConstant field4 child3
+    child4
+  | .«BasicLit» (.mk _ _ _ _ _ field5 field6 _), state =>
+    let child5 := checkGoType field5 state
+    let child6 := checkConstant field6 child5
+    child6
+  | .«FuncLit» (.mk _ field1 field2 field3 field4 _), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNode field2 child1
+    let child3 := checkGoType field3 child2
+    let child4 := checkConstant field4 child3
+    child4
+  | .«CompositeLit» (.mk _ field1 _ field3 _ field5 field6 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNodeList field3 child1
+    let child5 := checkGoType field5 child3
+    let child6 := checkConstant field6 child5
+    child6
+  | .«ParenExpr» (.mk _ _ field2 _ field4 field5 _), state =>
+    let child2 := checkNode field2 state
+    let child4 := checkGoType field4 child2
+    let child5 := checkConstant field5 child4
+    child5
+  | .«SelectorExpr» (.mk _ field1 field2 field3 field4 _ _ field7), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNode field2 child1
+    let child3 := checkGoType field3 child2
+    let child4 := checkConstant field4 child3
+    let child7 := checkSelection field7 child4
+    child7
+  | .«IndexExpr» (.mk _ field1 _ field3 _ field5 field6 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let child5 := checkGoType field5 child3
+    let child6 := checkConstant field6 child5
+    child6
+  | .«IndexListExpr» (.mk _ field1 _ field3 _ field5 field6 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNodeList field3 child1
+    let child5 := checkGoType field5 child3
+    let child6 := checkConstant field6 child5
+    child6
+  | .«SliceExpr» (.mk _ field1 _ field3 field4 field5 _ _ field8 field9 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let child4 := checkNode field4 child3
+    let child5 := checkNode field5 child4
+    let child8 := checkGoType field8 child5
+    let child9 := checkConstant field9 child8
+    child9
+  | .«TypeAssertExpr» (.mk _ field1 _ field3 _ field5 field6 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let child5 := checkGoType field5 child3
+    let child6 := checkConstant field6 child5
+    child6
+  | .«CallExpr» (.mk _ field1 _ field3 _ _ field6 field7 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNodeList field3 child1
+    let child6 := checkGoType field6 child3
+    let child7 := checkConstant field7 child6
+    child7
+  | .«StarExpr» (.mk _ _ field2 field3 field4 _), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkGoType field3 child2
+    let child4 := checkConstant field4 child3
+    child4
+  | .«UnaryExpr» (.mk _ _ _ field3 field4 field5 _), state =>
+    let child3 := checkNode field3 state
+    let child4 := checkGoType field4 child3
+    let child5 := checkConstant field5 child4
+    child5
+  | .«BinaryExpr» (.mk _ field1 _ _ field4 field5 field6 _), state =>
+    let child1 := checkNode field1 state
+    let child4 := checkNode field4 child1
+    let child5 := checkGoType field5 child4
+    let child6 := checkConstant field6 child5
+    child6
+  | .«KeyValueExpr» (.mk _ field1 _ field3 field4 field5 _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let child4 := checkGoType field4 child3
+    let child5 := checkConstant field5 child4
+    child5
+  | .«ArrayType» (.mk _ _ field2 field3 field4 field5 _), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkGoType field4 child3
+    let child5 := checkConstant field5 child4
+    child5
+  | .«StructType» (.mk _ _ field2 _ field4 field5 _), state =>
+    let child2 := checkNode field2 state
+    let child4 := checkGoType field4 child2
+    let child5 := checkConstant field5 child4
+    child5
+  | .«FuncType» (.mk _ _ field2 field3 field4 field5 field6 _), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let child5 := checkGoType field5 child4
+    let child6 := checkConstant field6 child5
+    child6
+  | .«InterfaceType» (.mk _ _ field2 _ field4 field5 _), state =>
+    let child2 := checkNode field2 state
+    let child4 := checkGoType field4 child2
+    let child5 := checkConstant field5 child4
+    child5
+  | .«MapType» (.mk _ _ field2 field3 field4 field5 _), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkGoType field4 child3
+    let child5 := checkConstant field5 child4
+    child5
+  | .«ChanType» (.mk _ _ _ _ field4 field5 field6 _), state =>
+    let child4 := checkNode field4 state
+    let child5 := checkGoType field5 child4
+    let child6 := checkConstant field6 child5
+    child6
+  | .«BadStmt» (.mk field0 field1 field2), state =>
+    let checked0 := collectFailure state (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckBadStmt» (.mk field0 field1 field2))
     checked0
-  | .«UnsupportedSyntax» (.mk field0 field1 field2 field3), state =>
-    let child3 := checkNodeList field3 state
-    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckUnsupportedSyntax» (.mk field0 field1 field2 field3))
+  | .«DeclStmt» (.mk _ field1), state =>
+    let child1 := checkNode field1 state
+    child1
+  | .«EmptyStmt» (.mk field0 field1 field2), state =>
+    let checked0 := collectFailure state (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckEmptyStmt» (.mk field0 field1 field2))
     checked0
-  | .«UnsupportedStatement» (.mk field0 field1 field2 field3), state =>
-    let child3 := checkNodeList field3 state
-    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckUnsupportedStatement» (.mk field0 field1 field2 field3))
+  | .«LabeledStmt» (.mk field0 field1 field2 field3), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckLabeledStmt» (.mk field0 field1 field2 field3))
     checked0
-  | .«Assignment» (.mk field0 field1 field2 field3 field4), state =>
-    let child4 := checkNodeList field4 state
-    let checked0 := collectFailure child4 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckAssignment» (.mk field0 field1 field2 field3 field4))
+  | .«ExprStmt» (.mk _ field1), state =>
+    let child1 := checkNode field1 state
+    child1
+  | .«SendStmt» (.mk field0 field1 field2 field3), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckSendStmt» (.mk field0 field1 field2 field3))
     checked0
+  | .«IncDecStmt» (.mk field0 field1 field2 field3), state =>
+    let child1 := checkNode field1 state
+    let checked0 := collectFailure child1 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckIncDecStmt» (.mk field0 field1 field2 field3))
+    checked0
+  | .«AssignStmt» (.mk field0 field1 field2 field3 field4 field5 field6), state =>
+    let child1 := checkNodeList field1 state
+    let child4 := checkNodeList field4 child1
+    let checked0 := collectFailure child4 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckAssignment» (.mk field0 field1 field2 field3 field4 field5 field6))
+    checked0
+  | .«GoStmt» (.mk field0 field1 field2), state =>
+    let child2 := checkNode field2 state
+    let checked0 := collectFailure child2 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckGoStmt» (.mk field0 field1 field2))
+    checked0
+  | .«DeferStmt» (.mk field0 field1 field2), state =>
+    let child2 := checkNode field2 state
+    let checked0 := collectFailure child2 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckDeferStmt» (.mk field0 field1 field2))
+    checked0
+  | .«ReturnStmt» (.mk _ _ field2), state =>
+    let child2 := checkNodeList field2 state
+    child2
+  | .«BranchStmt» (.mk field0 field1 field2 field3), state =>
+    let child3 := checkNode field3 state
+    let checked0 := collectFailure child3 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckBranchStmt» (.mk field0 field1 field2 field3))
+    checked0
+  | .«BlockStmt» (.mk _ _ field2 _), state =>
+    let child2 := checkNodeList field2 state
+    child2
+  | .«IfStmt» (.mk field0 field1 field2 field3 field4 field5 field6), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let child5 := checkNode field5 child4
+    let checked0 := collectFailure child5 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckIf» (.mk field0 field1 field2 field3 field4 field5 field6))
+    checked0
+  | .«CaseClause» (.mk _ _ field2 _ field4 _), state =>
+    let child2 := checkNodeList field2 state
+    let child4 := checkNodeList field4 child2
+    child4
+  | .«SwitchStmt» (.mk field0 field1 field2 field3 field4), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let checked0 := collectFailure child4 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckSwitchStmt» (.mk field0 field1 field2 field3 field4))
+    checked0
+  | .«TypeSwitchStmt» (.mk _ _ field2 field3 field4), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    child4
+  | .«CommClause» (.mk _ _ field2 _ field4), state =>
+    let child2 := checkNode field2 state
+    let child4 := checkNodeList field4 child2
+    child4
+  | .«SelectStmt» (.mk field0 field1 field2), state =>
+    let child2 := checkNode field2 state
+    let checked0 := collectFailure child2 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckSelectStmt» (.mk field0 field1 field2))
+    checked0
+  | .«ForStmt» (.mk field0 field1 field2 field3 field4 field5), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let child5 := checkNode field5 child4
+    let checked0 := collectFailure child5 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckLoop» (.mk field0 field1 field2 field3 field4 field5))
+    checked0
+  | .«RangeStmt» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8), state =>
+    let child2 := checkNode field2 state
+    let child3 := checkNode field3 child2
+    let child7 := checkNode field7 child3
+    let child8 := checkNode field8 child7
+    let checked0 := collectFailure child8 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckRange» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8))
+    checked0
+  | .«ImportSpec» (.mk _ field1 field2 field3 field4 _ _), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNode field2 child1
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    child4
+  | .«ValueSpec» (.mk _ field1 field2 field3 field4 field5), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNodeList field2 child1
+    let child3 := checkNode field3 child2
+    let child4 := checkNodeList field4 child3
+    let child5 := checkNode field5 child4
+    child5
+  | .«TypeSpec» (.mk _ field1 field2 field3 _ field5 field6), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNode field2 child1
+    let child3 := checkNode field3 child2
+    let child5 := checkNode field5 child3
+    let child6 := checkNode field6 child5
+    child6
+  | .«BadDecl» (.mk field0 field1 field2), state =>
+    let checked0 := collectFailure state (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckBadDecl» (.mk field0 field1 field2))
+    checked0
+  | .«GenDecl» (.mk _ field1 _ _ _ field5 _), state =>
+    let child1 := checkNode field1 state
+    let child5 := checkNodeList field5 child1
+    child5
+  | .«FuncDecl» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14), state =>
+    let child1 := checkNode field1 state
+    let child2 := checkNode field2 child1
+    let child3 := checkNode field3 child2
+    let child4 := checkNode field4 child3
+    let child5 := checkNode field5 child4
+    let child6 := checkGoType field6 child5
+    let checked0 := collectFailure child6 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckSignature» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14))
+    let checked1 := collectFailure checked0 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckReceiver» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14))
+    let checked2 := collectFailure checked1 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckResult» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14))
+    checked2
+  | .«File» (.mk _ field1 _ field3 field4 _ _ field7 _ _), state =>
+    let child1 := checkNode field1 state
+    let child3 := checkNode field3 child1
+    let child4 := checkNodeList field4 child3
+    let child7 := checkNodeList field7 child4
+    child7
+  | .«Directive» (.mk _ _ _ _ _ _), state =>
+    state
+  | .«UnsupportedSyntax» (.mk field0 field1 field2), state =>
+    let child2 := checkNodeList field2 state
+    let checked0 := collectFailure child2 (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck/model».«CheckUnsupportedSyntax» (.mk field0 field1 field2))
+    checked0
+
+def checkPackageList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Package» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkPackageList tail (checkPackage head state)
+
+def checkObjectList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Object» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkObjectList tail (checkObject head state)
 
 def checkNodeList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» → Findings → Findings
   | [], state => state
   | head :: tail, state => checkNodeList tail (checkNode head state)
+
+def checkPropositionList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Proposition» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkPropositionList tail (checkProposition head state)
+
+def checkTextList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Text» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkTextList tail (checkText head state)
+
+def checkIdentityList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Identity» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkIdentityList tail (checkIdentity head state)
+
+def checkAbstractCalleeList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AbstractCallee» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkAbstractCalleeList tail (checkAbstractCallee head state)
+
+def checkGoTypeList : List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» → Findings → Findings
+  | [], state => state
+  | head :: tail, state => checkGoTypeList tail (checkGoType head state)
 
 end
 

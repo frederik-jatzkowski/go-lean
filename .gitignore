@@ -4,3 +4,5 @@
 /.docs-venv/
 /site/
 /scripts/__pycache__/
+/.idea/go-lean.iml
+/.idea/misc.xml

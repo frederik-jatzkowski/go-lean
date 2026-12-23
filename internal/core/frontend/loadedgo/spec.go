@@ -7,6 +7,13 @@ import (
 	"github.com/frederik-jatzkowski/gosetta/pkg/gosetta"
 )
 
+// WholeProgramSpec exposes the input root for whole-program source selection.
+func WholeProgramSpec() *gosetta.IRSpec {
+	f := gosetta.IR().Factory(build.Types())
+	program := f.Sort("Program")
+	return f.Spec(program, f.Record(program))
+}
+
 func Spec() *gosetta.IRSpec {
 	f := gosetta.IR().Factory(build.Types())
 	program, node, goType := f.Sort("Program"), f.Sort("Node"), f.Sort("GoType")
@@ -24,7 +31,7 @@ func Spec() *gosetta.IRSpec {
 			f.Field[string]("Path"), f.Field[string]("Name"), f.Field[string]("Directory"), f.Field[string]("Module"),
 			f.Field[int]("WordBits"), f.Field[bool]("Selected"), f.Field[bool]("Modeled"), f.Field[string]("Issue"),
 			f.ListField("Files", node),
-			f.ListField("Laws", proposition), f.ListField("LeanImports", text)),
+			f.ListField("Laws", proposition), f.ListField("LeanImports", text), f.ListField("ModelImports", text)),
 		f.Record(object,
 			f.Field[uint]("Identity"), f.Field[string]("Kind"), f.Field[bool]("Embedded"),
 			f.Field[string]("Name"), f.Field[string]("ModelName"), f.Field[string]("Package"), f.Field[string]("FullName"),
@@ -432,6 +439,7 @@ func Spec() *gosetta.IRSpec {
 				f.SortField("TypeSyntax", node),
 				f.SortField("Body", node),
 				f.SortField("Type", goType),
+				f.ListField("ContractTypes", goType),
 				f.Field[uint]("Object"),
 				f.Field[bool]("Generic"),
 				f.Field[bool]("Variadic"),

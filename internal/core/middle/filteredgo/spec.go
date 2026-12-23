@@ -25,6 +25,7 @@ func Spec() *gosetta.IRSpec {
 	typ, scalar := f.Sort("Type"), f.Sort("ScalarValue")
 	expr, stmt := f.Sort("Expr"), f.Sort("Statement")
 	symbol, variant := f.Sort("Symbol"), f.Sort("VariantRef")
+	step := f.Sort("FoldStep")
 	field, payload := f.Sort("Field"), f.Sort("Variant")
 	binder, parameter, initializer := f.Sort("Binder"), f.Sort("Parameter"), f.Sort("BindingInitializer")
 	proposition, contract, text := f.Sort("Proposition"), f.Sort("Contract"), f.Sort("Text")
@@ -37,6 +38,7 @@ func Spec() *gosetta.IRSpec {
 		f.Record(text, f.Field[string]("Value")),
 		f.Record(symbol, f.Field[string]("Package"), f.Field[string]("Name"), f.Field[string]("Receiver")),
 		f.Record(variant, f.SortField("Enum", symbol), f.Field[string]("Name")),
+		f.Record(step, f.SortField("Callee", symbol), f.Field[bool]("Abstract")),
 		f.Record(payload, f.Field[string]("Name"), f.SortField("Payload", typ)),
 		f.Record(field, f.Field[string]("Name"), f.SortField("Type", typ)),
 		f.Record(proposition, f.Field[string]("Name"), f.Field[string]("Lean")),
@@ -56,10 +58,12 @@ func Spec() *gosetta.IRSpec {
 			f.Variant("Enum", f.SortField("Symbol", symbol), f.ListField("Variants", payload), f.SortField("Default", variant)),
 			f.Variant("Constant", f.SortField("Symbol", symbol), f.SortField("Value", scalar), f.SortField("Type", typ)),
 			f.Variant("Function",
+				f.Field[build.SourceSpan]("Span"),
 				f.SortField("Symbol", symbol), f.ListField("Parameters", parameter), f.SortField("Result", typ),
 				f.ListField("Body", stmt), f.Field[bool]("Export"), f.Field[string]("Termination"),
 				f.ListField("Contracts", contract), f.ListField("Laws", proposition)),
 			f.Variant("ValueMethod",
+				f.Field[build.SourceSpan]("Span"),
 				f.SortField("Symbol", symbol), f.SortField("Receiver", parameter),
 				f.ListField("Parameters", parameter), f.SortField("Result", typ),
 				f.ListField("Body", stmt), f.Field[bool]("Export"), f.Field[string]("Termination"),
@@ -165,10 +169,10 @@ func Spec() *gosetta.IRSpec {
 			f.Variant("ResultValue", f.SortField("Type", typ), f.SortField("Result", expr)),
 			f.Variant("ResultError", f.SortField("Type", typ), f.SortField("Result", expr)),
 			f.Variant("MakeFoldControl", f.SortField("Type", typ), f.SortField("State", expr), f.SortField("Stop", expr)),
-			f.Variant("FoldN", f.SortField("Type", typ), f.SortField("Count", expr), f.SortField("Initial", expr), f.SortField("Step", symbol)),
-			f.Variant("FoldNUntil", f.SortField("Type", typ), f.SortField("Count", expr), f.SortField("Initial", expr), f.SortField("Step", symbol)),
-			f.Variant("FoldList", f.SortField("Type", typ), f.SortField("Items", expr), f.SortField("Initial", expr), f.SortField("Step", symbol)),
-			f.Variant("FoldListUntil", f.SortField("Type", typ), f.SortField("Items", expr), f.SortField("Initial", expr), f.SortField("Step", symbol)),
+			f.Variant("FoldN", f.SortField("Type", typ), f.SortField("Count", expr), f.SortField("Initial", expr), f.SortField("Step", step)),
+			f.Variant("FoldNUntil", f.SortField("Type", typ), f.SortField("Count", expr), f.SortField("Initial", expr), f.SortField("Step", step)),
+			f.Variant("FoldList", f.SortField("Type", typ), f.SortField("Items", expr), f.SortField("Initial", expr), f.SortField("Step", step)),
+			f.Variant("FoldListUntil", f.SortField("Type", typ), f.SortField("Items", expr), f.SortField("Initial", expr), f.SortField("Step", step)),
 		),
 	)
 }

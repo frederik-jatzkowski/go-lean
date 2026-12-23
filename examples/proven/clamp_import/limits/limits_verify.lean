@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «clamp_import».«limits».«limits»
 import «clamp_import».«limits».«limits_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -17,17 +16,22 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
     unless [`propext, `Quot.sound, `Classical.choice].contains axiomName do
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
-run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atLeastRight» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atLeastRight»
-theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«atLeastRight» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atLeastRight» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atLeastRight»
-
-run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentityMax» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentityMax»
-theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«leftIdentityMax» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentityMax» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentityMax»
-
 run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atMostRight» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atMostRight»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«atMostRight» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atMostRight» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atMostRight»
 
 run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentity» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentity»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«leftIdentity» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentity» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentity»
 
 run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«rightIdentity» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«rightIdentity»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«rightIdentity» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«rightIdentity» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«rightIdentity»
+
+run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atLeastRight» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atLeastRight»
+
+theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«atLeastRight» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«atLeastRight» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«atLeastRight»
+
+run_cmd auditGoProof `«clamp_import».«limits».«limits_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentityMax» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentityMax»
+
+theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Checked.«leftIdentityMax» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Laws.«leftIdentityMax» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import/limits».Proofs.«leftIdentityMax»

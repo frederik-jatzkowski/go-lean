@@ -2,8 +2,8 @@ package filteringmodel
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -23,18 +23,19 @@ func convertText(p lg.Text, values lean.List[tg.Text]) lean.List[tg.Text] {
 	return lean.Cons(tg.MakeText(p.Value), values)
 }
 
-func Package(_ Context, path string, name string, width int, files lean.List[Node], propositions lean.List[lg.Proposition], imports lean.List[lg.Text]) lean.Result[tg.Package, build.Diagnostics] {
+func Package(_ Context, path string, name string, width int, files lean.List[Node], propositions lean.List[lg.Proposition], imports lean.List[lg.Text], modelImports lean.List[lg.Text]) lean.Result[tg.Package, build.Diagnostics] {
 	declarations := lean.FoldList(lean.FoldList(files, lean.List[Node]{}, reverseNodes), lean.List[tg.Declaration]{}, joinDecl)
 	leanImports := lean.FoldList(lean.FoldList(imports, lean.List[lg.Text]{}, reverseText), lean.List[tg.Text]{}, convertText)
-	return lean.Ok[tg.Package, build.Diagnostics](tg.MakePackage(path, name, width, lean.List[tg.Text]{}, leanImports, declarations, laws(propositions)))
+	return lean.Ok[tg.Package, build.Diagnostics](tg.MakePackage(path, name, width, lean.FoldList(lean.FoldList(modelImports, lean.List[lg.Text]{}, reverseText), lean.List[tg.Text]{}, convertText), leanImports, declarations, laws(propositions)))
 }
 
-func Function(c Context, id uint, signature TypePart, receiver bool, body Node) lean.Result[Node, build.Diagnostics] {
+func Function(c Context, span build.SourceSpan, id uint, signature TypePart, receiver bool, signatures lean.List[TypePart], body Node) lean.Result[Node, build.Diagnostics] {
 	f := object(c, id).Function
+	contracts := functionContracts(c, f.Abstract, signatures)
 	if receiver {
-		return accepted(declaration(tg.MakeValueMethod(methodSymbol(c, id), signature.Receiver, signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, lean.List[tg.Contract]{}, laws(f.Laws))))
+		return accepted(declaration(tg.MakeValueMethod(span, methodSymbol(c, id), signature.Receiver, signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, contracts, laws(f.Laws))))
 	}
-	return accepted(declaration(tg.MakeFunction(symbol(c, id), signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, lean.List[tg.Contract]{}, laws(f.Laws))))
+	return accepted(declaration(tg.MakeFunction(span, symbol(c, id), signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, contracts, laws(f.Laws))))
 }
 
 type variantsState struct {

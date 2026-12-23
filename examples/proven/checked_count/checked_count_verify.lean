@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «checked_count».«checked_count»
 import «checked_count».«checked_count_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,16 +17,21 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«checked_count».«checked_count_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«accepts» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«accepts»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Checked.«accepts» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«accepts» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«accepts»
 
 run_cmd auditGoProof `«checked_count».«checked_count_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«rejects» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«rejects»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Checked.«rejects» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«rejects» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«rejects»
 
 run_cmd auditGoProof `«checked_count».«checked_count_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«inspectsSuccess» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«inspectsSuccess»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Checked.«inspectsSuccess» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«inspectsSuccess» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«inspectsSuccess»
 
 run_cmd auditGoProof `«checked_count».«checked_count_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«inspectsFailure» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«inspectsFailure»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Checked.«inspectsFailure» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«inspectsFailure» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«inspectsFailure»
 
 run_cmd auditGoProof `«checked_count».«checked_count_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«zeroLiteralSucceeds» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«zeroLiteralSucceeds»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Checked.«zeroLiteralSucceeds» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Laws.«zeroLiteralSucceeds» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/checked_count».Proofs.«zeroLiteralSucceeds»

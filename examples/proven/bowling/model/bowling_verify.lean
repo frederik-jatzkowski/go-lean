@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «bowling».«model».«bowling»
 import «bowling».«model».«bowling_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,16 +17,21 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«bowling».«model».«bowling_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«fromStartMatchesRules» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«fromStartMatchesRules»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Checked.«fromStartMatchesRules» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«fromStartMatchesRules» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«fromStartMatchesRules»
 
 run_cmd auditGoProof `«bowling».«model».«bowling_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«startEmpty» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«startEmpty»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Checked.«startEmpty» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«startEmpty» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«startEmpty»
 
 run_cmd auditGoProof `«bowling».«model».«bowling_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«rejectionUnchanged» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«rejectionUnchanged»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Checked.«rejectionUnchanged» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«rejectionUnchanged» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«rejectionUnchanged»
 
 run_cmd auditGoProof `«bowling».«model».«bowling_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«finalScore» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«finalScore»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Checked.«finalScore» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«finalScore» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«finalScore»
 
 run_cmd auditGoProof `«bowling».«model».«bowling_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«completedGameIsStable» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«completedGameIsStable»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Checked.«completedGameIsStable» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Laws.«completedGameIsStable» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/bowling/model».Proofs.«completedGameIsStable»

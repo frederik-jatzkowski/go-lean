@@ -2,4 +2,4 @@
 
 package filtering
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering","Signature":"cbe653bb902218a1c364f09bc312285f193ea82369ce7e59c18e7543fc069645","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo":"c14818caf2bf79060b2eb0f25986de6699135b41245ae50fbb929729804f7a96","github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo":"6dbf11245ce4ff5c38cc15db0477cf09ba374c25988969de7ad347920075ec4d"}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering","Signature":"20e56445c5f788c1f9886d63d1dada02d06b4424bff061b2da8868478184de69","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo":"21e3754f061487e5c3884eca96bc586b37e997873433f5705a88d4881f7f4568","github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo":"66a16cea96cdd63b396592ad0ecb9501f9186b8d67509188b1f1f2dc0596abc1"}}

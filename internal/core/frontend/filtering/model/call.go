@@ -2,8 +2,8 @@ package filteringmodel
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -110,7 +110,9 @@ func primitive(c Context, t tg.Type, name string, receiver string, base tg.Expr,
 	args := lean.FoldList(nodes, lean.Array[Node]{}, nodeStep)
 	x := args.Get(0).UnwrapOr(Empty()).Expr
 	y := args.Get(1).UnwrapOr(Empty()).Expr
-	step := symbol(c, args.Get(2).UnwrapOr(Empty()).Object)
+	stepID := args.Get(2).UnwrapOr(Empty()).Object
+	abstract := lean.FoldListUntil(object(c, c.Function).Function.Abstract, AbstractLookup{ID: stepID}, findContract).Stop
+	step := tg.MakeFoldStep(symbol(c, stepID), abstract)
 	if name == "FoldN" {
 		return accepted(expression(tg.MakeFoldN(t, x, y, step)))
 	}

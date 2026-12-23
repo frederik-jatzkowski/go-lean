@@ -6,20 +6,29 @@ package frontend
 
 import (
 	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	dep5 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering"
+	dep6 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/declarationcheck"
+	dep7 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/dependencycheck"
+	dep8 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering"
 	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
-	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck"
+	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/selection"
+	dep5 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck"
 	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-const AnalysisValue0Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck"
-const AnalysisValue1Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering"
+const AnalysisValue0Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/selection"
+const AnalysisValue1Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck"
+const AnalysisValue2Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/declarationcheck"
+const AnalysisValue3Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/dependencycheck"
+const AnalysisValue4Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering"
 
 // Results contains the values published by the analysis.
 type Results struct {
 	Value0 dep3.Program
-	Value1 dep2.Program
+	Value1 dep3.Program
+	Value2 dep3.Program
+	Value3 dep3.Program
+	Value4 dep2.Program
 }
 
 func Run(settings build.Settings, input dep3.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
@@ -33,7 +42,25 @@ func Run(settings build.Settings, input dep3.Program) lean.Result[Results, lean.
 	if failure := result1.Error(); failure.IsSome() {
 		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
 	}
-	var zero1 dep2.Program
+	var zero1 dep3.Program
 	value1 := result1.Value().UnwrapOr(zero1)
-	return lean.Ok[Results, lean.List[build.Diagnostic]](Results{Value0: value0, Value1: value1})
+	result2 := dep6.Run(value1)
+	if failure := result2.Error(); failure.IsSome() {
+		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	}
+	var zero2 dep3.Program
+	value2 := result2.Value().UnwrapOr(zero2)
+	result3 := dep7.Run(value2)
+	if failure := result3.Error(); failure.IsSome() {
+		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	}
+	var zero3 dep3.Program
+	value3 := result3.Value().UnwrapOr(zero3)
+	result4 := dep8.Run(value3)
+	if failure := result4.Error(); failure.IsSome() {
+		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	}
+	var zero4 dep2.Program
+	value4 := result4.Value().UnwrapOr(zero4)
+	return lean.Ok[Results, lean.List[build.Diagnostic]](Results{Value0: value0, Value1: value1, Value2: value2, Value3: value3, Value4: value4})
 }

@@ -19,10 +19,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26.0"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python tools/gosetta/generate.py --check
+      - run: go tool task gosetta:check
       - name: Check repository setup
         run: |
           go tool task setup
@@ -43,8 +40,16 @@ jobs:
           go tool go-lean setup
           printf 'package consumer\n//golean:export\nfunc Value() bool { return true }\n' > consumer.go
           go tool go-lean transpile .
+          go tool go-lean transpile --gosetta .
+      - name: Check translator dependency boundary
+        run: |
+          dependencies=$(go list -deps ./internal/core/frontend ./internal/core/frontend/filtering ./internal/core/middle/... ./internal/core/backend/... ./internal/core/translate)
+          if grep -Eq '/internal/(core/ir|core/frontend/supportedgo|core/frontend/filter/model|emit)$' <<< "$dependencies"; then
+            exit 1
+          fi
       - uses: leanprover/lean-action@v1
         with:
           build: false
       - run: lake build CoreIR
       - run: go test ./...
+      - run: go run ./cmd/go-lean verify --gosetta ./examples/proven/...

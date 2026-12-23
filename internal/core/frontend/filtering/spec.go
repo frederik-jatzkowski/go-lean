@@ -3,9 +3,9 @@
 package filtering
 
 import (
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	model "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 	"github.com/frederik-jatzkowski/gosetta/pkg/gosetta"
 )
@@ -90,7 +90,7 @@ func Spec() *gosetta.LowerSpec {
 		fromPackage.Call(model.LowerPackage,
 			fromPackage.Field(lg.Package.UsePath), fromPackage.Field(lg.Package.UseName), fromPackage.Field(lg.Package.UseWordBits),
 			fromPackage.WithContext(fromPackage.Child[lean.List[model.Fragment]](lg.Package.UseFiles), model.InPackage),
-			fromPackage.Field(lg.Package.UseLaws), fromPackage.Field(lg.Package.UseLeanImports)),
+			fromPackage.Field(lg.Package.UseLaws), fromPackage.Field(lg.Package.UseLeanImports), fromPackage.Field(lg.Package.UseModelImports)),
 		fromMissingType.Compute(model.LowerEmptyType),
 		fromRecursiveType.Compute(model.LowerCycleType),
 		fromUnionTerm.Compute(model.LowerUnionType),
@@ -162,7 +162,7 @@ func Spec() *gosetta.LowerSpec {
 		fromTypeSpec.Call(model.LowerDeclareType, fromTypeSpec.Child[model.Fragment](lg.TypeSpec.UseName)),
 		fromBadDecl.Compute(model.LowerRejectBadDecl),
 		fromGenDecl.Call(model.LowerGroup, fromGenDecl.Child[lean.List[model.Fragment]](lg.GenDecl.UseSpecs)),
-		fromFuncDecl.Call(model.LowerFunction, fromFuncDecl.Field(lg.FuncDecl.UseObject), fromFuncDecl.Child[model.TypeFragment](lg.FuncDecl.UseType), fromFuncDecl.Field(lg.FuncDecl.UseHasReceiver), fromFuncDecl.WithContext(fromFuncDecl.Child[model.Fragment](lg.FuncDecl.UseBody), model.InFunction)),
+		fromFuncDecl.Call(model.LowerFunction, fromFuncDecl.Field(lg.FuncDecl.UseSpan), fromFuncDecl.Field(lg.FuncDecl.UseObject), fromFuncDecl.Child[model.TypeFragment](lg.FuncDecl.UseType), fromFuncDecl.Field(lg.FuncDecl.UseHasReceiver), fromFuncDecl.Child[lean.List[model.TypeFragment]](lg.FuncDecl.UseContractTypes), fromFuncDecl.WithContext(fromFuncDecl.Child[model.Fragment](lg.FuncDecl.UseBody), model.InFunction)),
 		fromFile.Call(model.LowerGroup, fromFile.Child[lean.List[model.Fragment]](lg.File.UseDecls)),
 		fromDirective.Compute(model.LowerSkipDirective),
 		fromUnsupportedSyntax.Compute(model.LowerRejectUnsupportedSyntax),

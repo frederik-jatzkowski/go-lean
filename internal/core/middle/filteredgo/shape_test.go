@@ -112,14 +112,17 @@ func TestCallsAndFolds(t *testing.T) {
 		t.Fatal("lost a resolved call target")
 	}
 	folds := []Expr{
-		MakeFoldN(number, seed, seed, countedStep),
-		MakeFoldNUntil(MakeFoldControlType(number), seed, seed, countedUntilStep),
-		MakeFoldList(number, items, seed, listStep),
-		MakeFoldListUntil(MakeFoldControlType(number), items, seed, listUntilStep),
+		MakeFoldN(number, seed, seed, MakeFoldStep(countedStep, false)),
+		MakeFoldNUntil(MakeFoldControlType(number), seed, seed, MakeFoldStep(countedUntilStep, false)),
+		MakeFoldList(number, items, seed, MakeFoldStep(listStep, false)),
+		MakeFoldListUntil(MakeFoldControlType(number), items, seed, MakeFoldStep(listUntilStep, true)),
 	}
-	steps := []Symbol{countedStep, countedUntilStep, listStep, listUntilStep}
+	steps := []FoldStep{
+		MakeFoldStep(countedStep, false), MakeFoldStep(countedUntilStep, false),
+		MakeFoldStep(listStep, false), MakeFoldStep(listUntilStep, true),
+	}
 	for i, fold := range folds {
-		actual := fold.Case().(interface{ UseStep() Symbol }).UseStep()
+		actual := fold.Case().(interface{ UseStep() FoldStep }).UseStep()
 		if actual != steps[i] {
 			t.Errorf("fold %d step = %+v, want %+v", i, actual, steps[i])
 		}

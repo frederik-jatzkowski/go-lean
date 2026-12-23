@@ -9,6 +9,7 @@
 package filteredgo
 
 import (
+	dep1 "github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -101,6 +102,20 @@ func (node VariantRef) UseName() string { return node.Name }
 
 //golean:export
 func MakeVariantRef(arg0 Symbol, arg1 string) VariantRef { return VariantRef{Enum: arg0, Name: arg1} }
+
+type FoldStep struct {
+	Callee   Symbol
+	Abstract bool
+}
+
+//golean:export
+func (node FoldStep) UseCallee() Symbol { return node.Callee }
+
+//golean:export
+func (node FoldStep) UseAbstract() bool { return node.Abstract }
+
+//golean:export
+func MakeFoldStep(arg0 Symbol, arg1 bool) FoldStep { return FoldStep{Callee: arg0, Abstract: arg1} }
 
 type Variant struct {
 	Name    string
@@ -315,6 +330,7 @@ func MakeConstant(arg0 Symbol, arg1 ScalarValue, arg2 Type) Declaration {
 }
 
 type Function struct {
+	Span        dep1.SourceSpan
 	Symbol      Symbol
 	Parameters  lean.List[Parameter]
 	Result      Type
@@ -324,6 +340,9 @@ type Function struct {
 	Contracts   lean.List[Contract]
 	Laws        lean.List[Proposition]
 }
+
+//golean:export
+func (node Function) UseSpan() dep1.SourceSpan { return node.Span }
 
 //golean:export
 func (node Function) UseSymbol() Symbol { return node.Symbol }
@@ -350,11 +369,12 @@ func (node Function) UseContracts() lean.List[Contract] { return node.Contracts 
 func (node Function) UseLaws() lean.List[Proposition] { return node.Laws }
 
 //golean:export
-func MakeFunction(arg0 Symbol, arg1 lean.List[Parameter], arg2 Type, arg3 lean.List[Statement], arg4 bool, arg5 string, arg6 lean.List[Contract], arg7 lean.List[Proposition]) Declaration {
-	return NewDeclarationFunction(Function{Symbol: arg0, Parameters: arg1, Result: arg2, Body: arg3, Export: arg4, Termination: arg5, Contracts: arg6, Laws: arg7})
+func MakeFunction(arg0 dep1.SourceSpan, arg1 Symbol, arg2 lean.List[Parameter], arg3 Type, arg4 lean.List[Statement], arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
+	return NewDeclarationFunction(Function{Span: arg0, Symbol: arg1, Parameters: arg2, Result: arg3, Body: arg4, Export: arg5, Termination: arg6, Contracts: arg7, Laws: arg8})
 }
 
 type ValueMethod struct {
+	Span        dep1.SourceSpan
 	Symbol      Symbol
 	Receiver    Parameter
 	Parameters  lean.List[Parameter]
@@ -365,6 +385,9 @@ type ValueMethod struct {
 	Contracts   lean.List[Contract]
 	Laws        lean.List[Proposition]
 }
+
+//golean:export
+func (node ValueMethod) UseSpan() dep1.SourceSpan { return node.Span }
 
 //golean:export
 func (node ValueMethod) UseSymbol() Symbol { return node.Symbol }
@@ -394,8 +417,8 @@ func (node ValueMethod) UseContracts() lean.List[Contract] { return node.Contrac
 func (node ValueMethod) UseLaws() lean.List[Proposition] { return node.Laws }
 
 //golean:export
-func MakeValueMethod(arg0 Symbol, arg1 Parameter, arg2 lean.List[Parameter], arg3 Type, arg4 lean.List[Statement], arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
-	return NewDeclarationValueMethod(ValueMethod{Symbol: arg0, Receiver: arg1, Parameters: arg2, Result: arg3, Body: arg4, Export: arg5, Termination: arg6, Contracts: arg7, Laws: arg8})
+func MakeValueMethod(arg0 dep1.SourceSpan, arg1 Symbol, arg2 Parameter, arg3 lean.List[Parameter], arg4 Type, arg5 lean.List[Statement], arg6 bool, arg7 string, arg8 lean.List[Contract], arg9 lean.List[Proposition]) Declaration {
+	return NewDeclarationValueMethod(ValueMethod{Span: arg0, Symbol: arg1, Receiver: arg2, Parameters: arg3, Result: arg4, Body: arg5, Export: arg6, Termination: arg7, Contracts: arg8, Laws: arg9})
 }
 
 type BoolType struct {
@@ -1736,7 +1759,7 @@ type FoldN struct {
 	Type    Type
 	Count   Expr
 	Initial Expr
-	Step    Symbol
+	Step    FoldStep
 }
 
 //golean:export
@@ -1749,10 +1772,10 @@ func (node FoldN) UseCount() Expr { return node.Count }
 func (node FoldN) UseInitial() Expr { return node.Initial }
 
 //golean:export
-func (node FoldN) UseStep() Symbol { return node.Step }
+func (node FoldN) UseStep() FoldStep { return node.Step }
 
 //golean:export
-func MakeFoldN(arg0 Type, arg1 Expr, arg2 Expr, arg3 Symbol) Expr {
+func MakeFoldN(arg0 Type, arg1 Expr, arg2 Expr, arg3 FoldStep) Expr {
 	return NewExprFoldN(FoldN{Type: arg0, Count: arg1, Initial: arg2, Step: arg3})
 }
 
@@ -1760,7 +1783,7 @@ type FoldNUntil struct {
 	Type    Type
 	Count   Expr
 	Initial Expr
-	Step    Symbol
+	Step    FoldStep
 }
 
 //golean:export
@@ -1773,10 +1796,10 @@ func (node FoldNUntil) UseCount() Expr { return node.Count }
 func (node FoldNUntil) UseInitial() Expr { return node.Initial }
 
 //golean:export
-func (node FoldNUntil) UseStep() Symbol { return node.Step }
+func (node FoldNUntil) UseStep() FoldStep { return node.Step }
 
 //golean:export
-func MakeFoldNUntil(arg0 Type, arg1 Expr, arg2 Expr, arg3 Symbol) Expr {
+func MakeFoldNUntil(arg0 Type, arg1 Expr, arg2 Expr, arg3 FoldStep) Expr {
 	return NewExprFoldNUntil(FoldNUntil{Type: arg0, Count: arg1, Initial: arg2, Step: arg3})
 }
 
@@ -1784,7 +1807,7 @@ type FoldList struct {
 	Type    Type
 	Items   Expr
 	Initial Expr
-	Step    Symbol
+	Step    FoldStep
 }
 
 //golean:export
@@ -1797,10 +1820,10 @@ func (node FoldList) UseItems() Expr { return node.Items }
 func (node FoldList) UseInitial() Expr { return node.Initial }
 
 //golean:export
-func (node FoldList) UseStep() Symbol { return node.Step }
+func (node FoldList) UseStep() FoldStep { return node.Step }
 
 //golean:export
-func MakeFoldList(arg0 Type, arg1 Expr, arg2 Expr, arg3 Symbol) Expr {
+func MakeFoldList(arg0 Type, arg1 Expr, arg2 Expr, arg3 FoldStep) Expr {
 	return NewExprFoldList(FoldList{Type: arg0, Items: arg1, Initial: arg2, Step: arg3})
 }
 
@@ -1808,7 +1831,7 @@ type FoldListUntil struct {
 	Type    Type
 	Items   Expr
 	Initial Expr
-	Step    Symbol
+	Step    FoldStep
 }
 
 //golean:export
@@ -1821,9 +1844,9 @@ func (node FoldListUntil) UseItems() Expr { return node.Items }
 func (node FoldListUntil) UseInitial() Expr { return node.Initial }
 
 //golean:export
-func (node FoldListUntil) UseStep() Symbol { return node.Step }
+func (node FoldListUntil) UseStep() FoldStep { return node.Step }
 
 //golean:export
-func MakeFoldListUntil(arg0 Type, arg1 Expr, arg2 Expr, arg3 Symbol) Expr {
+func MakeFoldListUntil(arg0 Type, arg1 Expr, arg2 Expr, arg3 FoldStep) Expr {
 	return NewExprFoldListUntil(FoldListUntil{Type: arg0, Items: arg1, Initial: arg2, Step: arg3})
 }

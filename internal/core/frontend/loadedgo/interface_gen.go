@@ -2,4 +2,4 @@
 
 package loadedgo
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo","Signature":"c14818caf2bf79060b2eb0f25986de6699135b41245ae50fbb929729804f7a96","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo","Signature":"21e3754f061487e5c3884eca96bc586b37e997873433f5705a88d4881f7f4568","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}

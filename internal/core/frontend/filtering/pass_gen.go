@@ -70,7 +70,7 @@ func lowerPackage(input ast.Package, context dep4.Context) lean.Result[dep5.Pack
 		return lean.Err[dep5.Package](step3.Failure.UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 	}
 	step4 := lean.FoldList(step3.Values, lean.List[dep4.Fragment]{}, lowerPackageList2Prepend)
-	step5 := dep4.LowerPackage(context, node.Path, node.Name, node.WordBits, step4, node.Laws, node.LeanImports)
+	step5 := dep4.LowerPackage(context, node.Path, node.Name, node.WordBits, step4, node.Laws, node.LeanImports, node.ModelImports)
 	if !step5.IsOk() {
 		return lean.Err[dep5.Package](step5.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 	}
@@ -751,22 +751,27 @@ func lowerNode(input ast.Node, context dep4.Context) lean.Result[dep4.Fragment, 
 			return lean.Err[dep4.Fragment](step0.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 		}
 		step1 := step0.Value().UnwrapOr(dep4.TypeFragment{})
-		step2 := dep4.InFunction(context, node)
-		if !step2.IsOk() {
-			return lean.Err[dep4.Fragment](step2.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
+		step3 := lean.FoldListUntil(node.ContractTypes, lowerFuncDeclList2State{Values: lean.List[dep4.TypeFragment]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFuncDeclList2Step).State
+		if step3.Failure.IsSome() {
+			return lean.Err[dep4.Fragment](step3.Failure.UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 		}
-		step3 := step2.Value().UnwrapOr(context)
-		step4 := lowerNode(node.Body, step3)
-		if !step4.IsOk() {
-			return lean.Err[dep4.Fragment](step4.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
+		step4 := lean.FoldList(step3.Values, lean.List[dep4.TypeFragment]{}, lowerFuncDeclList2Prepend)
+		step5 := dep4.InFunction(context, node)
+		if !step5.IsOk() {
+			return lean.Err[dep4.Fragment](step5.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 		}
-		step5 := step4.Value().UnwrapOr(dep4.Fragment{})
-		step6 := dep4.LowerFunction(context, node.Object, step1, node.HasReceiver, step5)
-		if !step6.IsOk() {
-			return lean.Err[dep4.Fragment](step6.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
+		step6 := step5.Value().UnwrapOr(context)
+		step7 := lowerNode(node.Body, step6)
+		if !step7.IsOk() {
+			return lean.Err[dep4.Fragment](step7.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
 		}
-		step7 := step6.Value().UnwrapOr(dep4.Fragment{})
-		return lean.Ok[dep4.Fragment, lean.List[build.Diagnostic]](step7)
+		step8 := step7.Value().UnwrapOr(dep4.Fragment{})
+		step9 := dep4.LowerFunction(context, node.Span, node.Object, step1, node.HasReceiver, step4, step8)
+		if !step9.IsOk() {
+			return lean.Err[dep4.Fragment](step9.Error().UnwrapOr(failureDiagnostics("filtering", "missing_failure", "missing lowering failure")))
+		}
+		step10 := step9.Value().UnwrapOr(dep4.Fragment{})
+		return lean.Ok[dep4.Fragment, lean.List[build.Diagnostic]](step10)
 	case ast.File:
 		step1 := lean.FoldListUntil(node.Decls, lowerFileList0State{Values: lean.List[dep4.Fragment]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFileList0Step).State
 		if step1.Failure.IsSome() {
@@ -1117,6 +1122,25 @@ func lowerGenDeclList0Step(value ast.Node, acc lowerGenDeclList0State) lean.Fold
 	return lean.FoldControl[lowerGenDeclList0State]{State: lowerGenDeclList0State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
 func lowerGenDeclList0Prepend(value dep4.Fragment, acc lean.List[dep4.Fragment]) lean.List[dep4.Fragment] {
+	return lean.Cons(value, acc)
+}
+
+type lowerFuncDeclList2State struct {
+	Values  lean.List[dep4.TypeFragment]
+	Context dep4.Context
+	Failure lean.Option[lean.List[build.Diagnostic]]
+}
+
+func lowerFuncDeclList2Step(value ast.GoType, acc lowerFuncDeclList2State) lean.FoldControl[lowerFuncDeclList2State] {
+	next := lowerGoType(value, acc.Context)
+	if !next.IsOk() {
+		return lean.FoldControl[lowerFuncDeclList2State]{State: lowerFuncDeclList2State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+	}
+	item := next.Value().UnwrapOr(dep4.TypeFragment{})
+	values := lean.Cons(item, acc.Values)
+	return lean.FoldControl[lowerFuncDeclList2State]{State: lowerFuncDeclList2State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+}
+func lowerFuncDeclList2Prepend(value dep4.TypeFragment, acc lean.List[dep4.TypeFragment]) lean.List[dep4.TypeFragment] {
 	return lean.Cons(value, acc)
 }
 

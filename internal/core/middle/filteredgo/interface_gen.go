@@ -2,4 +2,4 @@
 
 package filteredgo
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo","Signature":"6dbf11245ce4ff5c38cc15db0477cf09ba374c25988969de7ad347920075ec4d","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo","Signature":"66a16cea96cdd63b396592ad0ecb9501f9186b8d67509188b1f1f2dc0596abc1","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}

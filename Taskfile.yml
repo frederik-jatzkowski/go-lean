@@ -23,6 +23,73 @@ tasks:
     desc: Regenerate Lean modules for the selected examples
     cmds: ['{{.GO}} run ./cmd/go-lean transpile ./...']
 
+  gosetta:
+    desc: Regenerate the compiler with Gosetta
+    cmds:
+      - task: gosetta:run
+        vars: { MODE: copy }
+
+  gosetta:check:
+    desc: Check that the generated compiler is current
+    cmds:
+      - task: gosetta:run
+        vars: { MODE: check }
+
+  gosetta:run:
+    internal: true
+    env:
+      GOWORK: off
+      GOTOOLCHAIN: go1.27.1
+    vars:
+      PIN:
+        sh: 'GOWORK=off GOTOOLCHAIN=go1.27.1 {{.GO}} list -modfile=tools/gosetta/go.mod -m -f "{{"{{.Version}}"}}" github.com/frederik-jatzkowski/gosetta'
+      STAGING:
+        sh: '{{.GO}} run ./tools/gosetta/staging.go stage'
+      SCHEMAS: [frontend/loadedgo, middle/filteredgo, middle/corego, backend/leanmodel]
+      CHECKS: [frontend/selection, frontend/syntaxcheck, frontend/declarationcheck, frontend/dependencycheck]
+      PIPELINES: [frontend, middle/normalize, backend/lowerlean, translate]
+    cmds:
+      - defer: '{{.GO}} run ./tools/gosetta/staging.go clean "{{.STAGING}}"'
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'get github.com/frederik-jatzkowski/gosetta@{{.PIN}}' }
+      - for: { var: SCHEMAS }
+        task: gosetta:stage
+        vars: { STAGING: '{{.STAGING}}', STAGE: '{{.ITEM}}', KIND: schema }
+      - for: { var: CHECKS }
+        task: gosetta:stage
+        vars: { STAGING: '{{.STAGING}}', STAGE: '{{.ITEM}}' }
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'run ./cmd/go-lean generate ./internal/core/frontend/filtering/model' }
+      - task: gosetta:stage
+        vars: { STAGING: '{{.STAGING}}', STAGE: frontend/filtering }
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'run ./cmd/go-lean generate ./internal/core/frontend/filtering/model' }
+      - for: { var: PIPELINES }
+        task: gosetta:stage
+        vars: { STAGING: '{{.STAGING}}', STAGE: '{{.ITEM}}' }
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'run ./cmd/go-lean generate ./internal/core/frontend/supportedgo' }
+      - '{{.GO}} run ./tools/gosetta/staging.go restore-cli "{{.STAGING}}"'
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'run ./cmd/go-lean transpile ./internal/core/...' }
+      - '{{.GO}} run ./tools/gosetta/staging.go finish "{{.STAGING}}"'
+      - '{{.GO}} run ./tools/gosetta/staging.go {{.MODE}} "{{.STAGING}}"'
+
+  gosetta:stage:
+    internal: true
+    cmds:
+      - '{{.GO}} run ./tools/gosetta/staging.go prepare "{{.STAGING}}" {{.STAGE}} {{.KIND | default "pass"}}'
+      - task: gosetta:go
+        vars: { STAGING: '{{.STAGING}}', ARGS: 'run -tags=gosetta,gosettagen gosetta_generate.go' }
+
+  gosetta:go:
+    internal: true
+    dir: '{{.STAGING}}'
+    env:
+      GOWORK: off
+      GOTOOLCHAIN: go1.27.1
+    cmds: ['{{.GO}} {{.ARGS}}']
+
   test:
     desc: Run Go tests
     cmds: ['{{.GO}} test ./...']

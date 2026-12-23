@@ -26,11 +26,11 @@ def lowerProgram (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-le
     pure step1
 
 def lowerPackage (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Package» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Package»
-  | (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Package» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10
+  | (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11) => do
+    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Package» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11
     let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«InPackage» context node
     let step1 ← lowerNodeList step0 field8
-    let step2 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerPackage» context field0 field1 field4 step1 field9 field10
+    let step2 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerPackage» context field0 field1 field4 step1 field9 field10 field11
     pure step2
 
 def lowerObject (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Object» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
@@ -321,13 +321,14 @@ def lowerNode (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/
     let step0 ← lowerNodeList context field5
     let step1 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerGroup» context step0
     pure step1
-  | .«FuncDecl» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FuncDecl» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14
+  | .«FuncDecl» (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14 field15) => do
+    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FuncDecl» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14 field15
     let step0 ← lowerGoType context field6
-    let step1 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«InFunction» context node
-    let step2 ← lowerNode step1 field5
-    let step3 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerFunction» context field7 step0 field11 step2
-    pure step3
+    let step1 ← lowerGoTypeList context field7
+    let step2 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«InFunction» context node
+    let step3 ← lowerNode step2 field5
+    let step4 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerFunction» context field0 field8 step0 field12 step1 step3
+    pure step4
   | .«File» (.mk _ _ _ _ field4 _ _ _ _ _) => do
     let step0 ← lowerNodeList context field4
     let step1 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerGroup» context step0

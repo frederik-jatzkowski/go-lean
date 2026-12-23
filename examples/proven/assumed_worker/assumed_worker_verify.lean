@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «assumed_worker».«assumed_worker»
 import «assumed_worker».«assumed_worker_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -17,8 +16,6 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
     unless [`propext, `Quot.sound, `Classical.choice].contains axiomName do
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
--- Applying this theorem to Go executions assumes the runtime callees return normally,
--- preserve the modeled representation, and satisfy their declared contracts.
-
 run_cmd auditGoProof `«assumed_worker».«assumed_worker_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/assumed_worker».Proofs.«matchesInput» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/assumed_worker».Laws.«matchesInput»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/assumed_worker».Checked.«matchesInput» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/assumed_worker».Laws.«matchesInput» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/assumed_worker».Proofs.«matchesInput»

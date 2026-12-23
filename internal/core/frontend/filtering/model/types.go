@@ -2,14 +2,15 @@ package filteringmodel
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
 type Context struct {
 	Objects  lean.OrderedMap[uint, lg.Object]
 	Types    lean.OrderedMap[uint, tg.Symbol]
+	Packages lean.OrderedSet[string]
 	WordBits int
 	Function uint
 	Top      bool
@@ -17,7 +18,11 @@ type Context struct {
 
 //golean:export
 func Initial(p lg.Program) Context {
-	return Context{Objects: lean.FoldList(p.Objects, lean.OrderedMap[uint, lg.Object]{}, addObject), Types: lean.FoldList(p.Objects, lean.OrderedMap[uint, tg.Symbol]{}, addType), WordBits: 64, Function: 0, Top: true}
+	return Context{Objects: lean.FoldList(p.Objects, lean.OrderedMap[uint, lg.Object]{}, addObject), Types: lean.FoldList(p.Objects, lean.OrderedMap[uint, tg.Symbol]{}, addType), Packages: lean.FoldList(p.Packages, lean.OrderedSet[string]{}, addPackage), WordBits: 64, Function: 0, Top: true}
+}
+
+func addPackage(p lg.Package, packages lean.OrderedSet[string]) lean.OrderedSet[string] {
+	return packages.Insert(p.Path)
 }
 
 func addObject(o lg.Object, objects lean.OrderedMap[uint, lg.Object]) lean.OrderedMap[uint, lg.Object] {
@@ -45,11 +50,11 @@ func addType(o lg.Object, types lean.OrderedMap[uint, tg.Symbol]) lean.OrderedMa
 }
 
 func InPackage(c Context, p lg.Package) lean.Result[Context, build.Diagnostics] {
-	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, WordBits: p.WordBits, Function: 0, Top: true})
+	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, Packages: c.Packages, WordBits: p.WordBits, Function: 0, Top: true})
 }
 
 func InFunction(c Context, f lg.FuncDecl) lean.Result[Context, build.Diagnostics] {
-	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, WordBits: c.WordBits, Function: f.Object, Top: false})
+	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, Packages: c.Packages, WordBits: c.WordBits, Function: f.Object, Top: false})
 }
 
 func object(c Context, id uint) lg.Object {
@@ -101,7 +106,7 @@ func methodSymbol(c Context, id uint) tg.Symbol {
 }
 
 func failure(message string) build.Diagnostics {
-	d := build.NewDiagnostic("filtering", "invalid_projection", message, lean.None[build.SourceSpan]())
+	d := build.NewDiagnostic("filtering", "inconsistent_checked_source", message, lean.None[build.SourceSpan]())
 	return lean.Cons(d, build.Diagnostics{})
 }
 

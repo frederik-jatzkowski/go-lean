@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
-	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportcheck"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck"
 	"strings"
 	"testing"
 
@@ -14,7 +14,7 @@ func TestDiagnosticSourceLocations(t *testing.T) {
 	for _, path := range []string{`C:\work area\project\source.go`, "/work area/project/source.go"} {
 		makeFinding := func(line, column uint, message string) build.Diagnostic {
 			span := build.SourceSpan{Path: path, Line: line, Column: column}
-			return build.NewDiagnostic("supportcheck", "test", message, lean.Some(span))
+			return build.NewDiagnostic("syntaxcheck", "test", message, lean.Some(span))
 		}
 		later := makeFinding(10, 2, "later")
 		earlier := makeFinding(2, 10, "earlier")
@@ -36,7 +36,7 @@ func TestUnknownSyntaxCollectsDescendantFindings(t *testing.T) {
 	children := lean.Cons(child, lean.List[loadedgo.Node]{})
 	unknown := loadedgo.MakeUnsupportedSyntax(span, "*ast.FutureNode", children)
 	input := loadedgo.Program{Packages: lean.Cons(loadedgo.Package{Files: lean.Cons(unknown, lean.Nil[loadedgo.Node]())}, lean.Nil[loadedgo.Package]())}
-	result := supportcheck.Run(input)
+	result := syntaxcheck.Run(input)
 	findings := result.Error().UnwrapOr(build.Diagnostics{})
 	if result.IsOk() {
 		t.Fatal("unrecognized syntax passed validation")

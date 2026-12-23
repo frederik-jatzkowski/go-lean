@@ -384,6 +384,9 @@ end GoLean.«example.test/model».Proofs
 	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
 	}
+	if err := command("verify", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestAbstractModeledSignature(t *testing.T) {
@@ -462,6 +465,10 @@ end GoLean.«example.test/model/client».Proofs
 	if !strings.Contains(get(t, "client/client_verify.lean"), "preserve the modeled representation") {
 		t.Fatal("expected runtime contract assumption in verification module")
 	}
+	if err := command("verify", "--gosetta", "./client"); err != nil {
+		t.Fatal(err)
+	}
+	missing(t, "parser/parser.lean")
 }
 
 func TestAbstractUnsupportedSignature(t *testing.T) {

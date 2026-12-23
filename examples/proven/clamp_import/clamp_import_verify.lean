@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «clamp_import».«clamp_import»
 import «clamp_import».«clamp_import_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,7 +17,9 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«clamp_import».«clamp_import_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Proofs.«clampBounds» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Laws.«clampBounds»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Checked.«clampBounds» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Laws.«clampBounds» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Proofs.«clampBounds»
 
 run_cmd auditGoProof `«clamp_import».«clamp_import_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Proofs.«clampIdempotent» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Laws.«clampIdempotent»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Checked.«clampIdempotent» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Laws.«clampIdempotent» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/clamp_import».Proofs.«clampIdempotent»

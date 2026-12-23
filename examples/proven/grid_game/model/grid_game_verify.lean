@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «grid_game».«model».«grid_game»
 import «grid_game».«model».«grid_game_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,31 +17,41 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«youCantWin» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«youCantWin»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«youCantWin» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«youCantWin» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«youCantWin»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepBoundedEdge» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepBoundedEdge»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepBoundedEdge» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepBoundedEdge» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepBoundedEdge»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepLeftWraps» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepLeftWraps»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepLeftWraps» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepLeftWraps» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepLeftWraps»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepRightWraps» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepRightWraps»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepRightWraps» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepRightWraps» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepRightWraps»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepUpWraps» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepUpWraps»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepUpWraps» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepUpWraps» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepUpWraps»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepDownWraps» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepDownWraps»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepDownWraps» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepDownWraps» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepDownWraps»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepOrdinaryWall» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepOrdinaryWall»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepOrdinaryWall» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepOrdinaryWall» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepOrdinaryWall»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepHorizontalSeamWall» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepHorizontalSeamWall»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepHorizontalSeamWall» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepHorizontalSeamWall» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepHorizontalSeamWall»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepVerticalSeamWall» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepVerticalSeamWall»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepVerticalSeamWall» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepVerticalSeamWall» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepVerticalSeamWall»
 
 run_cmd auditGoProof `«grid_game».«model».«grid_game_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepUnknownDirection» `GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepUnknownDirection»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Checked.«stepUnknownDirection» : GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Laws.«stepUnknownDirection» := GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/grid_game/model».Proofs.«stepUnknownDirection»

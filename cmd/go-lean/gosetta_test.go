@@ -1,0 +1,124 @@
+package main
+
+import (
+	"os/exec"
+	"strings"
+	"testing"
+)
+
+func TestGosettaTranslator(t *testing.T) {
+	workspace(t, false)
+	const source = `package model
+import "math"
+//golean:export
+func Value(useLimit bool) int {
+    if useLimit { return math.MaxInt }
+    return 17
+}
+
+`
+	put(t, "model.go", source)
+	if err := command("transpile", "."); err != nil {
+		t.Fatal(err)
+	}
+	legacy := get(t, "model.lean")
+	if err := command("transpile", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
+	translated := get(t, "model.lean")
+	if translated == legacy || !strings.Contains(translated, "def «Value»") {
+		t.Fatalf("Gosetta route did not emit the expected model:\n%s", translated)
+	}
+	if err := command("transpile", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
+	if got := get(t, "model.lean"); got != translated {
+		t.Fatal("Gosetta generation is not deterministic")
+	}
+	config := get(t, "lakefile.toml")
+	put(t, "model.go", `package model
+//golean:export
+func Value() int { for {} }
+`)
+	if err := command("transpile", "--gosetta", "."); err == nil {
+		t.Fatal("Gosetta accepted a raw loop")
+	}
+	if get(t, "model.lean") != translated || get(t, "lakefile.toml") != config {
+		t.Fatal("a rejected translation changed the workspace")
+	}
+}
+
+func TestGosettaCuratedVerification(t *testing.T) {
+	if _, err := exec.LookPath("lake"); err != nil {
+		t.Skip("lake is unavailable")
+	}
+	workspace(t, true)
+	put(t, "model.go", curatedGo)
+	if err := command("transpile", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(get(t, "model.lean"), "namespace GoLean.«example.test/model».Laws\n\nset_option autoImplicit false\n") {
+		t.Fatal("expected autoImplicit to be disabled in the generated Laws namespace")
+	}
+	put(t, "lakefile.toml", strings.Replace(get(t, "lakefile.toml"), "-DwarningAsError=true", "-DwarningAsError=false", 1))
+	if output, err := exec.Command("lake", "build", "+model_verify").CombinedOutput(); err == nil ||
+		!strings.Contains(string(output), "unapproved axiom sorryAx") {
+		t.Fatalf("expected the generated scaffold to fail the axiom audit, got %v\n%s", err, output)
+	}
+	const namespace = "GoLean.«example.test/model».Proofs"
+	var proofs strings.Builder
+	proofs.WriteString("import model\n\nnamespace " + namespace + "\n")
+	for _, law := range []string{"arrays", "bits", "bytes", "branches", "folds", "lists", "options", "ordered", "overflow", "packageDefinitions", "signedMinimum"} {
+		proofs.WriteString("theorem «" + law + "» : Laws.«" + law + "» := by\n  unfold Laws.«" + law + "»\n  decide\n")
+	}
+	proofs.WriteString("end " + namespace + "\n")
+	put(t, "model_proofs.lean", proofs.String())
+	if err := command("verify", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
+	if got := get(t, "model_proofs.lean"); got != proofs.String() {
+		t.Fatal("Gosetta rewrote the proof companion")
+	}
+}
+
+func TestGosettaModelsWholeImportedPackages(t *testing.T) {
+	workspace(t, false)
+	put(t, "client/client.go", `package client
+import "example.test/model/helper"
+//golean:export
+func Apply(x int) int { return helper.Add(x) }
+`)
+	put(t, "helper/helper.go", `package helper
+//golean:export
+func Add(x int) int { return successor(x) }
+func successor(x int) int { return x + 1 }
+func unused(x int) int { return x * 2 }
+`)
+	if err := command("transpile", "--gosetta", "./client"); err == nil || !strings.Contains(err.Error(), "unsupported binary operator") {
+		t.Fatalf("the imported package should check unused declarations, got %v", err)
+	}
+	put(t, "helper/helper.go", strings.Replace(get(t, "helper/helper.go"), "x * 2", "x + 2", 1))
+	if err := command("transpile", "--gosetta", "./client"); err != nil {
+		t.Fatal(err)
+	}
+	generated := get(t, "helper/helper.lean")
+	if !strings.Contains(generated, "def «successor»") || !strings.Contains(generated, "def «unused»") {
+		t.Fatalf("missing declarations from the imported package:\n%s", generated)
+	}
+}
+
+func TestGosettaRejectsTypesFromAnUnmarkedPackage(t *testing.T) {
+	workspace(t, false)
+	put(t, "client/client.go", `package client
+import "example.test/model/data"
+//golean:export
+func Read(record data.Record) int { return record.Value }
+`)
+	put(t, "data/data.go", `package data
+type Record struct{ Value int }
+var Unused int
+`)
+	if err := command("transpile", "--gosetta", "./client"); err == nil || !strings.Contains(err.Error(), "type has no model in a selected package") {
+		t.Fatalf("expected the type from an unmarked package to be rejected, got %v", err)
+	}
+}

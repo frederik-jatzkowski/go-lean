@@ -4,8 +4,8 @@ package filteringmodel
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -68,11 +68,11 @@ func LowerMatch(unused0 Context, value Fragment, body Fragment) lean.Result[Frag
 func LowerCall(c Context, t TypeFragment, constant lg.Constant, target Fragment, nodes lean.List[Fragment]) lean.Result[Fragment, build.Diagnostics] {
 	return liftNode(Call(c, typeFragment(t), constant, nodeFragment(target), nodeList(nodes)))
 }
-func LowerPackage(unused0 Context, path string, name string, width int, files lean.List[Fragment], propositions lean.List[lg.Proposition], imports lean.List[lg.Text]) lean.Result[tg.Package, build.Diagnostics] {
-	return Package(unused0, path, name, width, nodeList(files), propositions, imports)
+func LowerPackage(unused0 Context, path string, name string, width int, files lean.List[Fragment], propositions lean.List[lg.Proposition], imports lean.List[lg.Text], modelImports lean.List[lg.Text]) lean.Result[tg.Package, build.Diagnostics] {
+	return Package(unused0, path, name, width, nodeList(files), propositions, imports, modelImports)
 }
-func LowerFunction(c Context, id uint, signature TypeFragment, receiver bool, body Fragment) lean.Result[Fragment, build.Diagnostics] {
-	return liftNode(Function(c, id, typeFragment(signature), receiver, nodeFragment(body)))
+func LowerFunction(c Context, span build.SourceSpan, id uint, signature TypeFragment, receiver bool, contracts lean.List[TypeFragment], body Fragment) lean.Result[Fragment, build.Diagnostics] {
+	return liftNode(Function(c, span, id, typeFragment(signature), receiver, typeList(contracts), nodeFragment(body)))
 }
 func LowerDeclareType(c Context, name Fragment) lean.Result[Fragment, build.Diagnostics] {
 	return liftNode(DeclareType(c, nodeFragment(name)))

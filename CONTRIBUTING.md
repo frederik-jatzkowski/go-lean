@@ -10,6 +10,27 @@ Run the commands on this page from the repository root. The `go` directive in [g
 
 The repository pins Go Task as a Go tool. Repository setup uses Go 1.27.1 and the Gosetta tool pinned in `tools/gosetta/go.mod` to install the agent skill under `.agents/skills/gosetta`.
 
+Use `go run ./cmd/go-lean transpile --gosetta ./examples/proven/...` or
+`go run ./cmd/go-lean verify --gosetta ./examples/proven/...` to exercise the
+parallel translator. Both translators write the standard Lean module paths.
+Files named `legacy_*.lean` are comparison snapshots outside the Lake roots.
+
+The opt-in frontend selects whole marked packages and follows imports to
+marked packages in the same Go module. It runs syntax, declaration, and
+dependency checks on the selected packages before constructing filtered Go.
+The loader supplies resolved Go syntax and types. The default route uses the
+legacy checker.
+
+Syntax checking and filtering have generated Lean models. Package selection,
+declaration checking, dependency checking, and the composed frontend use
+generated Go drivers with runtime callbacks.
+
+The generated translation pipeline runs normalization and then the whole-program
+Lean lowering. The lowering uses a Gosetta `Compute` rule with Go callbacks for
+declaration scheduling and building the Lean AST. Its driver and the enclosing
+pipeline are generated for Go. Normalization and the IR schemas also have Lean
+models.
+
 ```sh
 go tool task setup
 go tool task build

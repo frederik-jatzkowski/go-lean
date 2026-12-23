@@ -12,11 +12,11 @@ The loader names only AST types available in Go 1.26. If built with a newer Go t
 
 ## Regenerate and verify
 
-Ordinary GoLean builds use the checked-in generated files. The specs live alongside their owning packages. The regeneration script enables them in a temporary module running Go 1.27.1, while the main module stays on Go 1.26. To regenerate or check for drift, use:
+Ordinary GoLean builds use the checked-in generated files. The specs live alongside their owning packages. The Taskfile enables them in a temporary module running Go 1.27.1, while the main module stays on Go 1.26. To regenerate or check for drift, run the following commands.
 
 ```sh
-python tools/gosetta/generate.py
-python tools/gosetta/generate.py --check
+go tool task gosetta
+go tool task gosetta:check
 lake build CoreIR
 ```
 

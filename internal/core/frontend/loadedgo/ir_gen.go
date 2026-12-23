@@ -46,17 +46,18 @@ func MakeProgram(arg0 lean.List[Package], arg1 lean.List[Object]) Program {
 }
 
 type Package struct {
-	Path        string
-	Name        string
-	Directory   string
-	Module      string
-	WordBits    int
-	Selected    bool
-	Modeled     bool
-	Issue       string
-	Files       lean.List[Node]
-	Laws        lean.List[Proposition]
-	LeanImports lean.List[Text]
+	Path         string
+	Name         string
+	Directory    string
+	Module       string
+	WordBits     int
+	Selected     bool
+	Modeled      bool
+	Issue        string
+	Files        lean.List[Node]
+	Laws         lean.List[Proposition]
+	LeanImports  lean.List[Text]
+	ModelImports lean.List[Text]
 }
 
 //golean:export
@@ -93,8 +94,11 @@ func (node Package) UseLaws() lean.List[Proposition] { return node.Laws }
 func (node Package) UseLeanImports() lean.List[Text] { return node.LeanImports }
 
 //golean:export
-func MakePackage(arg0 string, arg1 string, arg2 string, arg3 string, arg4 int, arg5 bool, arg6 bool, arg7 string, arg8 lean.List[Node], arg9 lean.List[Proposition], arg10 lean.List[Text]) Package {
-	return Package{Path: arg0, Name: arg1, Directory: arg2, Module: arg3, WordBits: arg4, Selected: arg5, Modeled: arg6, Issue: arg7, Files: arg8, Laws: arg9, LeanImports: arg10}
+func (node Package) UseModelImports() lean.List[Text] { return node.ModelImports }
+
+//golean:export
+func MakePackage(arg0 string, arg1 string, arg2 string, arg3 string, arg4 int, arg5 bool, arg6 bool, arg7 string, arg8 lean.List[Node], arg9 lean.List[Proposition], arg10 lean.List[Text], arg11 lean.List[Text]) Package {
+	return Package{Path: arg0, Name: arg1, Directory: arg2, Module: arg3, WordBits: arg4, Selected: arg5, Modeled: arg6, Issue: arg7, Files: arg8, Laws: arg9, LeanImports: arg10, ModelImports: arg11}
 }
 
 type Object struct {
@@ -2175,6 +2179,7 @@ type FuncDecl struct {
 	TypeSyntax    Node
 	Body          Node
 	Type          GoType
+	ContractTypes lean.List[GoType]
 	Object        uint
 	Generic       bool
 	Variadic      bool
@@ -2207,6 +2212,9 @@ func (node FuncDecl) UseBody() Node { return node.Body }
 func (node FuncDecl) UseType() GoType { return node.Type }
 
 //golean:export
+func (node FuncDecl) UseContractTypes() lean.List[GoType] { return node.ContractTypes }
+
+//golean:export
 func (node FuncDecl) UseObject() uint { return node.Object }
 
 //golean:export
@@ -2231,8 +2239,8 @@ func (node FuncDecl) UseResultCount() uint { return node.ResultCount }
 func (node FuncDecl) UseNamedResult() bool { return node.NamedResult }
 
 //golean:export
-func MakeFuncDecl(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 uint, arg8 bool, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 uint, arg14 bool) Node {
-	return NewNodeFuncDecl(FuncDecl{Span: arg0, Doc: arg1, Recv: arg2, Name: arg3, TypeSyntax: arg4, Body: arg5, Type: arg6, Object: arg7, Generic: arg8, Variadic: arg9, HasBody: arg10, HasReceiver: arg11, ValueReceiver: arg12, ResultCount: arg13, NamedResult: arg14})
+func MakeFuncDecl(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 lean.List[GoType], arg8 uint, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 bool, arg14 uint, arg15 bool) Node {
+	return NewNodeFuncDecl(FuncDecl{Span: arg0, Doc: arg1, Recv: arg2, Name: arg3, TypeSyntax: arg4, Body: arg5, Type: arg6, ContractTypes: arg7, Object: arg8, Generic: arg9, Variadic: arg10, HasBody: arg11, HasReceiver: arg12, ValueReceiver: arg13, ResultCount: arg14, NamedResult: arg15})
 }
 
 type File struct {

@@ -2,8 +2,8 @@ package filteringmodel
 
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	tg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -75,13 +75,27 @@ func Literal(_ Context, t TypePart, value lg.Constant) lean.Result[Node, build.D
 
 func Identifier(c Context, id uint, name string, t TypePart, isType bool) lean.Result[Node, build.Diagnostics] {
 	o := object(c, id)
-	return accepted(Node{Expr: reference(o, id, t), Type: t, Object: id, Name: name, Selection: lg.MakeSelection(0, lg.GoType{}, 0, false), Stmts: lean.List[tg.Statement]{}, Decls: lean.List[tg.Declaration]{}, Values: lean.List[tg.Expr]{}, Missing: false, IsType: isType})
+	return accepted(Node{Expr: reference(c, o, id, t), Type: t, Object: id, Name: name, Selection: lg.MakeSelection(0, lg.GoType{}, 0, false), Stmts: lean.List[tg.Statement]{}, Decls: lean.List[tg.Declaration]{}, Values: lean.List[tg.Expr]{}, Missing: false, IsType: isType})
 }
 
-func reference(o lg.Object, id uint, t TypePart) tg.Expr {
+func reference(c Context, o lg.Object, id uint, t TypePart) tg.Expr {
 	if o.Kind == "constant" {
-		if o.Package == "" {
+		if !c.Packages.Contains(o.Package) {
 			return pickLiteral(t, o.Value)
+		}
+		switch typ := o.Type.Case().(type) {
+		case lg.MissingType:
+			return pickLiteral(t, o.Value)
+		case lg.RecursiveType:
+			return tg.MakeConstantRef(t.Value, tg.MakeSymbol(o.Package, o.Name, ""))
+		case lg.ResolvedType:
+			if typ.Basic == "untyped int" || typ.Basic == "untyped rune" || typ.Basic == "untyped bool" || typ.Basic == "untyped string" {
+				return pickLiteral(t, o.Value)
+			}
+		case lg.TypeMember:
+			return tg.MakeConstantRef(t.Value, tg.MakeSymbol(o.Package, o.Name, ""))
+		case lg.UnionTerm:
+			return tg.MakeConstantRef(t.Value, tg.MakeSymbol(o.Package, o.Name, ""))
 		}
 		return tg.MakeConstantRef(t.Value, tg.MakeSymbol(o.Package, o.Name, ""))
 	}
@@ -90,17 +104,17 @@ func reference(o lg.Object, id uint, t TypePart) tg.Expr {
 
 func Select(c Context, id uint, t TypePart, kind lg.Selection, base Node, isType bool, constant lg.Constant) lean.Result[Node, build.Diagnostics] {
 	o := object(c, id)
-	return accepted(Node{Expr: selectorExpr(o, id, t, kind, base, constant), Type: t, Object: id, Name: o.Name, Selection: kind, Stmts: lean.List[tg.Statement]{}, Decls: lean.List[tg.Declaration]{}, Values: lean.Cons(base.Expr, lean.List[tg.Expr]{}), Missing: false, IsType: isType})
+	return accepted(Node{Expr: selectorExpr(c, o, id, t, kind, base, constant), Type: t, Object: id, Name: o.Name, Selection: kind, Stmts: lean.List[tg.Statement]{}, Decls: lean.List[tg.Declaration]{}, Values: lean.Cons(base.Expr, lean.List[tg.Expr]{}), Missing: false, IsType: isType})
 }
 
-func selectorExpr(o lg.Object, id uint, t TypePart, selection lg.Selection, base Node, value lg.Constant) tg.Expr {
+func selectorExpr(c Context, o lg.Object, id uint, t TypePart, selection lg.Selection, base Node, value lg.Constant) tg.Expr {
 	if selection.Kind == 1 {
 		return tg.MakeReadField(t.Value, base.Expr, o.Name)
 	}
 	if value.Present && o.Kind != "constant" {
 		return pickLiteral(t, value)
 	}
-	return reference(o, id, t)
+	return reference(c, o, id, t)
 }
 
 func Binary(_ Context, op string, t TypePart, constant lg.Constant, l Node, r Node) lean.Result[Node, build.Diagnostics] {

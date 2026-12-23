@@ -23,6 +23,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/gosetta/generate.py --check
+      - name: Check repository setup
+        run: |
+          go tool task setup
+          test -f .agents/skills/gosetta/SKILL.md
+          git check-ignore .agents/skills/gosetta/SKILL.md
       - name: Check downstream Go module
         run: |
           export GOTOOLCHAIN=go1.26.0

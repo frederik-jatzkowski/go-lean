@@ -8,9 +8,10 @@ go-lean is an early prototype and does not currently accept pull requests. Pleas
 
 Run the commands on this page from the repository root. The `go` directive in [go.mod](go.mod) sets the minimum Go version. [lean-toolchain](lean-toolchain) selects the default Lean version. With Elan on your PATH, run `lake --version` to confirm the selected version.
 
-The repository pins Go Task as a Go tool.
+The repository pins Go Task as a Go tool. Repository setup uses Go 1.27.1 and the Gosetta tool pinned in `tools/gosetta/go.mod` to install the agent skill under `.agents/skills/gosetta`.
 
 ```sh
+go tool task setup
 go tool task build
 go tool task generate
 go tool task check

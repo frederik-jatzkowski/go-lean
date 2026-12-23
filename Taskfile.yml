@@ -10,6 +10,11 @@ tasks:
     cmds:
       - task: build
 
+  setup:
+    desc: Install the Gosetta agent skill for this checkout
+    cmds:
+      - 'GOWORK=off GOTOOLCHAIN=go1.27.1 {{.GO}} tool "-modfile=tools/gosetta/go.mod" gosetta skills install'
+
   build:
     desc: Build the Go CLI in the repository root
     cmds: ['{{.GO}} build -o {{.CLI}} ./cmd/go-lean']

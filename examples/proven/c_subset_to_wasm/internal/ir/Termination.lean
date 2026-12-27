@@ -1,7 +1,7 @@
 import internal.ir.ir
 
 /-! Make generated size-of facts available across the IR package boundary. -/
-namespace GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir»
+namespace GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir»
 
 @[simp] theorem ExprOffset.base_smaller (node : ExprOffset) :
     sizeOf node.«field:Base» < 1 + sizeOf node := by
@@ -108,4 +108,4 @@ namespace GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir»
   have := TargetStmtLoop.«field_size:Body» node
   omega
 
-end GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir»
+end GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir»

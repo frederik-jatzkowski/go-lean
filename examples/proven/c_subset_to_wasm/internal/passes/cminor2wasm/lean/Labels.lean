@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.Bridge
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 /-- Cminor exits count only blocks. Wasm branches also count intervening loops and ifs. -/
 inductive ExitTarget : List Bool → Nat → Nat → Prop where

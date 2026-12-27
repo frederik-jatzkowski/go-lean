@@ -97,10 +97,6 @@ func (c *checker) function(d lg.FuncDecl, pkg lg.Package) {
 	abstract := sf.Abstract(caller)
 	for _, ref := range sf.Items(caller.Function.Abstract) {
 		target := c.index.Objects[ref.Object]
-		sig, ok := target.Type.Case().(lg.ResolvedType)
-		if target.Kind != "function" || ref.Object == d.Object || !ok || sf.HasReceiver(sig) || !c.index.SupportsSignature(target.Type) {
-			c.reject("contract_target", "invalid abstract target "+ref.Name, d.Span)
-		}
 		if target.Function.Assumptions.IsEmpty() {
 			c.reject("contract_assumption", "missing assumptions for "+ref.Name, d.Span)
 		}

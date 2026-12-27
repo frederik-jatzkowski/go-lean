@@ -2,7 +2,7 @@ import internal.passes.clight2cminor.lean.Invariants
 
 namespace ClightToCminor
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor»
 
 def frameBytes (objects : List (Imp.Id × Nat)) : Nat := (objects.map Prod.snd).sum
 

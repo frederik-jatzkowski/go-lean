@@ -7,7 +7,7 @@ import internal.passes.cminor2wasm.lean.Initial
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 def runtimeStore (top : Nat) (bytes : ByteArray) : Wasm.Store :=
   ⟨[⟨.i32 (BitVec.ofNat 32 top), true⟩], some bytes⟩

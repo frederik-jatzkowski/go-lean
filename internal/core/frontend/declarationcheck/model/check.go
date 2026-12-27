@@ -270,7 +270,8 @@ func (c *checker) call(n lg.CallExpr) {
 		return
 	}
 	if object.Package == sf.CuratedPackage {
-		if !operations[object.Name] {
+		selector, selected := n.Fun.Case().(lg.SelectorExpr)
+		if !operations[object.Name] || selected && selector.Selection.Kind == 3 {
 			c.reject("curated_operation", "unsupported curated operation "+object.Name, n.Span)
 		}
 		if isFold(object.Name) {

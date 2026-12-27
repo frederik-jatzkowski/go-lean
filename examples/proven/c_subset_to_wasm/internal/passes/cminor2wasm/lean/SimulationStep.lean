@@ -3,7 +3,7 @@ import internal.passes.cminor2wasm.lean.SimulationRel
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 theorem local_progress {p q table budget src tgt cs ts mem bytes frames base prior fn kinds tail}
     (m : ModuleMatch p q table budget)

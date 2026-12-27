@@ -4,8 +4,8 @@ import internal.passes.clight2cminor.clight2cminor
 The compiler itself is the generated `Lower` definition. -/
 namespace ClightToCminor
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir»
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor»
 
 /-- Minimal little-endian base-256 encoding. The empty list represents zero. -/
 def encodeId (id : Nat) : ID :=

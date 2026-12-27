@@ -5,7 +5,7 @@ import lean_core.Contracts.CminorToWasm
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private theorem map_i64_types (args : List Core.Word) :
     (args.map Wasm.Value.i64).map Wasm.Value.ty = List.replicate args.length Wasm.Ty.i64 := by

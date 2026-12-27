@@ -4,7 +4,7 @@ import internal.passes.cminor2wasm.lean.Expressions
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 theorem stmtCode_if (ctx : «context») (kinds : List Bool) (c : Cminor.Expr) (yes no : Cminor.Stmt) :
     stmtCode ctx kinds (.ite c yes no) =

@@ -20,8 +20,6 @@ func newCommand() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-
-	var gosetta bool
 	transpileCmd := &cobra.Command{
 		Use:   "transpile <path>",
 		Short: "Generate Lean models and checks from go-lean directives",
@@ -30,11 +28,10 @@ func newCommand() *cobra.Command {
 			if err := validatePattern(args[0]); err != nil {
 				return err
 			}
-			_, err := generate(cmd.Context(), args[0], gosetta)
+			_, err := generate(cmd.Context(), args[0])
 			return err
 		},
 	}
-	transpileCmd.Flags().BoolVar(&gosetta, "gosetta", false, "Use the Gosetta translator")
 	root.AddCommand(&cobra.Command{
 		Use: "generate <path>", Short: "Generate Go enum declarations", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -85,7 +82,6 @@ func validatePattern(pattern string) error {
 }
 
 func newVerifyCommand() *cobra.Command {
-	var gosetta bool
 	cmd := &cobra.Command{
 		Use:   "verify [path]",
 		Short: "Generate Lean modules and check them with Lake",
@@ -98,7 +94,7 @@ func newVerifyCommand() *cobra.Command {
 			if err := validatePattern(pattern); err != nil {
 				return err
 			}
-			targets, err := generate(cmd.Context(), pattern, gosetta)
+			targets, err := generate(cmd.Context(), pattern)
 			if err != nil {
 				return err
 			}
@@ -120,7 +116,6 @@ func newVerifyCommand() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().BoolVar(&gosetta, "gosetta", false, "Use the Gosetta translator")
 	return cmd
 }
 

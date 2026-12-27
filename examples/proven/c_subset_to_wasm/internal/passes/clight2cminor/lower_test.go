@@ -10,14 +10,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/frederik-jatzkowski/go-compcert/internal/ir"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
 const differentialSeed = 958021
 
 func TestLowerDifferential(t *testing.T) {
-	workspace, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	workspace, err := filepath.Abs(filepath.Join("..", "..", "..", "..", "..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}

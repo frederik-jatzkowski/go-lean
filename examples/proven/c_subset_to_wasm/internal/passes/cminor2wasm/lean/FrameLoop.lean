@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.FrameClear
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private def testCode : List Wasm.Plain := [.localGet 0, .localGet 1, .bin .i32 .eq]
 

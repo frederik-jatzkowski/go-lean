@@ -3,7 +3,7 @@ import internal.passes.clight2cminor.lean.Regions
 namespace ClightToCminor
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor» (frameLayout)
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor» (frameLayout)
 
 private theorem loadBytes_rel {rs : List Region} {m n : Mem} (h : MemoryRel rs m n)
     {r : Region} (member : r ∈ rs) (count offset : Nat) {bits : Nat}

@@ -3,7 +3,7 @@ import internal.passes.cminor2wasm.lean.ExpressionCode
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 structure ExprEnv (bases : Bases) (mem : Mem) (src : Cminor.Activation)
     (ctx : «context») (locals : List Wasm.Value) (store : Wasm.Store) : Prop where

@@ -3,7 +3,7 @@ import internal.passes.cminor2wasm.lean.SimulationRel
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private theorem mapM_length {A B : Type} {f : A → Option B} {xs : List A} {ys : List B}
     (evaluated : xs.mapM f = some ys) : ys.length = xs.length := by

@@ -7,7 +7,7 @@ import lean_core.SimulationLemmas
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 def exprCode (ctx : «context») (e : Cminor.Expr) : List Wasm.Instr :=
   decodeCode («emitExpr» (IR.encodeExpr e) ctx)

@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/frederik-jatzkowski/go-compcert/internal/backend"
-	"github.com/frederik-jatzkowski/go-compcert/internal/frontend"
-	"github.com/frederik-jatzkowski/go-compcert/internal/ir"
-	"github.com/frederik-jatzkowski/go-compcert/internal/ir/adapter"
-	"github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor"
-	"github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/backend"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/frontend"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir/adapter"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 )

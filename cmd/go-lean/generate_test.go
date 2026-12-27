@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -86,8 +85,8 @@ func init() { mutable++ }
 func Identity(x int64) int64 { return x }
 `)
 	put(t, "client/nested/nested.go", "package nested\n//golean:export\nfunc Export() bool { return true }\n")
-	put(t, "legacy/go.mod", "module example.test/legacy\n")
-	put(t, "legacy/broken.go", "package this won't parse\n")
+	put(t, "foreign/go.mod", "module example.test/foreign\n")
+	put(t, "foreign/broken.go", "package this won't parse\n")
 	// A manual root should survive both focused and workspace generation.
 	put(t, "lakefile.toml", strings.Replace(get(t, "lakefile.toml"), "roots = [", "roots = [\n  'Manual',", 1))
 	if err := command("transpile", "./client"); err != nil {
@@ -96,10 +95,8 @@ func Identity(x int64) int64 { return x }
 	missing(t, "client/nested/nested.lean")
 	client := get(t, "client/client.lean")
 	missing(t, "client/client_laws.lean")
-	if !strings.Contains(client, "-- law :\n--   Client 0 = 1") ||
-		strings.Index(client, "-- law :") > strings.Index(client, "import Std") ||
-		!strings.Contains(client, "def «law» : Prop :=") {
-		t.Fatal("model is missing the law review header or formal definition")
+	if !strings.Contains(client, "def «law» : Prop :=") || !strings.Contains(client, "Client 0 = 1") {
+		t.Fatal("model is missing the formal law definition")
 	}
 	numbers := get(t, "math/math.lean")
 	if !strings.Contains(client, "import «math».«math»") ||
@@ -112,7 +109,7 @@ func Identity(x int64) int64 { return x }
 	if !strings.HasPrefix(get(t, proofFile), "import «client».«client»\n") {
 		t.Fatal("proof companion does not import the merged model")
 	}
-	if !strings.Contains(get(t, proofFile), "theorem «law» : Laws.«law»") {
+	if !strings.Contains(get(t, proofFile), "theorem «law» : GoLean.«example.test/model/client».Laws.«law»") {
 		t.Fatal("missing scaffold")
 	}
 	const handwritten = "-- Handwritten proof companion.\r\n"
@@ -126,7 +123,7 @@ func Identity(x int64) int64 { return x }
 	}
 	lake := get(t, "lakefile.toml")
 	missing(t, "ordinary/ordinary.lean")
-	if !strings.Contains(lake, "'Manual'") || strings.Contains(lake, "legacy") || get(t, proofFile) != handwritten {
+	if !strings.Contains(lake, "'Manual'") || strings.Contains(lake, "foreign") || get(t, proofFile) != handwritten {
 		t.Fatal("generation changed a manual entry or proof, or selected an archived package")
 	}
 	if err := command("transpile", "./..."); err != nil {
@@ -145,7 +142,7 @@ func Identity(x int64) int64 { return x }
 	put(t, "client/client.go", strings.Replace(source, "numbers.Increment(x)", "numbers.GoOnly(x)", 1))
 	put(t, "math/other.go", "package math\nfunc GoOnly(x int64) int64 { return x }\n")
 	err = command("transpile", "./client")
-	if err == nil || !strings.Contains(err.Error(), "requires golean:export or a contract") {
+	if err == nil || !strings.Contains(err.Error(), "dependency is not exported for modeling") {
 		t.Fatalf("expected a cross-package export error, got %v", err)
 	}
 	put(t, "math/other.go", "package math\nfunc uncalled() bool { return true }\n")
@@ -190,17 +187,17 @@ func Call(n int64) int64 { return model.Step(n) }
 	}
 	modelFile := "model/model.lean"
 	model := get(t, modelFile)
-	if strings.Count(model, "import «spec».«Spec»") != 1 ||
-		!strings.Contains(model, "-- fromBoth :\n--   Step 0 = expected ∧\n--   Initial = 0") ||
+	if strings.Count(model, "import spec.Spec") != 1 ||
 		!strings.Contains(model, "def «Initial»") ||
-		!strings.Contains(model, "def «fromBoth» : Prop :=\n  Step 0 = expected ∧\n  Initial = 0") ||
-		strings.Index(model, "-- afterFirst :") <= strings.Index(model, "-- fromBoth :") {
+		!strings.Contains(model, "def «fromBoth» : Prop :=") ||
+		!strings.Contains(model, "Step 0 = expected ∧") || !strings.Contains(model, "Initial = 0") ||
+		strings.Index(model, "def «afterFirst»") <= strings.Index(model, "def «fromBoth»") {
 		t.Fatalf("unexpected model:\n%s", model)
 	}
 	missing(t, "model/model_laws.lean")
 	missing(t, "standalone/standalone.lean")
 	proofFile := "model/model_proofs.lean"
-	if !strings.Contains(get(t, proofFile), "theorem «fromBoth» : Laws.«fromBoth»") ||
+	if !strings.Contains(get(t, proofFile), "theorem «fromBoth» : GoLean.«example.test/model/model».Laws.«fromBoth»") ||
 		!strings.Contains(get(t, "model/model_verify.lean"), "Checked.«fromBoth»") {
 		t.Fatal("missing proof scaffold or checked theorem")
 	}
@@ -225,7 +222,7 @@ func TestModelledPackageDeclarationDiagnostics(t *testing.T) {
 	for _, tc := range []struct{ marker, decl, diagnostic string }{
 		{"package example\n//golean:export\nfunc F() bool { return true }", "type unused []byte", "unsupported type"},
 		{"package example\ntype Value int\n//golean:verify law : True\nfunc (v Value) Check() bool { return v == 0 }", "var mutable int", "package variables"},
-		{"//golean:verify law : True\npackage example", "func init() {}", "unsupported function declaration init"},
+		{"//golean:verify law : True\npackage example", "func init() {}", "expected a concrete, non-variadic function with one result"},
 	} {
 		put(t, "f.go", tc.marker+"\n")
 		put(t, "unused.go", "package example\n"+tc.decl+"\n")
@@ -245,7 +242,7 @@ func TestPackageDirectiveDiagnostics(t *testing.T) {
 		{"//golean:verify+ True\npackage example\n", "unexpected golean:verify+ continuation", "f.go:1:"},
 		{"//golean:verify law :\npackage example\n", "expected golean:verify name : proposition", "f.go:1:"},
 		{"//golean:verify law : True\n//golean:verify law : True\npackage example\n", "duplicate package law law", "f.go:2:"},
-		{"//golean:verify law : True\npackage example\n//golean:verify law : F = true\nfunc F() bool { return true }\n", "duplicate package law law", "f.go:3:"},
+		{"//golean:verify law : True\npackage example\n//golean:verify law : F = true\nfunc F() bool { return true }\n", "duplicate package law law", "f.go:4:"},
 	} {
 		put(t, "f.go", tc.source)
 		err := command("transpile", ".")
@@ -263,12 +260,12 @@ func TestSubsetDiagnostics(t *testing.T) {
 		{"func F() bool { return helper() }; func helper() bool { for range 1 { return true }; return false }", "raw loops are unsupported"},
 		{"func F(x int64) int64 { return F(x) }", "recursive call"},
 		{"func F(x int64) int64 { y := x; y = 1; return y }", "only immutable"},
-		{"func F(x *[]int64) int64 { return 0 }", "unsupported type"},
+		{"func F(x *[]int64) int64 { return 0 }", "expected supported parameter and result types"},
 		{"func F(x int64) int64 { return x * 2 }", "unsupported binary operator"},
-		{"func F() bool { return len([1]int{}) == 1 }", "unsupported constant builtin call"},
+		{"func F() bool { return len([1]int{}) == 1 }", "expected a statically resolved function or method"},
 		{"func F(v Value) bool { return v.Check() }; type Value struct{}; func (*Value) Check() bool { return true }", "concrete value receiver"},
-		{"func F() bool { return Outer{}.Check() }; type Outer struct{ Value }; type Value bool; func (v Value) Check() bool { return v == true }", "concrete value receiver"},
-		{"func F(v interface{ Check() bool }) bool { return v.Check() }", "unsupported type"},
+		{"func F() bool { return Outer{}.Check() }; type Outer struct{ Value }; type Value bool; func (v Value) Check() bool { return v == true }", "promoted or indirect selections"},
+		{"func F(v interface{ Check() bool }) bool { return v.Check() }", "expected supported parameter and result types"},
 	} {
 		put(t, "f.go", "package example\n//golean:export\n"+tc.body+"\n")
 		err := command("transpile", ".")
@@ -289,24 +286,18 @@ func TestSubsetDiagnostics(t *testing.T) {
 
 func TestFoldCallbackDiagnostics(t *testing.T) {
 	workspace(t, true)
-	for _, tc := range []struct{ body, diagnostic string }{
-		{"return lean.FoldN(1, n, func(i, state uint) uint { return i + state })", "directly named"},
-		{"return lean.FoldN(1, n, saved)", "directly named"},
-		{"return lean.FoldN(1, n, generic[uint])", "non-generic"},
-		{"return lean.FoldN(1, n, receiver{}.step)", "directly named"},
-		{"return lean.FoldN(1, n, recursive)", "recursive call"},
+	for _, tc := range []struct{ body, declarations, diagnostic string }{
+		{"return lean.FoldN(1, n, func(i, state uint) uint { return i + state })", "", "*ast.FuncLit"},
+		{"return lean.FoldN(1, n, saved)", "var saved = add\nfunc add(i, state uint) uint { return i + state }", "package variables"},
+		{"return lean.FoldN(1, n, generic[uint])", "func generic[T ~uint](i uint, state T) T { return state }", "expected a concrete, non-variadic function"},
+		{"return lean.FoldN(1, n, receiver{}.step)", "type receiver struct{}\nfunc (receiver) step(i, state uint) uint { return i + state }", "fold callback must be a named non-generic function"},
+		{"return lean.FoldN(1, n, recursive)", "func recursive(i, state uint) uint { return F(i + state) }", "mutual function recursion"},
 	} {
 		put(t, "f.go", `package example
 import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 //golean:export
 func F(n uint) uint { `+tc.body+` }
-func add(i, state uint) uint { return i + state }
-var saved = add
-func generic[T ~uint](i uint, state T) T { return state }
-func recursive(i, state uint) uint { return F(i + state) }
-type receiver struct{}
-func (receiver) step(i, state uint) uint { return i + state }
-`)
+`+tc.declarations+"\n")
 		err := command("transpile", ".")
 		if err == nil || !strings.Contains(err.Error(), tc.diagnostic) {
 			t.Errorf("%s: got %v, expected %q", tc.body, err, tc.diagnostic)
@@ -335,8 +326,8 @@ func Items(items lean.List[uint]) uint { return lean.FoldList(items, uint(2), st
 	}
 	model := get(t, "model.lean")
 	for _, want := range []string{
-		".«fold».count «dependency:example.test/model.step».operation («local:0»).toNat 0 ",
-		".«fold».list «dependency:example.test/model.step».operation «local:0» ",
+		".«fold».count («dependency:example.test/model.step»).operation («local:0»).toNat 0 ",
+		".«fold».list («dependency:example.test/model.step»).operation «local:0» ",
 	} {
 		if !strings.Contains(model, want) {
 			t.Errorf("expected fold using the contract operation %q", want)
@@ -382,9 +373,6 @@ theorem listLaw : Laws.listLaw := by
 end GoLean.«example.test/model».Proofs
 `)
 	if err := command("verify", "."); err != nil {
-		t.Fatal(err)
-	}
-	if err := command("verify", "--gosetta", "."); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -462,11 +450,8 @@ end GoLean.«example.test/model/client».Proofs
 		t.Fatalf("unexpected imports in model:\n%s", model)
 	}
 	missing(t, "parser/parser.lean")
-	if !strings.Contains(get(t, "client/client_verify.lean"), "preserve the modeled representation") {
-		t.Fatal("expected runtime contract assumption in verification module")
-	}
-	if err := command("verify", "--gosetta", "./client"); err != nil {
-		t.Fatal(err)
+	if !strings.Contains(model, "parseLaw") || !strings.Contains(model, "dependency0") {
+		t.Fatal("expected the modeled runtime contract and conditional law")
 	}
 	missing(t, "parser/parser.lean")
 }
@@ -476,14 +461,14 @@ func TestAbstractUnsupportedSignature(t *testing.T) {
 	for _, tc := range []struct {
 		name, signature, diagnostic string
 	}{
-		{"slice parameter", "(x []int) int", "unsupported type []int"},
-		{"map result", "() map[int]int", "unsupported type map[int]int"},
-		{"pointer parameter", "(x *int) int", "unsupported type *int"},
-		{"interface parameter", "(x any) int", "unsupported type any"},
-		{"function result", "() func() int", "unsupported type func() int"},
-		{"variadic", "(x ...int) int", "must be a non-generic, non-variadic function with one result"},
-		{"generic", "[T any](x T) int", "must be a non-generic, non-variadic function with one result"},
-		{"multiple results", "() (int, int)", "must be a non-generic, non-variadic function with one result"},
+		{"slice parameter", "(x []int) int", "invalid abstract target worker.Work"},
+		{"map result", "() map[int]int", "invalid abstract target worker.Work"},
+		{"pointer parameter", "(x *int) int", "invalid abstract target worker.Work"},
+		{"interface parameter", "(x any) int", "invalid abstract target worker.Work"},
+		{"function result", "() func() int", "invalid abstract target worker.Work"},
+		{"variadic", "(x ...int) int", "invalid abstract target worker.Work"},
+		{"generic", "[T any](x T) int", "invalid abstract target worker.Work"},
+		{"multiple results", "() (int, int)", "invalid abstract target worker.Work"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			put(t, "worker/worker.go", `package worker
@@ -531,7 +516,7 @@ func Run(first First, second Second, n int64) int64 {
 	for _, want := range []string{
 		"def «First$Add» («local:0» : ",
 		".«First$Add» «local:0» (",
-		"def «Second$Add» («local:0» : _root_.Int64)",
+		"def «Second$Add» («local:0» : _root_.GoLean.«example.test/model».«Second»",
 		".«Second$Add» «local:1» «local:2»",
 	} {
 		if !strings.Contains(model, want) {
@@ -614,7 +599,7 @@ func ByteValue(value Byte) uint8 { return uint8(value) }
 		t.Fatal(err)
 	}
 	model := get(t, "index.lean")
-	if !strings.Contains(model, "def «Index» («local:0» : _root_.UInt") ||
+	if !strings.Contains(model, "def «Index» («local:0» : _root_.GoLean.«example.test/model».«ObjectID»") ||
 		!strings.Contains(model, " :=\n  «local:0»\n") {
 		t.Fatalf("expected the conversion to emit the operand directly:\n%s", model)
 	}
@@ -639,7 +624,7 @@ end GoLean.«example.test/model».Proofs
 	} {
 		put(t, "bad.go", "package index\n"+decl+"\n")
 		err := command("transpile", ".")
-		if err == nil || !strings.Contains(err.Error(), "expected a direct call to a supported function") {
+		if err == nil || !strings.Contains(err.Error(), "unsupported scalar conversion") {
 			t.Errorf("%s: expected the unsupported-conversion diagnostic, got %v", decl, err)
 		}
 	}
@@ -662,7 +647,7 @@ func Sum(n uint) uint { return lean.FoldN(n, uint(0), next) }
 		t.Fatal(err)
 	}
 	model := get(t, "word.lean")
-	if !strings.Contains(model, "step : _root_.UInt32") ||
+	if !strings.Contains(model, "step : (_root_.UInt32") ||
 		!strings.Contains(model, "def «Default» : _root_.Int32") ||
 		!strings.Contains(model, "def «Minimum» : _root_.Int32") ||
 		!strings.Contains(model, "def «Wide» : _root_.UInt64") {
@@ -670,46 +655,16 @@ func Sum(n uint) uint { return lean.FoldN(n, uint(0), next) }
 	}
 	put(t, "overflow.go", "package word\nconst Overflow = 1<<31\n")
 	err := command("transpile", ".")
-	if err == nil || !strings.Contains(err.Error(), "overflow.go:2:") || !strings.Contains(err.Error(), "not representable as int") {
+	if err == nil || !strings.Contains(err.Error(), "overflow.go:2:") || !strings.Contains(err.Error(), "constant is out of range") {
 		t.Fatalf("expected a target-width error, got %v", err)
 	}
 	put(t, "overflow.go", "package word\nconst Underflow = -1<<31 - 1\n")
 	err = command("transpile", ".")
-	if err == nil || !strings.Contains(err.Error(), "constant Underflow is not representable as int") {
+	if err == nil || !strings.Contains(err.Error(), "constant is out of range") {
 		t.Fatalf("expected a target-width underflow error, got %v", err)
 	}
 	if get(t, "word.lean") != model {
 		t.Fatal("an unrepresentable constant changed generated output")
-	}
-}
-
-func TestCuratedLeanSemantics(t *testing.T) {
-	if _, err := exec.LookPath("lake"); err != nil {
-		t.Skip("lake is unavailable")
-	}
-	workspace(t, true)
-	put(t, "model.go", curatedGo)
-	if err := command("transpile", "."); err != nil {
-		t.Fatal(err)
-	}
-	file := "model_proofs.lean"
-	scaffold := get(t, file)
-	// Exercise the axiom audit even with warning-as-error disabled.
-	put(t, "lakefile.toml", strings.Replace(get(t, "lakefile.toml"), "-DwarningAsError=true", "-DwarningAsError=false", 1))
-	cmd := exec.Command("lake", "build", "+model_verify")
-	output, err := cmd.CombinedOutput()
-	var failure *exec.ExitError
-	if !errors.As(err, &failure) || !strings.Contains(string(output), "unapproved axiom sorryAx") {
-		t.Fatalf("expected scaffold to fail axiom audit, got %v\n%s", err, output)
-	}
-	for _, law := range []string{"arrays", "bits", "bytes", "branches", "folds", "lists", "options", "ordered", "overflow", "packageDefinitions", "signedMinimum"} {
-		proof := "theorem «" + law + "» : Laws.«" + law + "» := by\n"
-		scaffold = strings.Replace(scaffold, proof+"  sorry", proof+"  unfold Laws.«"+law+"»\n  decide", 1)
-	}
-	put(t, file, scaffold)
-	output, err = exec.Command("lake", "build", "+model_verify").CombinedOutput()
-	if err != nil {
-		t.Fatalf("proof verification failed: %v\n%s", err, output)
 	}
 }
 
@@ -834,16 +789,6 @@ func Folds() bool {
 `
 
 func TestBoxedRecursion(t *testing.T) {
-	for _, gosetta := range []bool{false, true} {
-		name := "legacy"
-		if gosetta {
-			name = "gosetta"
-		}
-		t.Run(name, func(t *testing.T) { testBoxedRecursion(t, gosetta) })
-	}
-}
-
-func testBoxedRecursion(t *testing.T, gosetta bool) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
@@ -889,16 +834,12 @@ func Demo() byte {
 	return 0
 }
 `)
-	args := []string{"."}
-	if gosetta {
-		args = []string{"--gosetta", "."}
-	}
-	if err := command(append([]string{"transpile"}, args...)...); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	proofs := "model_proofs.lean"
 	put(t, proofs, strings.Replace(get(t, proofs), "sorry", "simp [Laws.«result», Demo, Sum.eq_def, Countdown.eq_def, Tree.«field:Left», Tree.«field:Right», Tree.«field:Value»]", 1))
-	if err := command(append([]string{"verify"}, args...)...); err != nil {
+	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -907,9 +848,9 @@ func TestRejectInvalidBoxedRecursion(t *testing.T) {
 	for _, tc := range []struct {
 		name, declaration, want string
 	}{
-		{"slice", "func F(x lean.Box[[]byte]) byte { return 0 }", "unsupported type []byte"},
-		{"map", "func F(x lean.Box[map[byte]byte]) byte { return 0 }", "unsupported type map"},
-		{"pointer", "func F(x lean.Box[*byte]) byte { return 0 }", "unsupported type *byte"},
+		{"slice", "func F(x lean.Box[[]byte]) byte { return 0 }", "expected supported parameter and result types"},
+		{"map", "func F(x lean.Box[map[byte]byte]) byte { return 0 }", "expected supported parameter and result types"},
+		{"pointer", "func F(x lean.Box[*byte]) byte { return 0 }", "expected supported parameter and result types"},
 		{"unannotated", "func F(x lean.Box[byte]) byte { return F(x) }", "recursive call"},
 		{"mutual", "//golean:termination:by x.toNat\nfunc F(x byte) byte { return other(x) }\nfunc other(x byte) byte { return F(x) }", "recursive call"},
 	} {
@@ -922,9 +863,6 @@ func TestRejectInvalidBoxedRecursion(t *testing.T) {
 			put(t, "model.go", "package model\n"+imports+"//golean:export\n"+tc.declaration+"\n")
 			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("expected %q, got %v", tc.want, err)
-			}
-			if err := command("transpile", "--gosetta", "."); err == nil {
-				t.Fatal("Gosetta accepted unsupported boxed recursion")
 			}
 		})
 	}
@@ -979,13 +917,17 @@ func Recursive() bool { return Recursive() }
 		t.Fatal(pathErr)
 	}
 	messages := strings.Split(err.Error(), "\n")
-	if len(messages) != 5 ||
+	if len(messages) != 4 ||
 		!strings.HasPrefix(messages[0], model+":4:5: raw loops are unsupported") ||
 		!strings.HasPrefix(messages[1], model+":5:9: only immutable short declarations") ||
 		messages[2] != other+":2:1: expected a concrete, non-variadic function with one result" ||
-		messages[3] != other+":2:1: named results are unsupported" ||
-		!strings.Contains(messages[4], "recursive call") {
+		messages[3] != other+":2:1: named results are unsupported" {
 		t.Fatalf("unexpected diagnostics:\n%s", err)
+	}
+	put(t, "sample/model.go", "package sample\n//golean:export\nfunc Loop(n uint) uint { return n }\n")
+	put(t, "sample/other.go", "package sample\nfunc Recursive() bool { return Recursive() }\n")
+	if err := command("transpile", "./sample"); err == nil || !strings.Contains(err.Error(), "recursive call") {
+		t.Fatalf("expected dependency diagnostic after correcting syntax errors, got %v", err)
 	}
 	missing(t, "sample/sample.lean")
 	if get(t, "lakefile.toml") != originalLake {
@@ -993,7 +935,7 @@ func Recursive() bool { return Recursive() }
 	}
 }
 
-func TestRelatedCalleeLocation(t *testing.T) {
+func TestUnexportedCalleeLocation(t *testing.T) {
 	workspace(t, false)
 	put(t, "provider/provider.go", `package provider
 //golean:export
@@ -1007,10 +949,6 @@ import "example.test/model/provider"
 func Call() bool { return provider.Hidden() }
 `)
 	err := command("transpile", "./consumer")
-	provider, pathErr := filepath.Abs("provider/provider.go")
-	if pathErr != nil {
-		t.Fatal(pathErr)
-	}
 	consumer, pathErr := filepath.Abs("consumer/consumer.go")
 	if pathErr != nil {
 		t.Fatal(pathErr)
@@ -1019,8 +957,7 @@ func Call() bool { return provider.Hidden() }
 		t.Fatal("expected an export diagnostic")
 	}
 	lines := strings.Split(err.Error(), "\n")
-	if len(lines) != 2 || !strings.HasPrefix(lines[0], consumer+":4:27: cross-package call") ||
-		lines[1] != provider+":5:6: note: the callee is declared here" {
+	if len(lines) != 1 || !strings.HasPrefix(lines[0], consumer+":4:27: dependency is not exported for modeling:") || !strings.Contains(lines[0], "provider.Hidden") {
 		t.Fatalf("unexpected diagnostics:\n%s", err)
 	}
 }

@@ -2,8 +2,8 @@ import internal.passes.clight2cminor.lean.Bridge
 
 namespace ClightToCminor
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir» (Expr TargetExpr)
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir» (Expr TargetExpr)
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor»
 
 /-- Generated prefix layout of a source function's addressable objects. -/
 def layout (objects : List (Imp.Id × Nat)) : frameLayout :=
@@ -77,7 +77,7 @@ private theorem lowerArguments_eq (l : frameLayout) (xs) :
 @[simp] theorem compiledStmt_skip (l : frameLayout) :
     compiledStmt l .skip = .skip := by
   simp [compiledStmt, encodeStmt, lowerStmt.eq_def, decodeStmt,
-    GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir».CminorSkip]
+    GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».CminorSkip]
 
 @[simp] theorem compiledStmt_assign (l : frameLayout) (dst : Imp.Id) (e : Clight.Expr) :
     compiledStmt l (.assign dst e) = .assign dst (compiledExpr l e) := by

@@ -6,10 +6,10 @@ compiler. Frame allocation, zeroing, call and label resolution, and stack
 restoration all come from the generated Go model. -/
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 namespace IR
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/ir»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir»
 
 def encodeExpr : Cminor.Expr → TargetExpr
   | .int word => .TargetExprInt ⟨UInt64.ofNat word.toNat⟩

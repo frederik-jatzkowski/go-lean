@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.Bridge
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 set_option maxRecDepth 3000 in
 private theorem pageLoop (budget : UInt64) (fuel p : Nat) (index : UInt64)

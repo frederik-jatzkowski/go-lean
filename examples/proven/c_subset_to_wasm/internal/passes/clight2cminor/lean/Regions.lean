@@ -4,7 +4,7 @@ import lean_core.MemoryLemmas
 namespace ClightToCminor
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor» (frameLayout)
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor» (frameLayout)
 
 /-- Each source object occupies a contiguous byte range in a target frame. -/
 structure Region where

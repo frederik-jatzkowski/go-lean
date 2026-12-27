@@ -60,18 +60,12 @@ jobs:
           go tool go-lean setup
           printf 'package consumer\n//golean:export\nfunc Value() bool { return true }\n' > consumer.go
           go tool go-lean transpile .
-          go tool go-lean transpile --gosetta .
-      - name: Check translator dependency boundary
-        run: |
-          dependencies=$(go list -deps ./internal/core/frontend ./internal/core/frontend/filtering ./internal/core/middle/... ./internal/core/backend/... ./internal/core/translate)
-          if grep -Eq '/internal/(core/ir|core/frontend/supportedgo|core/frontend/filter/model|emit)$' <<< "$dependencies"; then
-            exit 1
-          fi
       - uses: leanprover/lean-action@v1
         with:
           build: false
-      - run: lake build CoreIR
+      - run: go tool task gosetta:test
+      - run: lake build
       - run: go test ./...
         env:
           GOTOOLCHAIN: local
-      - run: go run ./cmd/go-lean verify --gosetta ./examples/proven/...
+      - run: go run ./cmd/go-lean verify ./examples/proven/...

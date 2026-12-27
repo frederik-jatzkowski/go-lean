@@ -4,7 +4,7 @@ import internal.passes.cminor2wasm.lean.FrameEntry
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private theorem initialArgs (bases : Bases) (args : List Word) :
     RepresentsArgs bases (args.map Value.Vint) (args.map Wasm.Value.i64) := by

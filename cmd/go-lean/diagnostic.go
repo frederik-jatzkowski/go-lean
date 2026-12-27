@@ -4,18 +4,15 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
-	"strconv"
+	"strings"
 
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
-	"strings"
 )
 
-func reportSubset(findings build.Diagnostics, semantic ...error) error {
-	var messages []string
-	messages = lean.FoldList(findings, messages, func(issue build.Diagnostic, messages []string) []string {
+func reportSubset(findings build.Diagnostics) error {
+	lines := lean.FoldList(findings, []diagnosticLine(nil), func(issue build.Diagnostic, lines []diagnosticLine) []diagnosticLine {
 		message := issue.Message
 		switch issue.Code {
 		case "unsupported_statement":
@@ -23,52 +20,32 @@ func reportSubset(findings build.Diagnostics, semantic ...error) error {
 		case "unsupported_syntax":
 			message = "unsupported Go syntax node " + message
 		}
-		if issue.Span.IsSome() {
-			span := issue.Span.UnwrapOr(build.SourceSpan{})
-			if span.Path != "" && span.Line != 0 && span.Column != 0 {
-				return append(messages, fmt.Sprintf("%s:%d:%d: %s", span.Path, span.Line, span.Column, message))
-			}
+		span := issue.Span.UnwrapOr(build.SourceSpan{})
+		if span.Path == "" || span.Line == 0 || span.Column == 0 {
+			span = build.SourceSpan{}
 		}
-		return append(messages, message)
+		return append(lines, diagnosticLine{span: span, message: message})
 	})
-	for _, issue := range semantic {
-		if issue != nil {
-			messages = append(messages, issue.Error())
-		}
-	}
-	if len(messages) == 0 {
+	if len(lines) == 0 {
 		return nil
 	}
-	ordered := make([]diagnosticLine, len(messages))
-	for index, message := range messages {
-		ordered[index] = parseDiagnosticLine(message)
-	}
-	slices.SortFunc(ordered, compareDiagnosticLines)
-	for index, issue := range ordered {
+	slices.SortFunc(lines, compareDiagnosticLines)
+	messages := make([]string, len(lines))
+	for index, issue := range lines {
 		messages[index] = issue.message
+		if issue.span.Path != "" {
+			messages[index] = fmt.Sprintf("%s:%d:%d: %s", issue.span.Path, issue.span.Line, issue.span.Column, issue.message)
+		}
 	}
 	return errors.New(strings.Join(slices.Compact(messages), "\n"))
 }
 
-var sourceLocationPattern = regexp.MustCompile(`^(.+?):([0-9]+):([0-9]+): `)
-
 type diagnosticLine struct {
-	path         string
-	line, column int
-	message      string
-}
-
-func parseDiagnosticLine(message string) diagnosticLine {
-	parts := sourceLocationPattern.FindStringSubmatch(message)
-	if parts == nil {
-		return diagnosticLine{message: message}
-	}
-	line, _ := strconv.Atoi(parts[2])
-	column, _ := strconv.Atoi(parts[3])
-	return diagnosticLine{path: parts[1], line: line, column: column, message: message}
+	span    build.SourceSpan
+	message string
 }
 
 func compareDiagnosticLines(left, right diagnosticLine) int {
-	return cmp.Or(cmp.Compare(left.path, right.path), cmp.Compare(left.line, right.line),
-		cmp.Compare(left.column, right.column), cmp.Compare(left.message, right.message))
+	return cmp.Or(cmp.Compare(left.span.Path, right.span.Path), cmp.Compare(left.span.Line, right.span.Line),
+		cmp.Compare(left.span.Column, right.span.Column), cmp.Compare(left.message, right.message))
 }

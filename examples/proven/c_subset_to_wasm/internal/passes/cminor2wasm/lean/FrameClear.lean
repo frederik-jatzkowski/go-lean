@@ -3,7 +3,7 @@ import lean_core.WasmMemoryLemmas
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private def laneCode (factor : BitVec 32) : List Wasm.Plain :=
   [.localGet 3, .localGet 4, .localGet 4, .const (.i32 factor), .bin .i32 .divU,

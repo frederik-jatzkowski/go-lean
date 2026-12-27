@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.Bridge
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 theorem layout_types (ids : List (List UInt8)) (initial : «localLayout») :
     («fold».list «addLocal» ids initial).«field:Types» =

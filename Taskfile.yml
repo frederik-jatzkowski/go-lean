@@ -27,7 +27,7 @@ tasks:
     desc: Regenerate the compiler with Gosetta
     cmds:
       - task: gosetta:stages
-      - '{{.GO}} run ./cmd/go-lean transpile --gosetta ./internal/core/...'
+      - '{{.GO}} run ./cmd/go-lean transpile ./internal/core/...'
 
   gosetta:check:
     desc: Regenerate and check compiler artifacts for drift
@@ -56,7 +56,6 @@ tasks:
       - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/filtering/model'
       - for: { var: PIPELINES }
         cmd: '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/{{.ITEM}}.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/supportedgo'
 
   gosetta:test:
     desc: Run compiler tests with the Gosetta specs enabled
@@ -77,7 +76,9 @@ tasks:
 
   prove:
     desc: Check the Lean proofs with Lake
-    cmds: ['{{.GO}} run ./cmd/go-lean verify ./...']
+    cmds:
+      - '{{.GO}} run ./cmd/go-lean transpile ./...'
+      - '{{.LAKE}} build'
 
   check:
     desc: Run the Go tests, vet, and Lean proofs

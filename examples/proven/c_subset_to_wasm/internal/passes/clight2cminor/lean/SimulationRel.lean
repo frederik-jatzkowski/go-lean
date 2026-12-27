@@ -5,7 +5,7 @@ import lean_core.SimulationLemmas
 namespace ClightToCminor
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/clight2cminor» (frameLayout)
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor» (frameLayout)
 
 inductive ControlRel (l : frameLayout) :
     Clight.Stmt → List Clight.Kont → Cminor.Stmt → List Cminor.Kont → Prop where

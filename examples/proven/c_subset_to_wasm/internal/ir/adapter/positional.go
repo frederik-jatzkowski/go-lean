@@ -1,6 +1,6 @@
 package adapter
 
-import "github.com/frederik-jatzkowski/go-compcert/internal/ir"
+import "github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir"
 
 // PositionalID encodes a natural ID as a minimal little-endian byte string.
 // It is used by ordinary Go adapters when functions are in declaration order.

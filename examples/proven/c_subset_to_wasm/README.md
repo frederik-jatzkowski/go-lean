@@ -69,40 +69,23 @@ go-lean generates Lean models from the two Go lowering passes. The proofs show h
 
 The proof starts at modeled Clight and ends at modeled Wasm. End-to-end tests exercise the C parser, binary encoder, and wazero by comparing Fibonacci, binary search, and matrix multiplication with native C.
 
-The example has its own Go module, pinned go-lean dependency, and Lake workspace. Run its setup from a go-lean checkout when you want to build it.
+The example uses the Go module and Lake workspace of the go-lean repository.
 
 ## Try it out
 
-Install Go 1.26 or later and put Elan and Lake on your PATH. From the root of a go-lean checkout, run one of these blocks. The first run downloads the pinned dependencies and Lean toolchain as needed.
-
-**POSIX shell**
+Install Go 1.27.1 or later and put Elan and Lake on your PATH. Run the following commands from the repository root.
 
 ```sh
-cd examples/proven/c_subset_to_wasm
-export GOWORK=off
-go tool go-lean setup
-go tool go-lean generate ./...
-go tool go-lean transpile ./...
-lake build
-go run ./cmd/c2wasm -entry fib -run -arg 10 -o fib.wasm test/e2e/testdata/fibonacci.c
-```
-
-**PowerShell**
-
-```powershell
-Set-Location examples/proven/c_subset_to_wasm
-$env:GOWORK = 'off'
-go tool go-lean setup
-go tool go-lean generate ./...
-go tool go-lean transpile ./...
-lake build
-go run ./cmd/c2wasm -entry fib -run -arg 10 -o fib.wasm test/e2e/testdata/fibonacci.c
+go run ./cmd/go-lean generate ./examples/proven/c_subset_to_wasm/...
+go run ./cmd/go-lean transpile ./examples/proven/c_subset_to_wasm/...
+lake build CSubsetToWasm
+go run ./examples/proven/c_subset_to_wasm/cmd/c2wasm -entry fib -run -arg 10 -o examples/proven/c_subset_to_wasm/fib.wasm examples/proven/c_subset_to_wasm/test/e2e/testdata/fibonacci.c
 ```
 
 The final command writes `fib.wasm` and prints `55`. To emit the binary without running it, omit `-run` and `-arg 10`.
 
 To run the scalar Fibonacci version, save it as `fib.c` and substitute `fib.c` for the fixture path in the final command.
 
-To run the array example, save it as `sum.c` in the example directory and run `go run ./cmd/c2wasm -run sum.c`. The CLI uses `main` by default, writes `sum.wasm`, and prints `42`.
+To run the array example, save it as `sum.c` in the repository root and run `go run ./examples/proven/c_subset_to_wasm/cmd/c2wasm -run sum.c`. The CLI uses `main` by default, writes `sum.wasm`, and prints `42`.
 
-For the full differential suite, run `go test -count=1 ./...` from the example directory after setup. The native comparisons require a C compiler such as GCC, Clang, or MSVC.
+For the full differential suite, run `go test -count=1 ./examples/proven/c_subset_to_wasm/...` from the repository root. The native comparisons require a C compiler such as GCC, Clang, or MSVC.

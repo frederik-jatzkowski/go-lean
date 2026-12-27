@@ -90,8 +90,8 @@ func TestRuntime(t *testing.T) {
 		t.Skip("lake is unavailable")
 	}
 	proofs := "model_proofs.lean"
-	text := strings.Replace(get(t, proofs), "  sorry", "  rfl", 1)
-	text = strings.Replace(text, "  sorry", "  simp [Laws.«enumResult», demo, evaluate.eq_def, continued]", 1)
+	text := strings.Replace(get(t, proofs), "sorry", "rfl", 1)
+	text = strings.Replace(text, "sorry", "simp [Laws.«enumResult», demo, evaluate.eq_def, continued]", 1)
 	put(t, proofs, text)
 	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
@@ -100,13 +100,13 @@ func TestRuntime(t *testing.T) {
 
 func TestEnumRejections(t *testing.T) {
 	for _, tc := range []struct{ name, suffix, want string }{
-		{"forge", "func forge() Expr { return Expr{payload: uint8(99)} }", "generated constructors"},
-		{"read private storage", "func leak(x Expr) byte { var _ = x.payload; return 0 }", "private to lean.gen.go"},
-		{"escape case", "func escape(x Expr) byte { var _ = x.Case(); return 0 }", "only supported in an exhaustive enum switch"},
+		{"forge", "func forge() Expr { return Expr{payload: uint8(99)} }", "expected an empty literal"},
+		{"read private storage", "func leak(x Expr) byte { var _ = x.payload; return 0 }", "reads of generated enum storage are unsupported"},
+		{"escape case", "func escape(x Expr) byte { var _ = x.Case(); return 0 }", "enum Case is only supported in a type switch"},
 		{"missing match case", "func missing(x Expr) byte { switch x.Case().(type) { case Lit: return 0 }; return 1 }", "missing Add"},
-		{"default match case", "func extra(x Expr) byte { switch x.Case().(type) { case Lit: return 0; case Add: return 1; default: return 2 } }", "no default"},
+		{"default match case", "func extra(x Expr) byte { switch x.Case().(type) { case Lit: return 0; case Add: return 1; default: return 2 } }", "expected one enum payload type per case"},
 		{"multiple defaults", "", "exactly one default"},
-		{"zero cycle", "", "cyclic enum zero value: Expr -> Add -> Children -> Expr"},
+		{"zero cycle", "", "recursive Go zero value for Expr"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			workspace(t, false)
@@ -130,16 +130,6 @@ func TestEnumRejections(t *testing.T) {
 }
 
 func TestRecursiveEnumContainers(t *testing.T) {
-	for _, gosetta := range []bool{false, true} {
-		name := "legacy"
-		if gosetta {
-			name = "gosetta"
-		}
-		t.Run(name, func(t *testing.T) { testRecursiveEnumContainers(t, gosetta) })
-	}
-}
-
-func testRecursiveEnumContainers(t *testing.T, gosetta bool) {
 	workspace(t, true)
 	put(t, "model.go", `//golean:generate:enum Stmt { Halt default, While, Branches }
 //golean:generate:enum Tree { Branch default, Leaf }
@@ -189,11 +179,7 @@ func initial() Tree {
 	if err := command("generate", "."); err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"."}
-	if gosetta {
-		args = []string{"--gosetta", "."}
-	}
-	if err := command(append([]string{"transpile"}, args...)...); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	put(t, "runtime_test.go", `package model
@@ -213,14 +199,14 @@ func TestRuntime(t *testing.T) {
 	}
 	proofs := "model_proofs.lean"
 	put(t, proofs, strings.ReplaceAll(get(t, proofs), "sorry", "rfl"))
-	if err := command(append([]string{"verify"}, args...)...); err != nil {
+	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestRejectRecursiveEnumContainers(t *testing.T) {
-	const unsupportedEdge = "recursive type edge While -> Stmt through unsupported container"
-	const zeroCycle = "cyclic enum zero value: Stmt -> While -> Stmt"
+	const unsupportedEdge = "unsupported container in recursive type While"
+	const zeroCycle = "recursive Go zero value for Stmt"
 	for _, tc := range []struct{ name, directive, field, want string }{
 		{"map value", "Halt default, While", "lean.OrderedMap[byte, Stmt]", unsupportedEdge},
 		{"nested wrapper", "Halt default, While", "lean.List[lean.Box[Stmt]]", unsupportedEdge},
@@ -242,9 +228,6 @@ func Identity(stmt Stmt) Stmt { return stmt }
 			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("wanted %q, got %v", tc.want, err)
 			}
-			if err := command("transpile", "--gosetta", "."); err == nil {
-				t.Fatal("Gosetta accepted unsupported recursive enum containers")
-			}
 		})
 	}
 }
@@ -260,26 +243,13 @@ type Node struct {
 //golean:export
 func Identity(node Node) Node { return node }
 `)
-	const want = "recursive type edge Node -> Node through unsupported container"
+	const want = "unsupported container in recursive type Node"
 	if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), want) {
 		t.Fatalf("wanted %q, got %v", want, err)
-	}
-	if err := command("transpile", "--gosetta", "."); err == nil {
-		t.Fatal("Gosetta accepted unsupported recursive record containers")
 	}
 }
 
 func TestBoxedEnumDefault(t *testing.T) {
-	for _, gosetta := range []bool{false, true} {
-		name := "legacy"
-		if gosetta {
-			name = "gosetta"
-		}
-		t.Run(name, func(t *testing.T) { testBoxedEnumDefault(t, gosetta) })
-	}
-}
-
-func testBoxedEnumDefault(t *testing.T, gosetta bool) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
@@ -318,16 +288,12 @@ func demo() byte {
 	if err := command("generate", "."); err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"."}
-	if gosetta {
-		args = []string{"--gosetta", "."}
-	}
-	if err := command(append([]string{"transpile"}, args...)...); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	proof := "model_proofs.lean"
 	put(t, proof, strings.Replace(get(t, proof), "sorry", "simp [Laws.«boxedZero», demo, count.eq_def]", 1))
-	if err := command(append([]string{"verify"}, args...)...); err != nil {
+	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
 	}
 }

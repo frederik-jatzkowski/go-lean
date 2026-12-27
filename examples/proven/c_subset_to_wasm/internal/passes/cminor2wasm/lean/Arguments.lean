@@ -3,7 +3,7 @@ import internal.passes.cminor2wasm.lean.Expressions
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 theorem emitted_arguments_shape (ctx : «context») (es : List Cminor.Expr) (code : Code) (count : UInt64) :
     let lowered := «fold».list «emitArgument» (es.map IR.encodeExpr) ⟨ctx, code, count⟩

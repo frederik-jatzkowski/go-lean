@@ -4,7 +4,7 @@ import lean_core.Contracts.CminorToWasm
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 def withLabels (ctx : «context») (kinds : List Bool) : «context» :=
   { ctx with «field:Labels» := kinds }

@@ -13,7 +13,7 @@ import (
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-func generateGosetta(workspace *lakeWorkspace, pattern string, source loadedgo.Program) ([]string, error) {
+func translateProgram(workspace *lakeWorkspace, pattern string, source loadedgo.Program) ([]string, error) {
 	filtered := frontend.Run(build.Settings{}, source)
 	if failures := filtered.Error(); failures.IsSome() {
 		return nil, reportSubset(failures.UnwrapOr(build.Diagnostics{}))

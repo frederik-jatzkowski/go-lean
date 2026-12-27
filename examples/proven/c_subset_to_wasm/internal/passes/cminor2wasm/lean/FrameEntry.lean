@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.FrameLoop
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private def endCode (size : Nat) : List Wasm.Plain :=
   [.globalGet 0, .convert .extendI32U, .const (.i64 (BitVec.ofNat 64 size)), .bin .i64 .add]

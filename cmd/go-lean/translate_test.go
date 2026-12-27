@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestGosettaTranslator(t *testing.T) {
+func TestTranslator(t *testing.T) {
 	workspace(t, false)
 	const source = `package model
 import "math"
@@ -21,15 +21,11 @@ func Value(useLimit bool) int {
 	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
-	legacy := get(t, "model.lean")
-	if err := command("transpile", "--gosetta", "."); err != nil {
-		t.Fatal(err)
-	}
 	translated := get(t, "model.lean")
-	if translated == legacy || !strings.Contains(translated, "def «Value»") {
-		t.Fatalf("Gosetta route did not emit the expected model:\n%s", translated)
+	if !strings.Contains(translated, "def «Value»") {
+		t.Fatalf("Translator did not emit the expected model:\n%s", translated)
 	}
-	if err := command("transpile", "--gosetta", "."); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	if got := get(t, "model.lean"); got != translated {
@@ -40,21 +36,21 @@ func Value(useLimit bool) int {
 //golean:export
 func Value() int { for {} }
 `)
-	if err := command("transpile", "--gosetta", "."); err == nil {
-		t.Fatal("Gosetta accepted a raw loop")
+	if err := command("transpile", "."); err == nil {
+		t.Fatal("translator accepted a raw loop")
 	}
 	if get(t, "model.lean") != translated || get(t, "lakefile.toml") != config {
 		t.Fatal("a rejected translation changed the workspace")
 	}
 }
 
-func TestGosettaCuratedVerification(t *testing.T) {
+func TestCuratedLeanSemantics(t *testing.T) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
 	workspace(t, true)
 	put(t, "model.go", curatedGo)
-	if err := command("transpile", "--gosetta", "."); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(get(t, "model.lean"), "namespace GoLean.«example.test/model».Laws\n\nset_option autoImplicit false\n") {
@@ -73,15 +69,15 @@ func TestGosettaCuratedVerification(t *testing.T) {
 	}
 	proofs.WriteString("end " + namespace + "\n")
 	put(t, "model_proofs.lean", proofs.String())
-	if err := command("verify", "--gosetta", "."); err != nil {
+	if err := command("verify", "."); err != nil {
 		t.Fatal(err)
 	}
 	if got := get(t, "model_proofs.lean"); got != proofs.String() {
-		t.Fatal("Gosetta rewrote the proof companion")
+		t.Fatal("translator rewrote the proof companion")
 	}
 }
 
-func TestGosettaModelsWholeImportedPackages(t *testing.T) {
+func TestModelsWholeImportedPackages(t *testing.T) {
 	workspace(t, false)
 	put(t, "client/client.go", `package client
 import "example.test/model/helper"
@@ -94,11 +90,11 @@ func Add(x int) int { return successor(x) }
 func successor(x int) int { return x + 1 }
 func unused(x int) int { return x * 2 }
 `)
-	if err := command("transpile", "--gosetta", "./client"); err == nil || !strings.Contains(err.Error(), "unsupported binary operator") {
+	if err := command("transpile", "./client"); err == nil || !strings.Contains(err.Error(), "unsupported binary operator") {
 		t.Fatalf("the imported package should check unused declarations, got %v", err)
 	}
 	put(t, "helper/helper.go", strings.Replace(get(t, "helper/helper.go"), "x * 2", "x + 2", 1))
-	if err := command("transpile", "--gosetta", "./client"); err != nil {
+	if err := command("transpile", "./client"); err != nil {
 		t.Fatal(err)
 	}
 	generated := get(t, "helper/helper.lean")
@@ -107,7 +103,7 @@ func unused(x int) int { return x * 2 }
 	}
 }
 
-func TestGosettaRejectsTypesFromAnUnmarkedPackage(t *testing.T) {
+func TestRejectsTypesFromAnUnmarkedPackage(t *testing.T) {
 	workspace(t, false)
 	put(t, "client/client.go", `package client
 import "example.test/model/data"
@@ -118,12 +114,12 @@ func Read(record data.Record) int { return record.Value }
 type Record struct{ Value int }
 var Unused int
 `)
-	if err := command("transpile", "--gosetta", "./client"); err == nil || !strings.Contains(err.Error(), "type has no model in a selected package") {
+	if err := command("transpile", "./client"); err == nil || !strings.Contains(err.Error(), "type has no model in a selected package") {
 		t.Fatalf("expected the type from an unmarked package to be rejected, got %v", err)
 	}
 }
 
-func TestGosettaStructuredContinuations(t *testing.T) {
+func TestStructuredContinuations(t *testing.T) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
@@ -167,7 +163,7 @@ func CountShared(n uint, a bool) uint {
 	if err := command("generate", "."); err != nil {
 		t.Fatal(err)
 	}
-	if err := command("transpile", "--gosetta", "."); err != nil {
+	if err := command("transpile", "."); err != nil {
 		t.Fatal(err)
 	}
 	model := get(t, "model.lean")
@@ -193,7 +189,7 @@ example : CountShared 3 false = 3 := by native_decide
 	}
 }
 
-func TestGosettaContinuationGrowth(t *testing.T) {
+func TestContinuationGrowth(t *testing.T) {
 	workspace(t, false)
 	generate := func(count int) int {
 		var source strings.Builder
@@ -203,7 +199,7 @@ func TestGosettaContinuationGrowth(t *testing.T) {
 		}
 		source.WriteString("return 3\n}\n")
 		put(t, "model.go", source.String())
-		if err := command("transpile", "--gosetta", "."); err != nil {
+		if err := command("transpile", "."); err != nil {
 			t.Fatal(err)
 		}
 		return len(get(t, "model.lean"))
@@ -212,4 +208,17 @@ func TestGosettaContinuationGrowth(t *testing.T) {
 	if large > 2*small {
 		t.Fatalf("output growth exceeds linear bound: %d -> %d", small, large)
 	}
+}
+
+func TestRejectCuratedMethodExpression(t *testing.T) {
+	workspace(t, true)
+	put(t, "model.go", `package model
+import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
+//golean:export
+func Read() byte { return lean.Box[byte].Get(lean.NewBox(byte(7))) }
+`)
+	if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), "unsupported curated operation Get") || !strings.Contains(err.Error(), "model.go:4:") {
+		t.Fatalf("expected source-located curated operation diagnostic, got %v", err)
+	}
+	missing(t, "model.lean")
 }

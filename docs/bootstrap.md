@@ -1,11 +1,11 @@
 # Bootstrapping go-lean
 
-GoLean verifies models of the frontend and Lean IR builder that the CLI uses to translate Go. The loader uses Go's parser and type checker, and the renderer writes Lean source.
+GoLean uses a Gosetta pipeline to translate attributed Go syntax into structured Lean models. The loader uses Go's parser and type checker, and the renderer writes Lean source.
 
 ## Follow a translation
 
-1. The loader records the Go syntax tree with physical source spans and resolves object and type references into fact tables. An unsupported syntax node still retains its children. [Source loading](../internal/load) and [loaded Go schema](../internal/core/frontend/loadedgo/spec.go)
-2. The opt-in frontend selects whole modeled packages and runs syntax, declaration, and dependency checks. [Frontend pipeline](../internal/core/frontend/spec.go)
+1. The loader records concrete Go syntax nodes with source spans, resolved types and binding identities. A program-level object table supplies declaration metadata. An unsupported syntax node still retains its children. [Source loading](../internal/load) and [loaded Go schema](../internal/core/frontend/loadedgo/spec.go)
+2. The Gosetta frontend selects whole modeled packages and runs syntax, declaration, and dependency checks. [Frontend pipeline](../internal/core/frontend/spec.go)
 3. Filtering lowers checked packages to `filteredgo.Program`. The translation pipeline normalizes this IR and constructs a structured Lean model. [Filtered Go](../internal/core/middle/filteredgo/spec.go) and [translation pipeline](../internal/core/translate/spec.go)
 
 When the loader encounters an unmapped AST kind, it records a source-located unsupported syntax finding and retains the children exposed by Go's AST walker. New features expressed with existing node kinds still need validation of their new fields or type facts.
@@ -28,8 +28,8 @@ go mod tidy
 go tool task gosetta:test
 ```
 
-The `CoreIR` build includes the Gosetta traversal and the GoLean models and proofs. The semantic model proves that rejection publishes no checked packages and that a complete, successful analysis can lower to supported Go. [Frontend proofs](../internal/core/frontend/filter/model/filtermodel_proofs.lean)
+The `CoreIR` build includes generated IRs, stages, pipelines, concrete models for syntax checking, filtering and normalization, and abstract models for the remaining stages. The checked laws cover local syntax validation and object lookup. [Syntax proofs](../internal/core/frontend/syntaxcheck/model/syntaxcheckmodel_proofs.lean) and [filtering proofs](../internal/core/frontend/filtering/model/filteringmodel_proofs.lean)
 
 ## Navigate from diagnostics
 
-GoLean prints diagnostics as `absolute-path:line:column: message`. GoLand can link this format to the source file with the External Tools output filter `$FILE_PATH$:$LINE$:$COLUMN$.*`. Related locations, such as a callee declaration, are printed on their own lines. [GoLand output filters](https://www.jetbrains.com/help/go/settings-tools-external-tools.html#advanced-options)
+GoLean prints diagnostics as `absolute-path:line:column: message`. GoLand can link this format to the source file with the External Tools output filter `$FILE_PATH$:$LINE$:$COLUMN$.*`. [GoLand output filters](https://www.jetbrains.com/help/go/settings-tools-external-tools.html#advanced-options)

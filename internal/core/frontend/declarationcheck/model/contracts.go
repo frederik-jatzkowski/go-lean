@@ -21,6 +21,11 @@ func (c *checker) contractUses(caller lg.Object, declaration lg.FuncDecl) {
 	})
 	seen := map[uint]bool{}
 	for _, target := range sf.Items(caller.Function.Abstract) {
+		object := c.index.Objects[target.Object]
+		signature, ok := object.Type.Case().(lg.ResolvedType)
+		if object.Kind != "function" || target.Object == declaration.Object || !ok || sf.HasReceiver(signature) || !c.index.SupportsSignature(object.Type) {
+			c.reject("contract_target", "invalid abstract target "+target.Name, declaration.Span)
+		}
 		if seen[target.Object] {
 			c.reject("duplicate_contract", "duplicate abstract target "+target.Name, declaration.Span)
 		} else if !used[target.Object] {

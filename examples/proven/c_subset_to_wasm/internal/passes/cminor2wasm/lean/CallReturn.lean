@@ -4,7 +4,7 @@ import internal.passes.cminor2wasm.lean.FrameEntry
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 def variableSet (ctx : «context») (dst : Id) : List Wasm.Instr :=
   decodeCode («variable» (ClightToCminor.encodeId dst) ctx LocalSet)

@@ -5,7 +5,7 @@ import internal.passes.cminor2wasm.lean.Control
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 /-- Cminor environment slots retain declaration order and hold i64
 representations. One additional i32 slot holds the frame base. -/

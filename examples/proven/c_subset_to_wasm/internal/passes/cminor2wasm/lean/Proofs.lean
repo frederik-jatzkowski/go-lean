@@ -2,7 +2,7 @@ import internal.passes.cminor2wasm.lean.Bridge
 
 namespace CminorToWasm
 
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 /-- Prepending a successful primitive to an execution preserves its silent trace. -/
 theorem runs_plain {p : Wasm.Program} {f : Wasm.Frame} {cs : List Wasm.Frame}

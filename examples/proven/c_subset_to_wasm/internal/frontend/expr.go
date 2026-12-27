@@ -1,7 +1,7 @@
 package frontend
 
 import (
-	"github.com/frederik-jatzkowski/go-compcert/internal/ir"
+	"github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir"
 	"text/scanner"
 )
 

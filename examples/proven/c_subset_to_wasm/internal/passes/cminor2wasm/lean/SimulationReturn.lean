@@ -3,7 +3,7 @@ import internal.passes.cminor2wasm.lean.SimulationRel
 namespace CminorToWasm
 
 open Core Imp
-open GoLean.«github.com/frederik-jatzkowski/go-compcert/internal/passes/cminor2wasm»
+open GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
 private theorem run_return_instructions {p q table budget f tgt ts mem bytes base prior fn kinds tail}
     (m : ModuleMatch p q table budget) (e : Cminor.Expr) (n : Word)

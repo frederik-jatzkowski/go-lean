@@ -2,7 +2,7 @@
 import «internal».«core».«frontend».«filtering».«model».«filteringmodel»
 import «internal».«core».«frontend».«loadedgo».«loadedgo»
 import «internal».«core».«middle».«filteredgo».«filteredgo»
-import internal.core.build.build
+import «internal».«core».«build».«build»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering»
 

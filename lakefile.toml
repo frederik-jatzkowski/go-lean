@@ -3,37 +3,6 @@ defaultTargets = ["ExampleProofs", "StackMachineCompiler", "CoreIR", "CSubsetToW
 moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
-name = "CoreIR"
-srcDir = "."
-roots = [
-  # BEGIN gosetta managed roots
-  'internal.core.backend.lowerlean.pass_gen',
-  'internal.core.frontend.declarationcheck.pass_gen',
-  'internal.core.frontend.dependencycheck.pass_gen',
-  'internal.core.frontend.filtering.pass_gen',
-  'internal.core.frontend.pass_gen',
-  'internal.core.frontend.selection.pass_gen',
-  'internal.core.frontend.syntaxcheck.pass_gen',
-  'internal.core.middle.normalize.pass_gen',
-  'internal.core.translate.pass_gen',
-  # END gosetta managed roots
-  # BEGIN go-lean managed roots
-  'internal.core.backend.leanmodel.leanmodel',
-  'internal.core.build.build',
-  'internal.core.frontend.filtering.model.filteringmodel',
-  'internal.core.frontend.filtering.model.filteringmodel_proofs',
-  'internal.core.frontend.filtering.model.filteringmodel_verify',
-  'internal.core.frontend.loadedgo.loadedgo',
-  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
-  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_proofs',
-  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_verify',
-  'internal.core.middle.corego.corego',
-  'internal.core.middle.filteredgo.filteredgo',
-  'internal.core.middle.normalize.model.normalizemodel',
-  # END go-lean managed roots
-]
-
-[[lean_lib]]
 name = "ExampleProofs"
 srcDir = "examples/proven"
 roots = [
@@ -140,5 +109,36 @@ roots = [
   'internal.ir.ir',
   'internal.passes.clight2cminor.clight2cminor',
   'internal.passes.cminor2wasm.cminor2wasm',
+  # END go-lean managed roots
+]
+
+[[lean_lib]]
+name = "CoreIR"
+srcDir = "."
+roots = [
+  # BEGIN gosetta managed roots
+  'internal.core.backend.lowerlean.pass_gen',
+  'internal.core.frontend.declarationcheck.pass_gen',
+  'internal.core.frontend.dependencycheck.pass_gen',
+  'internal.core.frontend.filtering.pass_gen',
+  'internal.core.frontend.pass_gen',
+  'internal.core.frontend.selection.pass_gen',
+  'internal.core.frontend.syntaxcheck.pass_gen',
+  'internal.core.middle.normalize.pass_gen',
+  'internal.core.translate.pass_gen',
+  # END gosetta managed roots
+  # BEGIN go-lean managed roots
+  'internal.core.backend.leanmodel.leanmodel',
+  'internal.core.build.build',
+  'internal.core.frontend.filtering.model.filteringmodel',
+  'internal.core.frontend.filtering.model.filteringmodel_proofs',
+  'internal.core.frontend.filtering.model.filteringmodel_verify',
+  'internal.core.frontend.loadedgo.loadedgo',
+  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
+  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_proofs',
+  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_verify',
+  'internal.core.middle.corego.corego',
+  'internal.core.middle.filteredgo.filteredgo',
+  'internal.core.middle.normalize.model.normalizemodel',
   # END go-lean managed roots
 ]

@@ -2,7 +2,7 @@
 import «internal».«core».«middle».«corego».«corego»
 import «internal».«core».«middle».«filteredgo».«filteredgo»
 import «internal».«core».«middle».«normalize».«model».«normalizemodel»
-import internal.core.build.build
+import «internal».«core».«build».«build»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize»
 

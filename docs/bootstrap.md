@@ -12,7 +12,7 @@ When the loader encounters an unmapped AST kind, it records a source-located uns
 
 ## Regenerate and verify
 
-The main module requires Go 1.27.1. Specs use the `gosetta` build tag and live alongside their owning packages. The Taskfile runs the entry points under `tools/gosettagen` in dependency order and regenerates compiler outputs in place.
+The main module requires Go 1.27.1. Specs use the `gosetta` build tag and live alongside their owning packages. The Taskfile runs the entry points under `tools/gosettagen` in dependency order and regenerates compiler outputs in place. Each enum schema is followed by the independently buildable enum generator, and Gosetta preserves those generated enum implementations. Gosetta places its managed Lean roots according to the most specific library source directory.
 
 ```sh
 go tool task gosetta

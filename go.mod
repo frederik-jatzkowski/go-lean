@@ -3,7 +3,7 @@ module github.com/frederik-jatzkowski/go-lean
 go 1.27.1
 
 require (
-	github.com/frederik-jatzkowski/gosetta v0.0.0-20261227145806-9840baf051c3
+	github.com/frederik-jatzkowski/gosetta v0.0.0-20261227205032-2eed6e2948cd
 	github.com/pelletier/go-toml/v2 v2.2.4
 	github.com/spf13/cobra v1.10.2
 	github.com/tetratelabs/wazero v1.12.0

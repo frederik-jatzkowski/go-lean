@@ -45,15 +45,21 @@ tasks:
   gosetta:stages:
     internal: true
     vars:
-      FRONTEND: [loadedgo, filteredgo, corego, leanmodel, selection, syntaxcheck, declarationcheck, dependencycheck]
+      FRONTEND: [selection, syntaxcheck, declarationcheck, dependencycheck]
       PIPELINES: [frontend, normalize, lowerlean, translate]
     cmds:
+      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/loadedgo.go'
+      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/loadedgo'
+      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/filteredgo.go'
+      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/middle/filteredgo'
+      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/corego.go'
+      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/middle/corego'
+      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/leanmodel.go'
+      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/backend/leanmodel'
       - for: { var: FRONTEND }
         cmd: '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/{{.ITEM}}.go'
       - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/filtering/model'
       - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/filtering.go'
-      # Gosetta replaces the generated enum file in the filtering model.
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/filtering/model'
       - for: { var: PIPELINES }
         cmd: '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/{{.ITEM}}.go'
 

@@ -27,7 +27,7 @@ tasks:
     desc: Regenerate the compiler with Gosetta
     cmds:
       - task: gosetta:stages
-      - '{{.GO}} run ./cmd/go-lean transpile ./internal/core/...'
+      - '{{.GO}} run ./cmd/go-lean transpile --gosetta ./internal/core/...'
 
   gosetta:check:
     desc: Regenerate and check compiler artifacts for drift

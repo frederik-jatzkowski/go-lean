@@ -2,4 +2,4 @@
 
 package lowerlean
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean","Signature":"51f4e5598027823d5649a613764d9fdc2893d1551f11683143011bc5adee5fe5","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel":"144ee93de334ee4be6e482c286e86dac8d2125352db35719ae69c739d2382050","github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego":"fd9dbf8449f2105790e0519285f3e5bb7e5ed6b596f577bc65e402c616d26dee"}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean","Signature":"51f4e5598027823d5649a613764d9fdc2893d1551f11683143011bc5adee5fe5","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{"github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel":"144ee93de334ee4be6e482c286e86dac8d2125352db35719ae69c739d2382050","github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego":"4eca83b94b52c86a7d87a973d5ef94334dc2a0dfece333f24b4717b799afe3c3"}}

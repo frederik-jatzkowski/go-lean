@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel»
 import «internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,16 +17,21 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«rawLoopsRejected» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«rawLoopsRejected»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Checked.«rawLoopsRejected» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«rawLoopsRejected» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«rawLoopsRejected»
 
 run_cmd auditGoProof `«internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«genericSignaturesRejected» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«genericSignaturesRejected»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Checked.«genericSignaturesRejected» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«genericSignaturesRejected» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«genericSignaturesRejected»
 
 run_cmd auditGoProof `«internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«valueReceiverRequired» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«valueReceiverRequired»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Checked.«valueReceiverRequired» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«valueReceiverRequired» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«valueReceiverRequired»
 
 run_cmd auditGoProof `«internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«unnamedResultRequired» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«unnamedResultRequired»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Checked.«unnamedResultRequired» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«unnamedResultRequired» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«unnamedResultRequired»
 
 run_cmd auditGoProof `«internal».«core».«frontend».«syntaxcheck».«model».«syntaxcheckmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«rawRangeLoopsRejected» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«rawRangeLoopsRejected»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Checked.«rawRangeLoopsRejected» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Laws.«rawRangeLoopsRejected» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck/model».Proofs.«rawRangeLoopsRejected»

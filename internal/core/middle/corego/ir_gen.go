@@ -629,6 +629,7 @@ type Branch struct {
 	Condition Expr
 	Then      Term
 	Else      Term
+	Next      Term
 }
 
 //golean:export
@@ -641,13 +642,17 @@ func (node Branch) UseThen() Term { return node.Then }
 func (node Branch) UseElse() Term { return node.Else }
 
 //golean:export
-func MakeBranch(arg0 Expr, arg1 Term, arg2 Term) Term {
-	return NewTermBranch(Branch{Condition: arg0, Then: arg1, Else: arg2})
+func (node Branch) UseNext() Term { return node.Next }
+
+//golean:export
+func MakeBranch(arg0 Expr, arg1 Term, arg2 Term, arg3 Term) Term {
+	return NewTermBranch(Branch{Condition: arg0, Then: arg1, Else: arg2, Next: arg3})
 }
 
 type Match struct {
 	Value Expr
 	Arms  Term
+	Next  Term
 }
 
 //golean:export
@@ -657,7 +662,12 @@ func (node Match) UseValue() Expr { return node.Value }
 func (node Match) UseArms() Term { return node.Arms }
 
 //golean:export
-func MakeMatch(arg0 Expr, arg1 Term) Term { return NewTermMatch(Match{Value: arg0, Arms: arg1}) }
+func (node Match) UseNext() Term { return node.Next }
+
+//golean:export
+func MakeMatch(arg0 Expr, arg1 Term, arg2 Term) Term {
+	return NewTermMatch(Match{Value: arg0, Arms: arg1, Next: arg2})
+}
 
 type Arm struct {
 	Variant VariantRef

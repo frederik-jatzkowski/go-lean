@@ -3,75 +3,458 @@ import Std
 
 namespace GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo»
 
-structure «CheckedMatchCase» where
-  «field:Variant» : (_root_.List _root_.UInt8)
-  «field:Binding» : _root_.Int64
-  «field:Value» : _root_.UInt64
-
-inductive «CheckedType» where
-  | mk («field:Kind» : _root_.UInt8) («field:Scalar» : _root_.UInt8) («field:Curated» : _root_.UInt8) («field:Object» : _root_.UInt64) («field:First» : (_root_.Option «CheckedType»)) («field:Second» : (_root_.Option «CheckedType»)) : «CheckedType»
-
-def «CheckedType».«field:Kind» : «CheckedType» → _root_.UInt8
-  | .mk value _ _ _ _ _ => value
-
-def «CheckedType».«field:Scalar» : «CheckedType» → _root_.UInt8
-  | .mk _ value _ _ _ _ => value
-
-def «CheckedType».«field:Curated» : «CheckedType» → _root_.UInt8
-  | .mk _ _ value _ _ _ => value
-
-def «CheckedType».«field:Object» : «CheckedType» → _root_.UInt64
-  | .mk _ _ _ value _ _ => value
-
-def «CheckedType».«field:First» : «CheckedType» → (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
-  | .mk _ _ _ _ value _ => value
-
-@[local simp] theorem «CheckedType».«box_size:First» (node fallback : «CheckedType»)
-    (present : node.«field:First».isSome = true) :
-    sizeOf (node.«field:First».getD fallback) < sizeOf node := by
-  cases node with
-  | mk arg0 arg1 arg2 arg3 arg4 arg5 =>
-    cases arg4 <;> simp_all [«CheckedType».«field:First»] <;> omega
-
-def «CheckedType».«field:Second» : «CheckedType» → (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
-  | .mk _ _ _ _ _ value => value
-
-@[local simp] theorem «CheckedType».«box_size:Second» (node fallback : «CheckedType»)
-    (present : node.«field:Second».isSome = true) :
-    sizeOf (node.«field:Second».getD fallback) < sizeOf node := by
-  cases node with
-  | mk arg0 arg1 arg2 arg3 arg4 arg5 =>
-    cases arg5 <;> simp_all [«CheckedType».«field:Second»] <;> omega
-
-structure «CheckedExpr» where
-  «field:Kind» : _root_.UInt8
-  «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
-  «field:Object» : _root_.UInt64
+structure «Symbol» where
+  «field:Package» : (_root_.List _root_.UInt8)
   «field:Name» : (_root_.List _root_.UInt8)
-  «field:Operation» : _root_.UInt8
-  «field:Abstract» : _root_.Bool
-  «field:Arguments» : (_root_.Array _root_.UInt64)
-  «field:Binding» : _root_.Int64
-  «field:Cases» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedMatchCase»)
+  «field:ModelName» : (_root_.List _root_.UInt8)
+  «field:ConstantValue» : (_root_.List _root_.UInt8)
+
+abbrev «ObjectID» : Type := _root_.UInt64
 
 structure «Proposition» where
   «field:Name» : (_root_.List _root_.UInt8)
   «field:Lean» : (_root_.List _root_.UInt8)
 
+abbrev «PrimitiveOp» : Type := _root_.UInt8
+
+set_option linter.unusedVariables false in
+def «OpMakeSome» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  1
+
+set_option linter.unusedVariables false in
+def «OpMakeNone» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  2
+
+set_option linter.unusedVariables false in
+def «OpListNil» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  3
+
+set_option linter.unusedVariables false in
+def «OpListCons» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  4
+
+set_option linter.unusedVariables false in
+def «OpListIsEmpty» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  5
+
+set_option linter.unusedVariables false in
+def «OpOptionIsSome» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  6
+
+set_option linter.unusedVariables false in
+def «OpOptionUnwrapOr» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  7
+
+set_option linter.unusedVariables false in
+def «OpBoxRead» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  8
+
+set_option linter.unusedVariables false in
+def «OpArrayPush» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  9
+
+set_option linter.unusedVariables false in
+def «OpByteArrayPush» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  10
+
+set_option linter.unusedVariables false in
+def «OpArrayPop» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  11
+
+set_option linter.unusedVariables false in
+def «OpArrayGet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  12
+
+set_option linter.unusedVariables false in
+def «OpByteArrayGet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  13
+
+set_option linter.unusedVariables false in
+def «OpBitVecGet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  14
+
+set_option linter.unusedVariables false in
+def «OpArraySet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  15
+
+set_option linter.unusedVariables false in
+def «OpByteArraySet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  16
+
+set_option linter.unusedVariables false in
+def «OpBitVecSet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  17
+
+set_option linter.unusedVariables false in
+def «OpCollectionSize» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  18
+
+set_option linter.unusedVariables false in
+def «OpByteArrayExtract» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  19
+
+set_option linter.unusedVariables false in
+def «OpMapFind» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  20
+
+set_option linter.unusedVariables false in
+def «OpMapContains» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  21
+
+set_option linter.unusedVariables false in
+def «OpMapInsert» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  22
+
+set_option linter.unusedVariables false in
+def «OpMapErase» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  23
+
+set_option linter.unusedVariables false in
+def «OpSetContains» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  24
+
+set_option linter.unusedVariables false in
+def «OpSetInsert» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  25
+
+set_option linter.unusedVariables false in
+def «OpSetErase» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  26
+
+set_option linter.unusedVariables false in
+def «OpMakeBitVec» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  27
+
+set_option linter.unusedVariables false in
+def «OpBitVecWidth» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  28
+
+set_option linter.unusedVariables false in
+def «OpBitVecToUint64» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  29
+
+set_option linter.unusedVariables false in
+def «OpMakeOk» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  30
+
+set_option linter.unusedVariables false in
+def «OpMakeErr» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  31
+
+set_option linter.unusedVariables false in
+def «OpResultIsOk» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  32
+
+set_option linter.unusedVariables false in
+def «OpResultIsErr» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  33
+
+set_option linter.unusedVariables false in
+def «OpResultValue» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  34
+
+set_option linter.unusedVariables false in
+def «OpResultError» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«PrimitiveOp» :=
+  35
+
+abbrev «ScalarKind» : Type := _root_.UInt8
+
+set_option linter.unusedVariables false in
+def «NotScalar» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  0
+
+set_option linter.unusedVariables false in
+def «ScalarBool» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  1
+
+set_option linter.unusedVariables false in
+def «ScalarString» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  2
+
+set_option linter.unusedVariables false in
+def «ScalarInt8» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  3
+
+set_option linter.unusedVariables false in
+def «ScalarInt16» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  4
+
+set_option linter.unusedVariables false in
+def «ScalarInt32» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  5
+
+set_option linter.unusedVariables false in
+def «ScalarInt64» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  6
+
+set_option linter.unusedVariables false in
+def «ScalarUInt8» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  7
+
+set_option linter.unusedVariables false in
+def «ScalarUInt16» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  8
+
+set_option linter.unusedVariables false in
+def «ScalarUInt32» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  9
+
+set_option linter.unusedVariables false in
+def «ScalarUInt64» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  10
+
+abbrev «TypeShapeKind» : Type := _root_.UInt8
+
+set_option linter.unusedVariables false in
+def «UnsupportedShape» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  0
+
+set_option linter.unusedVariables false in
+def «ScalarShape» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  1
+
+set_option linter.unusedVariables false in
+def «CuratedShape» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  2
+
+set_option linter.unusedVariables false in
+def «EnumShape» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  3
+
+set_option linter.unusedVariables false in
+def «RecordShape» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  4
+
+abbrev «CuratedType» : Type := _root_.UInt8
+
+inductive «CheckedType» where
+  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID» → (_root_.Option «CheckedType») → (_root_.Option «CheckedType») → «CheckedType»)
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:Kind» (node : «CheckedType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind» :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk value _ _ _ _ _ => value)
+
+@[simp] theorem «CheckedType».«field_mk:Kind» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:Kind» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg0) := rfl
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:Scalar» (node : «CheckedType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind» :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk _ value _ _ _ _ => value)
+
+@[simp] theorem «CheckedType».«field_mk:Scalar» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:Scalar» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg1) := rfl
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:Curated» (node : «CheckedType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk _ _ value _ _ _ => value)
+
+@[simp] theorem «CheckedType».«field_mk:Curated» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:Curated» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg2) := rfl
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:Object» (node : «CheckedType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID» :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk _ _ _ value _ _ => value)
+
+@[simp] theorem «CheckedType».«field_mk:Object» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:Object» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg3) := rfl
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:First» (node : «CheckedType») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType») :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk _ _ _ _ value _ => value)
+
+@[simp] theorem «CheckedType».«field_mk:First» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:First» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg4) := rfl
+
+@[local simp] theorem «CheckedType».«box_size:First» (node : «CheckedType») (fallback : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
+    (present : node.«field:First».isSome = true) :
+    sizeOf (node.«field:First».getD fallback) < sizeOf node := by
+  cases node with
+  | mk arg0 arg1 arg2 arg3 arg4 arg5 => cases arg4 <;> simp_all [«CheckedType».«field:First»] <;> omega
+local grind_pattern «CheckedType».«box_size:First» => node.«field:First».getD fallback
+
+set_option linter.unusedVariables false in
+def «CheckedType».«field:Second» (node : «CheckedType») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType») :=
+  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk _ _ _ _ _ value => value)
+
+@[simp] theorem «CheckedType».«field_mk:Second» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ScalarKind») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») (arg4 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) (arg5 : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)) : ((«CheckedType».«field:Second» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg5) := rfl
+
+@[local simp] theorem «CheckedType».«box_size:Second» (node : «CheckedType») (fallback : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
+    (present : node.«field:Second».isSome = true) :
+    sizeOf (node.«field:Second».getD fallback) < sizeOf node := by
+  cases node with
+  | mk arg0 arg1 arg2 arg3 arg4 arg5 => cases arg5 <;> simp_all [«CheckedType».«field:Second»] <;> omega
+local grind_pattern «CheckedType».«box_size:Second» => node.«field:Second».getD fallback
+
+structure «CheckedField» where
+  «field:Name» : (_root_.List _root_.UInt8)
+  «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
+
+structure «CheckedTypeDeclaration» where
+  «field:Kind» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«TypeShapeKind»
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
+  «field:Fields» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedField»)
+  «field:Default» : _root_.Int64
+  «field:SelfBox» : _root_.Bool
+
+structure «CheckedContract» where
+  «field:Params» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
+  «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
+
+set_option linter.unusedVariables false in
+def «UnknownCuratedType» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  0
+
+set_option linter.unusedVariables false in
+def «CuratedArray» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  1
+
+set_option linter.unusedVariables false in
+def «CuratedBytes» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  2
+
+set_option linter.unusedVariables false in
+def «CuratedMap» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  3
+
+set_option linter.unusedVariables false in
+def «CuratedSet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  4
+
+set_option linter.unusedVariables false in
+def «CuratedBox» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  5
+
+set_option linter.unusedVariables false in
+def «CuratedOption» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  6
+
+set_option linter.unusedVariables false in
+def «CuratedBitVec» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  7
+
+set_option linter.unusedVariables false in
+def «CuratedList» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  8
+
+set_option linter.unusedVariables false in
+def «CuratedFoldControl» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  9
+
+set_option linter.unusedVariables false in
+def «CuratedResult» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CuratedType» :=
+  10
+
+abbrev «CheckedExprKind» : Type := _root_.UInt8
+
+set_option linter.unusedVariables false in
+def «CheckedConstant» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  1
+
+set_option linter.unusedVariables false in
+def «CheckedLocal» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  2
+
+set_option linter.unusedVariables false in
+def «CheckedUnary» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  3
+
+set_option linter.unusedVariables false in
+def «CheckedBinary» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  4
+
+set_option linter.unusedVariables false in
+def «CheckedSelector» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  5
+
+set_option linter.unusedVariables false in
+def «CheckedComposite» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  6
+
+set_option linter.unusedVariables false in
+def «CheckedEmpty» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  7
+
+set_option linter.unusedVariables false in
+def «CheckedZero» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  8
+
+set_option linter.unusedVariables false in
+def «CheckedConstructor» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  9
+
+set_option linter.unusedVariables false in
+def «CheckedPrimitive» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  10
+
+set_option linter.unusedVariables false in
+def «CheckedCall» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  11
+
+set_option linter.unusedVariables false in
+def «CheckedIf» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  12
+
+set_option linter.unusedVariables false in
+def «CheckedLet» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  13
+
+set_option linter.unusedVariables false in
+def «CheckedJoin» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  14
+
+set_option linter.unusedVariables false in
+def «CheckedJump» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  15
+
+set_option linter.unusedVariables false in
+def «CheckedMatch» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind» :=
+  16
+
+abbrev «FoldFlavor» : Type := _root_.UInt8
+
+set_option linter.unusedVariables false in
+def «CheckedFoldN» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FoldFlavor» :=
+  1
+
+set_option linter.unusedVariables false in
+def «CheckedFoldNUntil» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FoldFlavor» :=
+  2
+
+set_option linter.unusedVariables false in
+def «CheckedFoldList» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FoldFlavor» :=
+  4
+
+set_option linter.unusedVariables false in
+def «CheckedFoldListUntil» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FoldFlavor» :=
+  8
+
+abbrev «CheckedExprID» : Type := _root_.UInt64
+
+structure «CheckedMatchCase» where
+  «field:Variant» : (_root_.List _root_.UInt8)
+  «field:Binding» : _root_.Int64
+  «field:Value» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprID»
+
+structure «CheckedExpr» where
+  «field:Kind» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprKind»
+  «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
+  «field:Name» : (_root_.List _root_.UInt8)
+  «field:Operation» : _root_.UInt8
+  «field:Abstract» : _root_.Bool
+  «field:Arguments» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprID»)
+  «field:Binding» : _root_.Int64
+  «field:Cases» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedMatchCase»)
+
 structure «MissingDeclaration» where
 
 structure «NamedTypeDeclaration» where
-  «field:Object» : _root_.UInt64
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
 
 structure «MutualTypeDeclaration» where
-  «field:Group» : (_root_.Array _root_.UInt64)
+  «field:Group» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»)
 
 structure «AliasDeclaration» where
-  «field:Object» : _root_.UInt64
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
   «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
 
 structure «ConstantDeclaration» where
-  «field:Object» : _root_.UInt64
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
   «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
 
 structure «CheckedParameter» where
@@ -82,53 +465,39 @@ structure «CheckedParameter» where
 
 structure «CheckedFunction» where
   «field:Body» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExpr»)
-  «field:Root» : _root_.UInt64
+  «field:Root» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedExprID»
   «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
   «field:Params» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedParameter»)
-  «field:Contracts» : (_root_.Array _root_.UInt64)
+  «field:Contracts» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»)
   «field:Termination» : (_root_.List _root_.UInt8)
 
 structure «FunctionDeclaration» where
-  «field:Object» : _root_.UInt64
+  «field:Object» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
   «field:Function» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedFunction»
 
-structure «CheckedContract» where
-  «field:Params» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»)
-  «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
-
 structure «CheckedContractDeclaration» where
-  «field:Caller» : _root_.UInt64
-  «field:Callee» : _root_.UInt64
+  «field:Caller» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
+  «field:Callee» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
   «field:Assumptions» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Proposition»)
   «field:Signature» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedContract»
 
 inductive «CheckedDeclaration» where
-  | «MissingDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«MissingDeclaration»)
-  | «NamedTypeDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«NamedTypeDeclaration»)
-  | «MutualTypeDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«MutualTypeDeclaration»)
-  | «AliasDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«AliasDeclaration»)
-  | «ConstantDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ConstantDeclaration»)
-  | «FunctionDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FunctionDeclaration»)
-  | «CheckedContractDeclaration» (payload : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedContractDeclaration»)
+  | «MissingDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«MissingDeclaration» → «CheckedDeclaration»)
+  | «NamedTypeDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«NamedTypeDeclaration» → «CheckedDeclaration»)
+  | «MutualTypeDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«MutualTypeDeclaration» → «CheckedDeclaration»)
+  | «AliasDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«AliasDeclaration» → «CheckedDeclaration»)
+  | «ConstantDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ConstantDeclaration» → «CheckedDeclaration»)
+  | «FunctionDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FunctionDeclaration» → «CheckedDeclaration»)
+  | «CheckedContractDeclaration» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedContractDeclaration» → «CheckedDeclaration»)
+
+set_option linter.unusedVariables false in
+def «CheckedDeclaration$NamedTypeObject» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID» :=
+  (match «local:0» with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«NamedTypeDeclaration» «local:1» => («local:1»).«field:Object» | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«MissingDeclaration» «local:2» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«MutualTypeDeclaration» «local:3» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«AliasDeclaration» «local:4» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«ConstantDeclaration» «local:5» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«FunctionDeclaration» «local:6» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration».«CheckedContractDeclaration» «local:7» => (0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»))
 
 structure «CheckedLaw» where
   «field:Proposition» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Proposition»
-  «field:Caller» : _root_.UInt64
-  «field:Contracts» : (_root_.Array _root_.UInt64)
-
-structure «CheckedField» where
-  «field:Name» : (_root_.List _root_.UInt8)
-  «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedType»
-
-structure «CheckedTypeDeclaration» where
-  «field:Kind» : _root_.UInt8
-  «field:Object» : _root_.UInt64
-  «field:Fields» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedField»)
-  «field:Default» : _root_.Int64
-  «field:SelfBox» : _root_.Bool
-
-def «CheckedDeclaration$NamedTypeObject» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration») : _root_.UInt64 :=
-  (match «local:0» with | .«NamedTypeDeclaration» «local:2» => («local:2»).«field:Object» | .«MissingDeclaration» _ => (0 : _root_.UInt64) | .«MutualTypeDeclaration» _ => (0 : _root_.UInt64) | .«AliasDeclaration» _ => (0 : _root_.UInt64) | .«ConstantDeclaration» _ => (0 : _root_.UInt64) | .«FunctionDeclaration» _ => (0 : _root_.UInt64) | .«CheckedContractDeclaration» _ => (0 : _root_.UInt64))
+  «field:Caller» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»
+  «field:Contracts» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID»)
 
 structure «CheckedPackage» where
   «field:Path» : (_root_.List _root_.UInt8)
@@ -139,201 +508,16 @@ structure «CheckedPackage» where
   «field:LeanImports» : (_root_.Array (_root_.List _root_.UInt8))
   «field:Declarations» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedDeclaration»)
   «field:Laws» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedLaw»)
-  «field:Folds» : _root_.UInt8
-
-structure «Symbol» where
-  «field:Package» : (_root_.List _root_.UInt8)
-  «field:Name» : (_root_.List _root_.UInt8)
-  «field:ModelName» : (_root_.List _root_.UInt8)
-  «field:ConstantValue» : (_root_.List _root_.UInt8)
+  «field:Folds» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«FoldFlavor»
 
 structure «Program» where
   «field:Symbols» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Symbol»)
   «field:TypeCount» : _root_.UInt64
   «field:Packages» : (_root_.Array _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedPackage»)
-  «field:NamedTypes» : (_root_.Std.TreeMap _root_.UInt64 _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedTypeDeclaration» _root_.Ord.compare)
-
-def «Program$ObjectOrMissing» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Program») («local:1» : _root_.UInt64) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Symbol» :=
-  (let «local:2» := (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Symbol».mk ([] : (_root_.List _root_.UInt8)) ([] : (_root_.List _root_.UInt8)) ([] : (_root_.List _root_.UInt8)) ([] : (_root_.List _root_.UInt8))); (_root_.Option.getD ((«local:0»).«field:Symbols»)[(«local:1»).toNat]? «local:2»))
-
-abbrev «ObjectID» : Type := _root_.UInt64
-
-abbrev «PrimitiveOp» : Type := _root_.UInt8
-
-def «OpMakeSome» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «OpMakeNone» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «OpListNil» : _root_.UInt8 := (3 : _root_.UInt8)
-
-def «OpListCons» : _root_.UInt8 := (4 : _root_.UInt8)
-
-def «OpListIsEmpty» : _root_.UInt8 := (5 : _root_.UInt8)
-
-def «OpOptionIsSome» : _root_.UInt8 := (6 : _root_.UInt8)
-
-def «OpOptionUnwrapOr» : _root_.UInt8 := (7 : _root_.UInt8)
-
-def «OpBoxRead» : _root_.UInt8 := (8 : _root_.UInt8)
-
-def «OpArrayPush» : _root_.UInt8 := (9 : _root_.UInt8)
-
-def «OpByteArrayPush» : _root_.UInt8 := (10 : _root_.UInt8)
-
-def «OpArrayPop» : _root_.UInt8 := (11 : _root_.UInt8)
-
-def «OpArrayGet» : _root_.UInt8 := (12 : _root_.UInt8)
-
-def «OpByteArrayGet» : _root_.UInt8 := (13 : _root_.UInt8)
-
-def «OpBitVecGet» : _root_.UInt8 := (14 : _root_.UInt8)
-
-def «OpArraySet» : _root_.UInt8 := (15 : _root_.UInt8)
-
-def «OpByteArraySet» : _root_.UInt8 := (16 : _root_.UInt8)
-
-def «OpBitVecSet» : _root_.UInt8 := (17 : _root_.UInt8)
-
-def «OpCollectionSize» : _root_.UInt8 := (18 : _root_.UInt8)
-
-def «OpByteArrayExtract» : _root_.UInt8 := (19 : _root_.UInt8)
-
-def «OpMapFind» : _root_.UInt8 := (20 : _root_.UInt8)
-
-def «OpMapContains» : _root_.UInt8 := (21 : _root_.UInt8)
-
-def «OpMapInsert» : _root_.UInt8 := (22 : _root_.UInt8)
-
-def «OpMapErase» : _root_.UInt8 := (23 : _root_.UInt8)
-
-def «OpSetContains» : _root_.UInt8 := (24 : _root_.UInt8)
-
-def «OpSetInsert» : _root_.UInt8 := (25 : _root_.UInt8)
-
-def «OpSetErase» : _root_.UInt8 := (26 : _root_.UInt8)
-
-def «OpMakeBitVec» : _root_.UInt8 := (27 : _root_.UInt8)
-
-def «OpBitVecWidth» : _root_.UInt8 := (28 : _root_.UInt8)
-
-def «OpBitVecToUint64» : _root_.UInt8 := (29 : _root_.UInt8)
-
-def «OpMakeOk» : _root_.UInt8 := (30 : _root_.UInt8)
-
-def «OpMakeErr» : _root_.UInt8 := (31 : _root_.UInt8)
-
-def «OpResultIsOk» : _root_.UInt8 := (32 : _root_.UInt8)
-
-def «OpResultIsErr» : _root_.UInt8 := (33 : _root_.UInt8)
-
-def «OpResultValue» : _root_.UInt8 := (34 : _root_.UInt8)
-
-def «OpResultError» : _root_.UInt8 := (35 : _root_.UInt8)
-
-abbrev «ScalarKind» : Type := _root_.UInt8
-
-def «NotScalar» : _root_.UInt8 := (0 : _root_.UInt8)
-
-def «ScalarBool» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «ScalarString» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «ScalarInt8» : _root_.UInt8 := (3 : _root_.UInt8)
-
-def «ScalarInt16» : _root_.UInt8 := (4 : _root_.UInt8)
-
-def «ScalarInt32» : _root_.UInt8 := (5 : _root_.UInt8)
-
-def «ScalarInt64» : _root_.UInt8 := (6 : _root_.UInt8)
-
-def «ScalarUInt8» : _root_.UInt8 := (7 : _root_.UInt8)
-
-def «ScalarUInt16» : _root_.UInt8 := (8 : _root_.UInt8)
-
-def «ScalarUInt32» : _root_.UInt8 := (9 : _root_.UInt8)
-
-def «ScalarUInt64» : _root_.UInt8 := (10 : _root_.UInt8)
-
-abbrev «TypeShapeKind» : Type := _root_.UInt8
-
-def «UnsupportedShape» : _root_.UInt8 := (0 : _root_.UInt8)
-
-def «ScalarShape» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «CuratedShape» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «EnumShape» : _root_.UInt8 := (3 : _root_.UInt8)
-
-def «RecordShape» : _root_.UInt8 := (4 : _root_.UInt8)
-
-abbrev «CuratedType» : Type := _root_.UInt8
-
-def «UnknownCuratedType» : _root_.UInt8 := (0 : _root_.UInt8)
-
-def «CuratedArray» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «CuratedBytes» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «CuratedMap» : _root_.UInt8 := (3 : _root_.UInt8)
-
-def «CuratedSet» : _root_.UInt8 := (4 : _root_.UInt8)
-
-def «CuratedBox» : _root_.UInt8 := (5 : _root_.UInt8)
-
-def «CuratedOption» : _root_.UInt8 := (6 : _root_.UInt8)
-
-def «CuratedBitVec» : _root_.UInt8 := (7 : _root_.UInt8)
-
-def «CuratedList» : _root_.UInt8 := (8 : _root_.UInt8)
-
-def «CuratedFoldControl» : _root_.UInt8 := (9 : _root_.UInt8)
-
-def «CuratedResult» : _root_.UInt8 := (10 : _root_.UInt8)
-
-abbrev «CheckedExprKind» : Type := _root_.UInt8
-
-def «CheckedConstant» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «CheckedLocal» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «CheckedUnary» : _root_.UInt8 := (3 : _root_.UInt8)
-
-def «CheckedBinary» : _root_.UInt8 := (4 : _root_.UInt8)
-
-def «CheckedSelector» : _root_.UInt8 := (5 : _root_.UInt8)
-
-def «CheckedComposite» : _root_.UInt8 := (6 : _root_.UInt8)
-
-def «CheckedEmpty» : _root_.UInt8 := (7 : _root_.UInt8)
-
-def «CheckedZero» : _root_.UInt8 := (8 : _root_.UInt8)
-
-def «CheckedConstructor» : _root_.UInt8 := (9 : _root_.UInt8)
-
-def «CheckedPrimitive» : _root_.UInt8 := (10 : _root_.UInt8)
-
-def «CheckedCall» : _root_.UInt8 := (11 : _root_.UInt8)
-
-def «CheckedIf» : _root_.UInt8 := (12 : _root_.UInt8)
-
-def «CheckedLet» : _root_.UInt8 := (13 : _root_.UInt8)
-
-def «CheckedJoin» : _root_.UInt8 := (14 : _root_.UInt8)
-
-def «CheckedJump» : _root_.UInt8 := (15 : _root_.UInt8)
-
-def «CheckedMatch» : _root_.UInt8 := (16 : _root_.UInt8)
-
-abbrev «FoldFlavor» : Type := _root_.UInt8
-
-def «CheckedFoldN» : _root_.UInt8 := (1 : _root_.UInt8)
-
-def «CheckedFoldNUntil» : _root_.UInt8 := (2 : _root_.UInt8)
-
-def «CheckedFoldList» : _root_.UInt8 := (4 : _root_.UInt8)
-
-def «CheckedFoldListUntil» : _root_.UInt8 := (8 : _root_.UInt8)
-
-abbrev «CheckedExprID» : Type := _root_.UInt64
+  «field:NamedTypes» : (_root_.Std.TreeMap _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID» _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«CheckedTypeDeclaration» _root_.Ord.compare)
+
+set_option linter.unusedVariables false in
+def «Program$ObjectOrMissing» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Program») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«ObjectID») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Symbol» :=
+  (let «local:2» := (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo».«Symbol».mk ([] : _root_.List _root_.UInt8) ([] : _root_.List _root_.UInt8) ([] : _root_.List _root_.UInt8) ([] : _root_.List _root_.UInt8)); (_root_.Option.getD ((«local:0»).«field:Symbols»)[(«local:1»).toNat]? «local:2»))
 
 end GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/supportedgo»

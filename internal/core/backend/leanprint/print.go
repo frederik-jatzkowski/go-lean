@@ -100,7 +100,7 @@ func term(t lm.Term) string {
 		for index, value := range []byte(v.Bytes) {
 			values[index] = strconv.FormatUint(uint64(value), 10)
 		}
-		return "([" + strings.Join(values, ", ") + "] : List UInt8)"
+		return "([" + strings.Join(values, ", ") + "] : _root_.List _root_.UInt8)"
 	case lm.Apply:
 		args := terms(v.Arguments, " ")
 		if args == "" {

@@ -2,4 +2,4 @@
 
 package corego
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego","Signature":"fd9dbf8449f2105790e0519285f3e5bb7e5ed6b596f577bc65e402c616d26dee","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego","Signature":"4eca83b94b52c86a7d87a973d5ef94334dc2a0dfece333f24b4717b799afe3c3","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}

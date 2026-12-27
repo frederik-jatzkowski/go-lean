@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «internal».«core».«frontend».«filtering».«model».«filteringmodel»
 import «internal».«core».«frontend».«filtering».«model».«filteringmodel_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,7 +17,9 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«internal».«core».«frontend».«filtering».«model».«filteringmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Proofs.«missingObjectID» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Laws.«missingObjectID»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Checked.«missingObjectID» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Laws.«missingObjectID» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Proofs.«missingObjectID»
 
 run_cmd auditGoProof `«internal».«core».«frontend».«filtering».«model».«filteringmodel_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Proofs.«objectLookup» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Laws.«objectLookup»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Checked.«objectLookup» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Laws.«objectLookup» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».Proofs.«objectLookup»

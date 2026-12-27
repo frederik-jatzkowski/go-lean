@@ -7,7 +7,6 @@ name = "CoreIR"
 srcDir = "."
 roots = [
   'internal.core.frontend.supportedgo.checked_type_termination',
-  'internal.core.middle.normalize.model.continuation_size',
   # BEGIN gosetta managed roots
   'internal.core.backend.lowerlean.pass_gen',
   'internal.core.frontend.declarationcheck.pass_gen',

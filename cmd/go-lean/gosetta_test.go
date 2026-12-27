@@ -122,3 +122,94 @@ var Unused int
 		t.Fatalf("expected the type from an unmarked package to be rejected, got %v", err)
 	}
 }
+
+func TestGosettaStructuredContinuations(t *testing.T) {
+	if _, err := exec.LookPath("lake"); err != nil {
+		t.Skip("lake is unavailable")
+	}
+	workspace(t, true)
+	put(t, "model.go", `//golean:generate:enum Choice { First default, Second }
+package model
+
+type First byte
+type Second byte
+
+//golean:export
+func Pick(x byte, a bool, b bool, choice Choice) byte {
+    if a {
+        x := byte(9)
+        if b { return x }
+    } else {
+        if b { return 7 }
+    }
+    switch v := choice.Case().(type) {
+    case First:
+        if v == 1 { return 3 }
+    case Second:
+        if v == 2 { return 4 }
+    }
+    return x
+}
+
+//golean:termination:by n.toNat
+func Count(n uint) uint {
+    if n == 0 { return 0 }
+    return Count(n-1) + 1
+}
+
+//golean:termination:by n.toNat
+func CountShared(n uint, a bool) uint {
+    if n == 0 { return 0 }
+    if a { if n == 1 { return 1 } } else { if n == 2 { return 2 } }
+    return CountShared(n-1, a) + 1
+}
+`)
+	if err := command("generate", "."); err != nil {
+		t.Fatal(err)
+	}
+	if err := command("transpile", "--gosetta", "."); err != nil {
+		t.Fatal(err)
+	}
+	model := get(t, "model.lean")
+	if !strings.Contains(model, "continuation:") {
+		t.Fatal("missing shared continuation")
+	}
+	put(t, "continuation_test.lean", `import model
+open GoLean.«example.test/model»
+example : Pick 5 true true (Choice.First 0) = 9 := by decide
+example : Pick 5 false true (Choice.First 0) = 7 := by decide
+example : Pick 5 true false (Choice.First 1) = 3 := by decide
+example : Pick 5 false false (Choice.Second 2) = 4 := by decide
+example : Pick 5 true false (Choice.Second 0) = 5 := by decide
+example : Count 3 = 3 := by native_decide
+example : CountShared 3 true = 3 := by native_decide
+example : CountShared 3 false = 3 := by native_decide
+`)
+	if output, err := exec.Command("lake", "build", "+model").CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+	if output, err := exec.Command("lake", "env", "lean", "continuation_test.lean").CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, output)
+	}
+}
+
+func TestGosettaContinuationGrowth(t *testing.T) {
+	workspace(t, false)
+	generate := func(count int) int {
+		var source strings.Builder
+		source.WriteString("package model\n//golean:export\nfunc Value(a, b bool) byte {\n")
+		for range count {
+			source.WriteString("if a { if b { return 1 } } else { if b { return 2 } }\n")
+		}
+		source.WriteString("return 3\n}\n")
+		put(t, "model.go", source.String())
+		if err := command("transpile", "--gosetta", "."); err != nil {
+			t.Fatal(err)
+		}
+		return len(get(t, "model.lean"))
+	}
+	small, large := generate(8), generate(16)
+	if large > 2*small {
+		t.Fatalf("output growth exceeds linear bound: %d -> %d", small, large)
+	}
+}

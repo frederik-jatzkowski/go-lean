@@ -9,16 +9,17 @@ import (
 )
 
 type context struct {
-	pkg          cg.Package
-	declarations map[cg.Symbol]cg.Declaration
-	recursive    map[cg.Symbol]bool
-	word         string
-	self         cg.Symbol
-	measured     bool
-	bindings     map[uint]uint
-	span         build.SourceSpan
-	folds        map[string]bool
-	err          error
+	pkg           cg.Package
+	declarations  map[cg.Symbol]cg.Declaration
+	recursive     map[cg.Symbol]bool
+	word          string
+	self          cg.Symbol
+	measured      bool
+	bindings      map[uint]uint
+	continuations int
+	span          build.SourceSpan
+	folds         map[string]bool
+	err           error
 }
 
 func (c *context) fail(message string) {
@@ -216,6 +217,7 @@ func (c *context) function(fn cg.Function) []lm.Command {
 	c.self, c.measured = fn.Symbol, fn.Termination != ""
 	c.span = fn.Span
 	c.bindings = make(map[uint]uint)
+	c.continuations = 0
 	defer func() { c.span = build.SourceSpan{} }()
 	var params []lm.Term
 	var defs []lm.Command

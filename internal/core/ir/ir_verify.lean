@@ -3,7 +3,6 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import «internal».«core».«ir».«ir»
 import «internal».«core».«ir».«ir_proofs»
-
 private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.CommandElabM Unit := do
   let env ← Lean.getEnv
   let some owner := env.getModuleIdx? companion | throwError "missing proof module {companion}"
@@ -18,10 +17,13 @@ private def auditGoProof (companion proof law : Lean.Name) : Lean.Elab.Command.C
       throwError "required proof {proof} depends on unapproved axiom {axiomName}"
 
 run_cmd auditGoProof `«internal».«core».«ir».«ir_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«emptyValueKeepsType» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«emptyValueKeepsType»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Checked.«emptyValueKeepsType» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«emptyValueKeepsType» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«emptyValueKeepsType»
 
 run_cmd auditGoProof `«internal».«core».«ir».«ir_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«countedFoldKeepsDirectStep» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«countedFoldKeepsDirectStep»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Checked.«countedFoldKeepsDirectStep» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«countedFoldKeepsDirectStep» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«countedFoldKeepsDirectStep»
 
 run_cmd auditGoProof `«internal».«core».«ir».«ir_proofs» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«listFoldUntilKeepsAbstractStep» `GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«listFoldUntilKeepsAbstractStep»
+
 theorem GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Checked.«listFoldUntilKeepsAbstractStep» : GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Laws.«listFoldUntilKeepsAbstractStep» := GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/ir».Proofs.«listFoldUntilKeepsAbstractStep»

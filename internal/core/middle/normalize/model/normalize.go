@@ -1,4 +1,3 @@
-//golean:verify:import internal.core.middle.normalize.model.continuation_size
 package normalizemodel
 
 import (
@@ -15,21 +14,21 @@ func Initialize(_ fg.Program) Context {
 	return Context{}
 }
 
-//golean:termination:by sizeOf body
-func plug(body cg.Term, next cg.Term) cg.Term {
+// prepend attaches the suffix to a single lowered statement.
+func prepend(body cg.Term, next cg.Term) cg.Term {
 	switch term := body.Case().(type) {
 	case cg.Continue:
 		return next
 	case cg.Returned:
 		return body
 	case cg.Let:
-		return cg.MakeLet(term.Initializers, plug(term.Body, next))
+		return cg.MakeLet(term.Initializers, next)
 	case cg.Branch:
-		return cg.MakeBranch(term.Condition, plug(term.Then, next), plug(term.Else, next))
+		return cg.MakeBranch(term.Condition, term.Then, term.Else, next)
 	case cg.Match:
-		return cg.MakeMatch(term.Value, plug(term.Arms, next))
+		return cg.MakeMatch(term.Value, term.Arms, next)
 	case cg.Arm:
-		return cg.MakeArm(term.Variant, term.Payload, plug(term.Body, next), plug(term.Next, next))
+		return body
 	case cg.EndArms:
 		return body
 	}
@@ -41,7 +40,7 @@ func reverse(term cg.Term, all lean.List[cg.Term]) lean.List[cg.Term] {
 }
 
 func sequence(body lean.List[cg.Term]) cg.Term {
-	return lean.FoldList(lean.FoldList(body, lean.List[cg.Term]{}, reverse), cg.MakeContinue(), plug)
+	return lean.FoldList(lean.FoldList(body, lean.List[cg.Term]{}, reverse), cg.MakeContinue(), prepend)
 }
 
 func chainArm(arm cg.Term, next cg.Term) cg.Term {
@@ -69,12 +68,12 @@ func Bind(_ Context, values lean.List[cg.BindingInitializer]) lean.Result[cg.Ter
 }
 
 func If(_ Context, condition cg.Expr, thenBody lean.List[cg.Term], elseBody lean.List[cg.Term]) lean.Result[cg.Term, build.Diagnostics] {
-	return lean.Ok[cg.Term, build.Diagnostics](cg.MakeBranch(condition, sequence(thenBody), sequence(elseBody)))
+	return lean.Ok[cg.Term, build.Diagnostics](cg.MakeBranch(condition, sequence(thenBody), sequence(elseBody), cg.MakeContinue()))
 }
 
 func Match(_ Context, value cg.Expr, arms lean.List[cg.Term]) lean.Result[cg.Term, build.Diagnostics] {
 	chain := lean.FoldList(lean.FoldList(arms, lean.List[cg.Term]{}, reverse), cg.MakeEndArms(), chainArm)
-	return lean.Ok[cg.Term, build.Diagnostics](cg.MakeMatch(value, chain))
+	return lean.Ok[cg.Term, build.Diagnostics](cg.MakeMatch(value, chain, cg.MakeContinue()))
 }
 
 func Arm(_ Context, variant cg.VariantRef, payload cg.Binder, body lean.List[cg.Term]) lean.Result[cg.Term, build.Diagnostics] {

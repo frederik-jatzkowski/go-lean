@@ -72,9 +72,11 @@ func termReferences(t cg.Term, visit func(cg.Symbol)) {
 		expr(v.Condition)
 		recur(v.UseThen())
 		recur(v.UseElse())
+		recur(v.UseNext())
 	case cg.Match:
 		expr(v.Value)
 		recur(v.UseArms())
+		recur(v.UseNext())
 	case cg.Arm:
 		visit(v.Variant.Enum)
 		recur(v.UseBody())

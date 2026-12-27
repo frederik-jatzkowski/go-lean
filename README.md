@@ -12,7 +12,7 @@ You state the laws alongside the Go code and write proofs that Lean checks again
 
 ## Verify your first package
 
-With Go 1.26 or later and Elan on PATH, run these commands from your Go module root:
+With Go 1.27.1 or later and Elan on PATH, run these commands from your Go module root:
 
 ```sh
 go get -tool github.com/frederik-jatzkowski/go-lean/cmd/go-lean@latest

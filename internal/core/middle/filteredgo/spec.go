@@ -1,4 +1,4 @@
-//go:build ignore
+//go:build gosetta
 
 // Package filteredgo defines the initial middle-end IR for the checked Go
 // subset. The frontend filtering pass produces a Program in this IR.

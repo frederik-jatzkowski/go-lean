@@ -1,4 +1,4 @@
-//go:build ignore
+//go:build gosetta
 
 // Package leanmodel defines the structured output of the Lean backend.
 package leanmodel

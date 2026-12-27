@@ -12,24 +12,44 @@ env:
   GOWORK: "off"
 
 jobs:
+  generation:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.1"
+      - run: go tool task gosetta:check
+        env:
+          GOTOOLCHAIN: local
+
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.26.0"
-      - run: go tool task gosetta:check
+          go-version: "1.27.1"
+      - run: go version
+        env:
+          GOTOOLCHAIN: local
+      - run: go mod tidy -diff
+        env:
+          GOTOOLCHAIN: local
       - name: Check repository setup
         run: |
           go tool task setup
           test -f .agents/skills/gosetta/SKILL.md
           git check-ignore .agents/skills/gosetta/SKILL.md
       - name: Check downstream Go module
+        env:
+          GOTOOLCHAIN: local
         run: |
-          export GOTOOLCHAIN=go1.26.0
-          modules=$(go list -m all)
-          if grep -Fq github.com/frederik-jatzkowski/gosetta <<< "$modules"; then
+          dependencies=$(go list -deps ./cmd/go-lean)
+          if grep -Eq '^github\.com/frederik-jatzkowski/gosetta(/|$)' <<< "$dependencies"; then
             exit 1
           fi
           workspace=$(mktemp -d)
@@ -52,4 +72,6 @@ jobs:
           build: false
       - run: lake build CoreIR
       - run: go test ./...
+        env:
+          GOTOOLCHAIN: local
       - run: go run ./cmd/go-lean verify --gosetta ./examples/proven/...

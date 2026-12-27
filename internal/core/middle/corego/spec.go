@@ -1,4 +1,4 @@
-//go:build ignore
+//go:build gosetta
 
 // Package corego represents checked Go definitions with functional bodies.
 package corego

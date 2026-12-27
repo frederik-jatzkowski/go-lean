@@ -1,8 +1,9 @@
 module github.com/frederik-jatzkowski/go-lean
 
-go 1.26.0
+go 1.27.1
 
 require (
+	github.com/frederik-jatzkowski/gosetta v0.0.0-20261223095302-500d1c0d9f92
 	github.com/pelletier/go-toml/v2 v2.2.4
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/mod v0.42.0
@@ -48,7 +49,7 @@ require (
 	github.com/sajari/fuzzy v1.0.0 // indirect
 	github.com/sergi/go-diff v1.3.2-0.20230802210424-5b0b94c5c0d3 // indirect
 	github.com/skeema/knownhosts v1.3.1 // indirect
-	github.com/spf13/pflag v1.0.9 // indirect
+	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/stretchr/objx v0.5.2 // indirect
 	github.com/stretchr/testify v1.10.0 // indirect
 	github.com/xanzy/ssh-agent v0.3.3 // indirect
@@ -63,4 +64,7 @@ require (
 	mvdan.cc/sh/v3 v3.12.0 // indirect
 )
 
-tool github.com/go-task/task/v3/cmd/task
+tool (
+	github.com/frederik-jatzkowski/gosetta/cmd/gosetta
+	github.com/go-task/task/v3/cmd/task
+)

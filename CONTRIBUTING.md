@@ -8,7 +8,7 @@ go-lean is an early prototype and does not currently accept pull requests. Pleas
 
 Run the commands on this page from the repository root. The `go` directive in [go.mod](go.mod) sets the minimum Go version. [lean-toolchain](lean-toolchain) selects the default Lean version. With Elan on your PATH, run `lake --version` to confirm the selected version.
 
-The repository pins Go Task as a Go tool. Repository setup uses Go 1.27.1 and the Gosetta tool pinned in `tools/gosetta/go.mod` to install the agent skill under `.agents/skills/gosetta`.
+The main module pins Go Task and Gosetta as Go tools. Run `go tool task setup` to install the Gosetta agent skill under `.agents/skills/gosetta`.
 
 Use `go run ./cmd/go-lean transpile --gosetta ./examples/proven/...` or
 `go run ./cmd/go-lean verify --gosetta ./examples/proven/...` to exercise the
@@ -66,7 +66,7 @@ Set the Pages source to **GitHub Actions** in the repository settings. For a pri
 
 ## Reproduce the toolchain checks
 
-Run these commands with Go 1.26.0 and again with Go 1.27.1. Use a separate clean checkout for each run, put the selected Go binary first on PATH, and use the same target architecture for both runs.
+Run these commands with Go 1.27.1 in a clean checkout.
 
 ```sh
 export GOTOOLCHAIN=local
@@ -84,7 +84,7 @@ Run the proof build and integration tests in a separate clean checkout for each 
 export ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0
 lake --version
 lake build
-go test -count=1 -v ./cmd/go-lean ./internal/transpile
+go test -count=1 -v ./cmd/go-lean ./internal/core/frontend
 ```
 
 In PowerShell, replace the two `export` commands with `$env:GOTOOLCHAIN = 'local'` and `$env:ELAN_TOOLCHAIN = 'leanprover/lean4:v4.36.0'`.

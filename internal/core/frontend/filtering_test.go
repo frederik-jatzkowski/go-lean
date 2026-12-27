@@ -24,7 +24,7 @@ func loadFixture(t *testing.T, source string, generated bool) lg.Program {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	module := "module example.test/model\n\ngo 1.26.0\n\nrequire github.com/frederik-jatzkowski/go-lean v0.0.0\nreplace github.com/frederik-jatzkowski/go-lean => " + filepath.ToSlash(root) + "\n"
+	module := "module example.test/model\n\ngo 1.27.1\n\nrequire github.com/frederik-jatzkowski/go-lean v0.0.0\nreplace github.com/frederik-jatzkowski/go-lean => " + filepath.ToSlash(root) + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(module), 0600); err != nil {
 		t.Fatal(err)
 	}

@@ -50,7 +50,7 @@ func workspace(t *testing.T, leanPackage bool) {
 	repo = filepath.ToSlash(repo)
 	t.Chdir(t.TempDir())
 	t.Setenv("GOWORK", "off")
-	mod := "module example.test/model\n\ngo 1.26.0\n"
+	mod := "module example.test/model\n\ngo 1.27.1\n"
 	if leanPackage {
 		mod += "\nrequire github.com/frederik-jatzkowski/go-lean v0.0.0\n" +
 			"replace github.com/frederik-jatzkowski/go-lean => \"" + repo + "\"\n"

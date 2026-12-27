@@ -5,7 +5,7 @@ description: Write and verify strict Go models with go-lean, use curated Lean-li
 
 # Verify a Go package
 
-Use Go 1.26 or later and install Elan. Run commands from the Go module root. In a consuming module, install the tool and initialize its workspace:
+Use Go 1.27.1 or later and install Elan. Run commands from the Go module root. In a consuming module, install the tool and initialize its workspace:
 
 ```sh
 go get -tool github.com/frederik-jatzkowski/go-lean/cmd/go-lean@latest

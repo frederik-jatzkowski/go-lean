@@ -5,19 +5,27 @@ GoLean verifies models of the frontend and Lean IR builder that the CLI uses to 
 ## Follow a translation
 
 1. The loader records the Go syntax tree with physical source spans and resolves object and type references into fact tables. An unsupported syntax node still retains its children. [Source loading](../internal/load) and [loaded Go schema](../internal/core/frontend/loadedgo/spec.go)
-2. Gosetta's collecting validation walks the tree. The modeled semantic analysis also checks declarations, types, and dependencies. A rejected declaration rolls back its partial state so checking can continue with the next declaration. [Collecting spec](../internal/core/frontend/supportcheck/spec.go) and [semantic analysis](../internal/core/frontend/filter/model/program_check.go)
-3. The frontend lowers successful input to `supportedgo.Program`. It carries checked declarations, expressions, types, and emission metadata. The Lean IR builder reads it directly. [Supported Go](../internal/core/frontend/supportedgo/model.go) and [Lean IR construction](../internal/core/ir/program.go)
+2. The opt-in frontend selects whole modeled packages and runs syntax, declaration, and dependency checks. [Frontend pipeline](../internal/core/frontend/spec.go)
+3. Filtering lowers checked packages to `filteredgo.Program`. The translation pipeline normalizes this IR and constructs a structured Lean model. [Filtered Go](../internal/core/middle/filteredgo/spec.go) and [translation pipeline](../internal/core/translate/spec.go)
 
-The loader names only AST types available in Go 1.26. If built with a newer Go toolchain that parses a new node kind, the default mapping records a source-located unsupported-syntax finding and retains the children exposed by Go's AST walker. New features expressed with existing node kinds still need validation of their new fields or type facts.
+When the loader encounters an unmapped AST kind, it records a source-located unsupported syntax finding and retains the children exposed by Go's AST walker. New features expressed with existing node kinds still need validation of their new fields or type facts.
 
 ## Regenerate and verify
 
-Ordinary GoLean builds use the checked-in generated files. The specs live alongside their owning packages. The Taskfile enables them in a temporary module running Go 1.27.1, while the main module stays on Go 1.26. To regenerate or check for drift, run the following commands.
+The main module requires Go 1.27.1. Specs use the `gosetta` build tag and live alongside their owning packages. The Taskfile runs the entry points under `tools/gosettagen` in dependency order and regenerates compiler outputs in place.
 
 ```sh
 go tool task gosetta
-go tool task gosetta:check
 lake build CoreIR
+```
+
+In a clean checkout, `go tool task gosetta:check` regenerates the compiler and checks the resulting files for drift.
+
+Use these commands to maintain dependencies and test the enabled specs.
+
+```sh
+go mod tidy
+go tool task gosetta:test
 ```
 
 The `CoreIR` build includes the Gosetta traversal and the GoLean models and proofs. The semantic model proves that rejection publishes no checked packages and that a complete, successful analysis can lower to supported Go. [Frontend proofs](../internal/core/frontend/filter/model/filtermodel_proofs.lean)

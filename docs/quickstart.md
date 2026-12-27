@@ -4,7 +4,7 @@ This example proves that clamping an integer produces a value between two ordere
 
 ## Set up the project
 
-Use Go 1.26 or later and install Elan so that `lean` and `lake` are on PATH. In a new directory, run:
+Use Go 1.27.1 or later and install Elan so that `lean` and `lake` are on PATH. In a new directory, run:
 
 ```sh
 go mod init example.com/firstproof

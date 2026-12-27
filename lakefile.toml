@@ -3,6 +3,36 @@ defaultTargets = ["ExampleProofs", "StackMachineCompiler", "CoreIR"]
 moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
+name = "CoreIR"
+srcDir = "."
+roots = [
+  'internal.core.frontend.supportedgo.checked_type_termination',
+  'internal.core.middle.normalize.model.continuation_size',
+  # BEGIN gosetta managed roots
+  'internal.core.frontend.filtering.pass_gen',
+  'internal.core.frontend.syntaxcheck.pass_gen',
+  'internal.core.middle.normalize.pass_gen',
+  # END gosetta managed roots
+  # BEGIN go-lean managed roots
+  'internal.core.backend.leanmodel.leanmodel',
+  'internal.core.build.build',
+  'internal.core.frontend.filter.model.filtermodel',
+  'internal.core.frontend.filter.model.filtermodel_proofs',
+  'internal.core.frontend.filter.model.filtermodel_verify',
+  'internal.core.frontend.filtering.model.filteringmodel',
+  'internal.core.frontend.loadedgo.loadedgo',
+  'internal.core.frontend.supportedgo.supportedgo',
+  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
+  'internal.core.ir.ir',
+  'internal.core.ir.ir_proofs',
+  'internal.core.ir.ir_verify',
+  'internal.core.middle.corego.corego',
+  'internal.core.middle.filteredgo.filteredgo',
+  'internal.core.middle.normalize.model.normalizemodel',
+  # END go-lean managed roots
+]
+
+[[lean_lib]]
 name = "ExampleProofs"
 srcDir = "examples/proven"
 roots = [
@@ -42,33 +72,5 @@ roots = [
   'model.compiler',
   'model.compiler_proofs',
   'model.compiler_verify',
-  # END go-lean managed roots
-]
-
-[[lean_lib]]
-name = "CoreIR"
-srcDir = "."
-roots = [
-  'internal.core.frontend.supportedgo.checked_type_termination',
-  'internal.core.frontend.syntaxcheck.pass_gen',
-  'internal.core.frontend.filtering.pass_gen',
-  'internal.core.middle.normalize.pass_gen',
-  'internal.core.middle.normalize.model.continuation_size',
-  # BEGIN go-lean managed roots
-  'internal.core.backend.leanmodel.leanmodel',
-  'internal.core.build.build',
-  'internal.core.frontend.filter.model.filtermodel',
-  'internal.core.frontend.filter.model.filtermodel_proofs',
-  'internal.core.frontend.filter.model.filtermodel_verify',
-  'internal.core.frontend.filtering.model.filteringmodel',
-  'internal.core.frontend.loadedgo.loadedgo',
-  'internal.core.frontend.supportedgo.supportedgo',
-  'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
-  'internal.core.ir.ir',
-  'internal.core.ir.ir_proofs',
-  'internal.core.ir.ir_verify',
-  'internal.core.middle.corego.corego',
-  'internal.core.middle.filteredgo.filteredgo',
-  'internal.core.middle.normalize.model.normalizemodel',
   # END go-lean managed roots
 ]

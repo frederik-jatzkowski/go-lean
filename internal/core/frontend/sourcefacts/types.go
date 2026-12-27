@@ -20,9 +20,13 @@ func (index Index) SupportsSignature(typ lg.GoType) bool {
 }
 
 func (index Index) SupportsType(typ lg.GoType, record bool) bool {
+	return index.supportsType(typ, record, map[uint]bool{})
+}
+
+func (index Index) supportsType(typ lg.GoType, record bool, active map[uint]bool) bool {
 	switch t := typ.Case().(type) {
 	case lg.TypeMember:
-		return !t.Embedded && index.SupportsType(t.Type, false)
+		return !t.Embedded && index.supportsType(t.Type, false, active)
 	case lg.RecursiveType:
 		return index.Types[t.Identity] != 0
 	case lg.ResolvedType:
@@ -39,7 +43,7 @@ func (index Index) SupportsType(typ lg.GoType, record bool) bool {
 				switch object.Name {
 				case "Array", "ByteArray", "OrderedMap", "OrderedSet", "Box", "Option", "BitVec", "List", "FoldControl", "Result":
 					for _, arg := range Items(t.Arguments) {
-						if !index.SupportsType(arg, false) {
+						if !index.supportsType(arg, false, active) {
 							return false
 						}
 					}
@@ -48,18 +52,33 @@ func (index Index) SupportsType(typ lg.GoType, record bool) bool {
 				return false
 			}
 			if t.Kind == "alias" {
-				return !t.Generic && index.SupportsType(t.Underlying, record)
+				return !t.Generic && index.supportsType(t.Underlying, record, active)
 			}
 			if index.Objects[t.Object].HasEnum {
 				return true
 			}
-			return t.PackageScope && !t.Generic && index.SupportsType(t.Underlying, true)
+			if !t.PackageScope || t.Generic {
+				return false
+			}
+			// Validate the declaration's type expansion, which starts at the named
+			// record rather than a container that happens to refer to it.
+			canonical, ok := object.Type.Case().(lg.ResolvedType)
+			if !ok || canonical.Kind != "named" {
+				return false
+			}
+			if active[t.Object] {
+				return true
+			}
+			active[t.Object] = true
+			valid := index.supportsType(canonical.Underlying, true, active)
+			delete(active, t.Object)
+			return valid
 		case "struct":
 			if !record {
 				return false
 			}
 			for _, field := range Items(t.Fields) {
-				if !index.SupportsType(field, false) {
+				if !index.supportsType(field, false, active) {
 					return false
 				}
 			}

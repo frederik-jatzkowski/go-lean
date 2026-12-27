@@ -130,6 +130,16 @@ func TestEnumRejections(t *testing.T) {
 }
 
 func TestRecursiveEnumContainers(t *testing.T) {
+	for _, gosetta := range []bool{false, true} {
+		name := "legacy"
+		if gosetta {
+			name = "gosetta"
+		}
+		t.Run(name, func(t *testing.T) { testRecursiveEnumContainers(t, gosetta) })
+	}
+}
+
+func testRecursiveEnumContainers(t *testing.T, gosetta bool) {
 	workspace(t, true)
 	put(t, "model.go", `//golean:generate:enum Stmt { Halt default, While, Branches }
 //golean:generate:enum Tree { Branch default, Leaf }
@@ -179,7 +189,11 @@ func initial() Tree {
 	if err := command("generate", "."); err != nil {
 		t.Fatal(err)
 	}
-	if err := command("transpile", "."); err != nil {
+	args := []string{"."}
+	if gosetta {
+		args = []string{"--gosetta", "."}
+	}
+	if err := command(append([]string{"transpile"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 	put(t, "runtime_test.go", `package model
@@ -198,8 +212,8 @@ func TestRuntime(t *testing.T) {
 		t.Skip("lake is unavailable")
 	}
 	proofs := "model_proofs.lean"
-	put(t, proofs, strings.ReplaceAll(get(t, proofs), "  sorry", "  rfl"))
-	if err := command("verify", "."); err != nil {
+	put(t, proofs, strings.ReplaceAll(get(t, proofs), "sorry", "rfl"))
+	if err := command(append([]string{"verify"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -228,6 +242,9 @@ func Identity(stmt Stmt) Stmt { return stmt }
 			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("wanted %q, got %v", tc.want, err)
 			}
+			if err := command("transpile", "--gosetta", "."); err == nil {
+				t.Fatal("Gosetta accepted unsupported recursive enum containers")
+			}
 		})
 	}
 }
@@ -247,9 +264,22 @@ func Identity(node Node) Node { return node }
 	if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), want) {
 		t.Fatalf("wanted %q, got %v", want, err)
 	}
+	if err := command("transpile", "--gosetta", "."); err == nil {
+		t.Fatal("Gosetta accepted unsupported recursive record containers")
+	}
 }
 
 func TestBoxedEnumDefault(t *testing.T) {
+	for _, gosetta := range []bool{false, true} {
+		name := "legacy"
+		if gosetta {
+			name = "gosetta"
+		}
+		t.Run(name, func(t *testing.T) { testBoxedEnumDefault(t, gosetta) })
+	}
+}
+
+func testBoxedEnumDefault(t *testing.T, gosetta bool) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
@@ -288,12 +318,16 @@ func demo() byte {
 	if err := command("generate", "."); err != nil {
 		t.Fatal(err)
 	}
-	if err := command("transpile", "."); err != nil {
+	args := []string{"."}
+	if gosetta {
+		args = []string{"--gosetta", "."}
+	}
+	if err := command(append([]string{"transpile"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 	proof := "model_proofs.lean"
-	put(t, proof, strings.Replace(get(t, proof), "  sorry", "  simp [Laws.«boxedZero», demo, count.eq_def]", 1))
-	if err := command("verify", "."); err != nil {
+	put(t, proof, strings.Replace(get(t, proof), "sorry", "simp [Laws.«boxedZero», demo, count.eq_def]", 1))
+	if err := command(append([]string{"verify"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 }

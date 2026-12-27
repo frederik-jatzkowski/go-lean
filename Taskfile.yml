@@ -28,7 +28,6 @@ tasks:
     cmds:
       - task: gosetta:stages
       - '{{.GO}} run ./cmd/go-lean transpile ./internal/core/...'
-      - '{{.GO}} run ./tools/gosettagen/finish.go'
 
   gosetta:check:
     desc: Regenerate and check compiler artifacts for drift

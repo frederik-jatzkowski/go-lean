@@ -6,6 +6,7 @@ import (
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
+//golean:verify rawLoopsRejected : ∀ node, ∃ diagnostics, CheckLoop node = .error diagnostics
 //golean:export
 func CheckLoop(node loadedgo.ForStmt) lean.Result[bool, build.Diagnostics] {
 	return reject("raw_loop", build.RawLoopMessage, node.Span)
@@ -27,6 +28,7 @@ func CheckIf(node loadedgo.IfStmt) lean.Result[bool, build.Diagnostics] {
 	return reject("if_initializer", build.IfInitializerMessage, node.Span)
 }
 
+//golean:verify genericSignaturesRejected : ∀ node, node.«field:Generic» = true → ∃ diagnostics, CheckSignature node = .error diagnostics
 //golean:export
 func CheckSignature(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
 	if node.Generic || node.Variadic || !node.HasBody || node.ResultCount != 1 {
@@ -35,6 +37,7 @@ func CheckSignature(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics]
 	return lean.Ok[bool, build.Diagnostics](true)
 }
 
+//golean:verify valueReceiverRequired : ∀ node result, CheckReceiver node = .ok result → node.«field:HasReceiver» = true → node.«field:ValueReceiver» = true
 //golean:export
 func CheckReceiver(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
 	if node.HasReceiver && !node.ValueReceiver {
@@ -43,6 +46,7 @@ func CheckReceiver(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] 
 	return lean.Ok[bool, build.Diagnostics](true)
 }
 
+//golean:verify unnamedResultRequired : ∀ node result, CheckResult node = .ok result → node.«field:NamedResult» = false
 //golean:export
 func CheckResult(node loadedgo.FuncDecl) lean.Result[bool, build.Diagnostics] {
 	if node.NamedResult {
@@ -106,6 +110,7 @@ func CheckSwitchStmt(node loadedgo.SwitchStmt) lean.Result[bool, build.Diagnosti
 	return reject("unsupported_statement", "*ast.SwitchStmt", node.Span)
 }
 
+//golean:verify rawRangeLoopsRejected : ∀ node, ∃ diagnostics, CheckRange node = .error diagnostics
 //golean:export
 func CheckRange(node loadedgo.RangeStmt) lean.Result[bool, build.Diagnostics] {
 	return reject("raw_loop", build.RawLoopMessage, node.Span)

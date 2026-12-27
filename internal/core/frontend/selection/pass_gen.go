@@ -24,6 +24,7 @@ func lowerProgram(input ast.Program, context dep3.Context) lean.Result[ast.Progr
 	return lean.Ok[ast.Program, lean.List[build.Diagnostic]](step1)
 }
 
+//golean:assume abstractBoundary : ∀ program, Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/selection».Allows program (Run program)
 func Run(program ast.Program) lean.Result[ast.Program, lean.List[build.Diagnostic]] {
 	context := dep3.Initialize(program)
 	return lowerProgram(program, context)

@@ -11,5 +11,5 @@ import (
 func Spec() *gosetta.LowerSpec {
 	f := gosetta.IR().LoweringFactory[selectionmodel.Context](lg.WholeProgramSpec(), lg.Spec())
 	root := f.For[lg.Program]()
-	return f.Pass(selectionmodel.Initialize, root.Compute(selectionmodel.Select))
+	return f.Pass(selectionmodel.Initialize, root.Compute(selectionmodel.Select)).Abstract()
 }

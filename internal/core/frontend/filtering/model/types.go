@@ -57,8 +57,17 @@ func InFunction(c Context, f lg.FuncDecl) lean.Result[Context, build.Diagnostics
 	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, Packages: c.Packages, WordBits: c.WordBits, Function: f.Object, Top: false})
 }
 
+//golean:verify missingObjectID : ∀ c, lookupObject c 0 = none
+//golean:verify objectLookup : ∀ c id, id ≠ 0 → lookupObject c id = c.«field:Objects».get? id
+func lookupObject(c Context, id uint) lean.Option[lg.Object] {
+	if id == 0 {
+		return lean.None[lg.Object]()
+	}
+	return c.Objects.Find(id)
+}
+
 func object(c Context, id uint) lg.Object {
-	return c.Objects.Find(id).UnwrapOr(lg.MakeObject(0, "", false, "", "", "", "", "", "", lg.GoType{}, lg.GoType{}, emptyConstant(), emptyFunction(), false, false, lean.List[lg.Identity]{}, "", 0, "", 0))
+	return lookupObject(c, id).UnwrapOr(lg.MakeObject(0, "", false, "", "", "", "", "", "", lg.GoType{}, lg.GoType{}, emptyConstant(), emptyFunction(), false, false, lean.List[lg.Identity]{}, "", 0, "", 0))
 }
 
 func symbol(c Context, id uint) tg.Symbol {

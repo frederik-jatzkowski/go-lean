@@ -834,6 +834,16 @@ func Folds() bool {
 `
 
 func TestBoxedRecursion(t *testing.T) {
+	for _, gosetta := range []bool{false, true} {
+		name := "legacy"
+		if gosetta {
+			name = "gosetta"
+		}
+		t.Run(name, func(t *testing.T) { testBoxedRecursion(t, gosetta) })
+	}
+}
+
+func testBoxedRecursion(t *testing.T, gosetta bool) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")
 	}
@@ -879,12 +889,16 @@ func Demo() byte {
 	return 0
 }
 `)
-	if err := command("transpile", "."); err != nil {
+	args := []string{"."}
+	if gosetta {
+		args = []string{"--gosetta", "."}
+	}
+	if err := command(append([]string{"transpile"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 	proofs := "model_proofs.lean"
-	put(t, proofs, strings.Replace(get(t, proofs), "  sorry", "  simp [Laws.«result», Demo, Sum.eq_def, Countdown.eq_def, Tree.«field:Left», Tree.«field:Right», Tree.«field:Value»]", 1))
-	if err := command("verify", "."); err != nil {
+	put(t, proofs, strings.Replace(get(t, proofs), "sorry", "simp [Laws.«result», Demo, Sum.eq_def, Countdown.eq_def, Tree.«field:Left», Tree.«field:Right», Tree.«field:Value»]", 1))
+	if err := command(append([]string{"verify"}, args...)...); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -908,6 +922,9 @@ func TestRejectInvalidBoxedRecursion(t *testing.T) {
 			put(t, "model.go", "package model\n"+imports+"//golean:export\n"+tc.declaration+"\n")
 			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("expected %q, got %v", tc.want, err)
+			}
+			if err := command("transpile", "--gosetta", "."); err == nil {
+				t.Fatal("Gosetta accepted unsupported boxed recursion")
 			}
 		})
 	}

@@ -97,7 +97,7 @@ def «ExprOffset».«field:Base» (node : «ExprOffset») : _root_.GoLean.«gith
 theorem «ExprOffset».«field_size:Base» (node : «ExprOffset») :
     sizeOf node.«field:Base» < sizeOf node := by
   cases node <;> simp [«ExprOffset».«field:Base»] <;> omega
-local grind_pattern «ExprOffset».«field_size:Base» => node.«field:Base»
+grind_pattern «ExprOffset».«field_size:Base» => node.«field:Base»
 
 set_option linter.unusedVariables false in
 def «ExprOffset».«field:Displacement» (node : «ExprOffset») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Expr» :=
@@ -108,7 +108,7 @@ def «ExprOffset».«field:Displacement» (node : «ExprOffset») : _root_.GoLea
 theorem «ExprOffset».«field_size:Displacement» (node : «ExprOffset») :
     sizeOf node.«field:Displacement» < sizeOf node := by
   cases node <;> simp [«ExprOffset».«field:Displacement»] <;> omega
-local grind_pattern «ExprOffset».«field_size:Displacement» => node.«field:Displacement»
+grind_pattern «ExprOffset».«field_size:Displacement» => node.«field:Displacement»
 
 set_option linter.unusedVariables false in
 def «ExprLoad».«field:Address» (node : «ExprLoad») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Expr» :=
@@ -119,7 +119,7 @@ def «ExprLoad».«field:Address» (node : «ExprLoad») : _root_.GoLean.«githu
 theorem «ExprLoad».«field_size:Address» (node : «ExprLoad») :
     sizeOf node.«field:Address» < sizeOf node := by
   cases node <;> simp [«ExprLoad».«field:Address»] <;> omega
-local grind_pattern «ExprLoad».«field_size:Address» => node.«field:Address»
+grind_pattern «ExprLoad».«field_size:Address» => node.«field:Address»
 
 set_option linter.unusedVariables false in
 def «ExprBin».«field:Op» (node : «ExprBin») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Binop» :=
@@ -136,7 +136,7 @@ def «ExprBin».«field:Left» (node : «ExprBin») : _root_.GoLean.«github.com
 theorem «ExprBin».«field_size:Left» (node : «ExprBin») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«ExprBin».«field:Left»] <;> omega
-local grind_pattern «ExprBin».«field_size:Left» => node.«field:Left»
+grind_pattern «ExprBin».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «ExprBin».«field:Right» (node : «ExprBin») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Expr» :=
@@ -147,7 +147,7 @@ def «ExprBin».«field:Right» (node : «ExprBin») : _root_.GoLean.«github.co
 theorem «ExprBin».«field_size:Right» (node : «ExprBin») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«ExprBin».«field:Right»] <;> omega
-local grind_pattern «ExprBin».«field_size:Right» => node.«field:Right»
+grind_pattern «ExprBin».«field_size:Right» => node.«field:Right»
 
 structure «TargetExprInt» where
   «field:Word» : _root_.UInt64
@@ -187,7 +187,7 @@ def «TargetExprOffset».«field:Base» (node : «TargetExprOffset») : _root_.G
 theorem «TargetExprOffset».«field_size:Base» (node : «TargetExprOffset») :
     sizeOf node.«field:Base» < sizeOf node := by
   cases node <;> simp [«TargetExprOffset».«field:Base»] <;> omega
-local grind_pattern «TargetExprOffset».«field_size:Base» => node.«field:Base»
+grind_pattern «TargetExprOffset».«field_size:Base» => node.«field:Base»
 
 set_option linter.unusedVariables false in
 def «TargetExprOffset».«field:Displacement» (node : «TargetExprOffset») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetExpr» :=
@@ -198,7 +198,7 @@ def «TargetExprOffset».«field:Displacement» (node : «TargetExprOffset») : 
 theorem «TargetExprOffset».«field_size:Displacement» (node : «TargetExprOffset») :
     sizeOf node.«field:Displacement» < sizeOf node := by
   cases node <;> simp [«TargetExprOffset».«field:Displacement»] <;> omega
-local grind_pattern «TargetExprOffset».«field_size:Displacement» => node.«field:Displacement»
+grind_pattern «TargetExprOffset».«field_size:Displacement» => node.«field:Displacement»
 
 set_option linter.unusedVariables false in
 def «TargetExprLoad».«field:Address» (node : «TargetExprLoad») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetExpr» :=
@@ -209,7 +209,7 @@ def «TargetExprLoad».«field:Address» (node : «TargetExprLoad») : _root_.Go
 theorem «TargetExprLoad».«field_size:Address» (node : «TargetExprLoad») :
     sizeOf node.«field:Address» < sizeOf node := by
   cases node <;> simp [«TargetExprLoad».«field:Address»] <;> omega
-local grind_pattern «TargetExprLoad».«field_size:Address» => node.«field:Address»
+grind_pattern «TargetExprLoad».«field_size:Address» => node.«field:Address»
 
 set_option linter.unusedVariables false in
 def «TargetExprBin».«field:Op» (node : «TargetExprBin») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Binop» :=
@@ -226,7 +226,7 @@ def «TargetExprBin».«field:Left» (node : «TargetExprBin») : _root_.GoLean.
 theorem «TargetExprBin».«field_size:Left» (node : «TargetExprBin») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«TargetExprBin».«field:Left»] <;> omega
-local grind_pattern «TargetExprBin».«field_size:Left» => node.«field:Left»
+grind_pattern «TargetExprBin».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «TargetExprBin».«field:Right» (node : «TargetExprBin») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetExpr» :=
@@ -237,7 +237,7 @@ def «TargetExprBin».«field:Right» (node : «TargetExprBin») : _root_.GoLean
 theorem «TargetExprBin».«field_size:Right» (node : «TargetExprBin») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«TargetExprBin».«field:Right»] <;> omega
-local grind_pattern «TargetExprBin».«field_size:Right» => node.«field:Right»
+grind_pattern «TargetExprBin».«field_size:Right» => node.«field:Right»
 
 structure «StmtSkip» where
 
@@ -291,7 +291,7 @@ def «StmtSeq».«field:First» (node : «StmtSeq») : _root_.GoLean.«github.co
 theorem «StmtSeq».«field_size:First» (node : «StmtSeq») :
     sizeOf node.«field:First» < sizeOf node := by
   cases node <;> simp [«StmtSeq».«field:First»] <;> omega
-local grind_pattern «StmtSeq».«field_size:First» => node.«field:First»
+grind_pattern «StmtSeq».«field_size:First» => node.«field:First»
 
 set_option linter.unusedVariables false in
 def «StmtSeq».«field:Second» (node : «StmtSeq») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Stmt» :=
@@ -302,7 +302,7 @@ def «StmtSeq».«field:Second» (node : «StmtSeq») : _root_.GoLean.«github.c
 theorem «StmtSeq».«field_size:Second» (node : «StmtSeq») :
     sizeOf node.«field:Second» < sizeOf node := by
   cases node <;> simp [«StmtSeq».«field:Second»] <;> omega
-local grind_pattern «StmtSeq».«field_size:Second» => node.«field:Second»
+grind_pattern «StmtSeq».«field_size:Second» => node.«field:Second»
 
 set_option linter.unusedVariables false in
 def «StmtIf».«field:Condition» (node : «StmtIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Expr» :=
@@ -319,7 +319,7 @@ def «StmtIf».«field:Yes» (node : «StmtIf») : _root_.GoLean.«github.com/fr
 theorem «StmtIf».«field_size:Yes» (node : «StmtIf») :
     sizeOf node.«field:Yes» < sizeOf node := by
   cases node <;> simp [«StmtIf».«field:Yes»] <;> omega
-local grind_pattern «StmtIf».«field_size:Yes» => node.«field:Yes»
+grind_pattern «StmtIf».«field_size:Yes» => node.«field:Yes»
 
 set_option linter.unusedVariables false in
 def «StmtIf».«field:No» (node : «StmtIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Stmt» :=
@@ -330,7 +330,7 @@ def «StmtIf».«field:No» (node : «StmtIf») : _root_.GoLean.«github.com/fre
 theorem «StmtIf».«field_size:No» (node : «StmtIf») :
     sizeOf node.«field:No» < sizeOf node := by
   cases node <;> simp [«StmtIf».«field:No»] <;> omega
-local grind_pattern «StmtIf».«field_size:No» => node.«field:No»
+grind_pattern «StmtIf».«field_size:No» => node.«field:No»
 
 set_option linter.unusedVariables false in
 def «StmtWhile».«field:Condition» (node : «StmtWhile») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«Expr» :=
@@ -347,7 +347,7 @@ def «StmtWhile».«field:Body» (node : «StmtWhile») : _root_.GoLean.«github
 theorem «StmtWhile».«field_size:Body» (node : «StmtWhile») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«StmtWhile».«field:Body»] <;> omega
-local grind_pattern «StmtWhile».«field_size:Body» => node.«field:Body»
+grind_pattern «StmtWhile».«field_size:Body» => node.«field:Body»
 
 structure «TargetStmtSkip» where
 
@@ -406,7 +406,7 @@ def «TargetStmtSeq».«field:First» (node : «TargetStmtSeq») : _root_.GoLean
 theorem «TargetStmtSeq».«field_size:First» (node : «TargetStmtSeq») :
     sizeOf node.«field:First» < sizeOf node := by
   cases node <;> simp [«TargetStmtSeq».«field:First»] <;> omega
-local grind_pattern «TargetStmtSeq».«field_size:First» => node.«field:First»
+grind_pattern «TargetStmtSeq».«field_size:First» => node.«field:First»
 
 set_option linter.unusedVariables false in
 def «TargetStmtSeq».«field:Second» (node : «TargetStmtSeq») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetStmt» :=
@@ -417,7 +417,7 @@ def «TargetStmtSeq».«field:Second» (node : «TargetStmtSeq») : _root_.GoLea
 theorem «TargetStmtSeq».«field_size:Second» (node : «TargetStmtSeq») :
     sizeOf node.«field:Second» < sizeOf node := by
   cases node <;> simp [«TargetStmtSeq».«field:Second»] <;> omega
-local grind_pattern «TargetStmtSeq».«field_size:Second» => node.«field:Second»
+grind_pattern «TargetStmtSeq».«field_size:Second» => node.«field:Second»
 
 set_option linter.unusedVariables false in
 def «TargetStmtIf».«field:Condition» (node : «TargetStmtIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetExpr» :=
@@ -434,7 +434,7 @@ def «TargetStmtIf».«field:Yes» (node : «TargetStmtIf») : _root_.GoLean.«g
 theorem «TargetStmtIf».«field_size:Yes» (node : «TargetStmtIf») :
     sizeOf node.«field:Yes» < sizeOf node := by
   cases node <;> simp [«TargetStmtIf».«field:Yes»] <;> omega
-local grind_pattern «TargetStmtIf».«field_size:Yes» => node.«field:Yes»
+grind_pattern «TargetStmtIf».«field_size:Yes» => node.«field:Yes»
 
 set_option linter.unusedVariables false in
 def «TargetStmtIf».«field:No» (node : «TargetStmtIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetStmt» :=
@@ -445,7 +445,7 @@ def «TargetStmtIf».«field:No» (node : «TargetStmtIf») : _root_.GoLean.«gi
 theorem «TargetStmtIf».«field_size:No» (node : «TargetStmtIf») :
     sizeOf node.«field:No» < sizeOf node := by
   cases node <;> simp [«TargetStmtIf».«field:No»] <;> omega
-local grind_pattern «TargetStmtIf».«field_size:No» => node.«field:No»
+grind_pattern «TargetStmtIf».«field_size:No» => node.«field:No»
 
 set_option linter.unusedVariables false in
 def «TargetStmtBlock».«field:Body» (node : «TargetStmtBlock») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetStmt» :=
@@ -456,7 +456,7 @@ def «TargetStmtBlock».«field:Body» (node : «TargetStmtBlock») : _root_.GoL
 theorem «TargetStmtBlock».«field_size:Body» (node : «TargetStmtBlock») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«TargetStmtBlock».«field:Body»] <;> omega
-local grind_pattern «TargetStmtBlock».«field_size:Body» => node.«field:Body»
+grind_pattern «TargetStmtBlock».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «TargetStmtLoop».«field:Body» (node : «TargetStmtLoop») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«TargetStmt» :=
@@ -467,7 +467,7 @@ def «TargetStmtLoop».«field:Body» (node : «TargetStmtLoop») : _root_.GoLea
 theorem «TargetStmtLoop».«field_size:Body» (node : «TargetStmtLoop») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«TargetStmtLoop».«field:Body»] <;> omega
-local grind_pattern «TargetStmtLoop».«field_size:Body» => node.«field:Body»
+grind_pattern «TargetStmtLoop».«field_size:Body» => node.«field:Body»
 
 structure «Object» where
   «field:Name» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«ID»

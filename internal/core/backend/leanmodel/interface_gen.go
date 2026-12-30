@@ -2,4 +2,4 @@
 
 package leanmodel
 
-// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel","Signature":"144ee93de334ee4be6e482c286e86dac8d2125352db35719ae69c739d2382050","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}
+// gosetta:interface {"ImportPath":"github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel","Signature":"c420ca1a5e882fab7a37f0a1f0f6ba94347413014634f0006a401bb674745d0b","Compiler":"da7109e512c9aab0b89ee6686c813f3bbd718a9a41bfa702ff14111509a7d127","Dependencies":{}}

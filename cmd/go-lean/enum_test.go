@@ -232,23 +232,6 @@ func Identity(stmt Stmt) Stmt { return stmt }
 	}
 }
 
-func TestRejectRecursiveRecordList(t *testing.T) {
-	workspace(t, true)
-	put(t, "model.go", `package model
-import "github.com/frederik-jatzkowski/go-lean/pkg/lean"
-type Node struct {
- Next lean.Box[Node]
- Children lean.List[Node]
-}
-//golean:export
-func Identity(node Node) Node { return node }
-`)
-	const want = "unsupported container in recursive type Node"
-	if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), want) {
-		t.Fatalf("wanted %q, got %v", want, err)
-	}
-}
-
 func TestBoxedEnumDefault(t *testing.T) {
 	if _, err := exec.LookPath("lake"); err != nil {
 		t.Skip("lake is unavailable")

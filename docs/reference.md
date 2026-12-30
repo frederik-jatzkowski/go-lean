@@ -28,7 +28,7 @@ Use the exact `//golean:` prefix in Go doc comments.
 | `//golean:assume name : proposition` | Declare a law about a dependency function with modeled parameter and result types. Use its unqualified Go name in the law. |
 | `//golean:assume+ continuation` | Continue a dependency law on consecutive lines. |
 | `//golean:abstract alias.Function` | Replace an explicitly named direct call from a verified root with a contract parameter. A local function can use an unqualified name. The generated caller imports the modules for named types in the contract signature. |
-| `//golean:termination:by measure` | Supply a Lean `Nat` measure over a directly recursive function's entry parameters. |
+| `//golean:termination:by measure` | Supply a Lean `Nat` measure over the entry parameters of a recursive function. Every function in a mutually recursive group needs one. |
 
 ## Lean files
 

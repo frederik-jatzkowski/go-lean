@@ -13,12 +13,14 @@ type context struct {
 	declarations  map[cg.Symbol]cg.Declaration
 	recursive     map[cg.Symbol]bool
 	word          string
-	self          cg.Symbol
+	group         map[cg.Symbol]bool // functions that are mutually recursive with the current one
 	measured      bool
+	optionSize    bool
 	bindings      map[uint]uint
 	continuations int
 	span          build.SourceSpan
 	folds         map[string]bool
+	memberFolds   map[string]bool
 	err           error
 }
 
@@ -52,7 +54,7 @@ func lower(program cg.Program) (lm.Workspace, error) {
 		if pkg.WordBits == 32 {
 			word = "UInt32"
 		}
-		c := context{pkg: pkg, declarations: all, word: word, folds: map[string]bool{}}
+		c := context{pkg: pkg, declarations: all, word: word, folds: map[string]bool{}, memberFolds: map[string]bool{}}
 		built, err := c.modules()
 		if err != nil {
 			return lm.Workspace{}, err
@@ -74,6 +76,22 @@ func (c *context) modules() ([]lm.Module, error) {
 	}
 	var commands, laws, proofs, checks []lm.Command
 	for _, group := range groups {
+		if functions, ok := functionGroup(decls, group); ok {
+			c.group = make(map[cg.Symbol]bool, len(group))
+			for _, fn := range functions {
+				if fn.Termination == "" {
+					return nil, fmt.Errorf("%s: recursive function %s has no termination directive", c.pkg.Path, fn.Symbol.Name)
+				}
+				c.group[fn.Symbol] = true
+			}
+			var definitions []lm.Command
+			for _, fn := range functions {
+				definitions = append(definitions, c.function(fn)...)
+			}
+			commands = append(commands, lm.MakeMutual(seq(definitions...)))
+			c.group = nil
+			continue
+		}
 		if len(group) > 1 {
 			c.recursive = make(map[cg.Symbol]bool, len(group))
 			for _, index := range group {
@@ -117,12 +135,13 @@ func (c *context) modules() ([]lm.Module, error) {
 				if d.Termination == "" {
 					return nil, fmt.Errorf("%s: recursive function %s has no termination directive", c.pkg.Path, key.Name)
 				}
+				c.group = map[cg.Symbol]bool{key: true}
 			default:
 				return nil, fmt.Errorf("%s: unsupported recursive declaration %s", c.pkg.Path, key.Name)
 			}
 		}
 		commands = append(commands, c.declaration(decl)...)
-		c.recursive = nil
+		c.recursive, c.group = nil, nil
 	}
 
 	addLaw := func(proposition cg.Proposition, fn *cg.Function) {
@@ -160,7 +179,7 @@ func (c *context) modules() ([]lm.Module, error) {
 	for _, extra := range list(c.pkg.LeanImports) {
 		imports = append(imports, lm.MakeExternalImport(extra.Value))
 	}
-	commands = append(c.foldDefinitions(), commands...)
+	commands = append(c.helperDefinitions(), commands...)
 	model := []lm.Command{lm.MakeNamespace(namespace(c.pkg.Path), seq(commands...))}
 	if len(laws) != 0 {
 		lawCommands := append([]lm.Command{lm.MakeDisableAutoImplicit()}, laws...)
@@ -214,7 +233,7 @@ func (c *context) declaration(decl cg.Declaration) []lm.Command {
 }
 
 func (c *context) function(fn cg.Function) []lm.Command {
-	c.self, c.measured = fn.Symbol, fn.Termination != ""
+	c.measured = fn.Termination != ""
 	c.span = fn.Span
 	c.bindings = make(map[uint]uint)
 	c.continuations = 0
@@ -253,6 +272,27 @@ func (c *context) function(fn cg.Function) []lm.Command {
 	return append(defs, def)
 }
 
+// functionGroup selects the members of a mutually recursive function group.
+func functionGroup(decls []cg.Declaration, group []int) ([]cg.Function, bool) {
+	if len(group) < 2 {
+		return nil, false
+	}
+	functions := make([]cg.Function, len(group))
+	for i, index := range group {
+		fn, ok := decls[index].Case().(cg.Function)
+		if !ok {
+			return nil, false
+		}
+		functions[i] = fn
+	}
+	return functions, true
+}
+
+func (c *context) recursiveElement(element cg.Type, group map[cg.Symbol]bool) bool {
+	named, ok := c.underlying(element).Case().(cg.NamedType)
+	return ok && group[named.Symbol]
+}
+
 func (c *context) projections(record cg.Record) []lm.Command {
 	var definitions []lm.Command
 	fields := list(record.Fields)
@@ -287,6 +327,12 @@ func (c *context) projections(record cg.Record) []lm.Command {
 		switch t := c.underlying(f.Type).Case().(type) {
 		case cg.NamedType:
 			direct = saved[t.Symbol]
+		case cg.ListType:
+			direct = c.recursiveElement(t.UseElement(), saved)
+		case cg.ArrayType:
+			direct = c.recursiveElement(t.UseElement(), saved)
+		case cg.OptionType:
+			direct = c.recursiveElement(t.UseElement(), saved)
 		case cg.BoxType:
 			if element, ok := c.underlying(t.UseElement()).Case().(cg.NamedType); ok && saved[element.Symbol] {
 				fallback = c.typ(t.UseElement())

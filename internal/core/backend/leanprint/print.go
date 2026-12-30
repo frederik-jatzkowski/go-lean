@@ -182,15 +182,10 @@ func (p printer) command(out *strings.Builder, command lm.Command) {
 	case lm.Abbrev:
 		fmt.Fprintf(out, "\nabbrev %s : %s := %s\n", name(v.Name), term(v.Type), term(v.Value))
 	case lm.Definition:
-		fmt.Fprintln(out, "\nset_option linter.unusedVariables false in")
-		if _, absent := v.Termination.Case().(lm.Absent); !absent {
-			fmt.Fprintln(out, "set_option linter.unusedSimpArgs false in")
-		}
-		fmt.Fprintf(out, "def %s%s : %s :=\n  %s\n", name(v.Name), parameters(v.Parameters), term(v.Type), term(v.Value))
-		if measure := term(v.Termination); measure != "" {
-			fmt.Fprintln(out, "termination_by", measure)
-			fmt.Fprint(out, decreasing)
-		}
+		fmt.Fprintln(out)
+		_, absent := v.Termination.Case().(lm.Absent)
+		definitionOptions(out, !absent)
+		definition(out, v)
 	case lm.Theorem:
 		fmt.Fprintf(out, "\ntheorem %s%s : %s := %s\n", name(v.Name), parameters(v.Parameters), term(v.Type), term(v.Proof))
 	case lm.SimpTheorem:
@@ -202,8 +197,19 @@ func (p printer) command(out *strings.Builder, command lm.Command) {
 		fmt.Fprintf(out, "\ninductive %s where\n", name(v.Name))
 		fields(out, v.Constructors, "| ")
 	case lm.Mutual:
-		fmt.Fprintln(out, "\nmutual")
-		for _, child := range list(v.Declarations) {
+		fmt.Fprintln(out)
+		declarations := list(v.Declarations)
+		if _, ok := declarations[0].Case().(lm.Definition); ok {
+			definitionOptions(out, true)
+		}
+		fmt.Fprintln(out, "mutual")
+		for _, child := range declarations {
+			// Options cannot be set inside a mutual block.
+			if d, ok := child.Case().(lm.Definition); ok {
+				fmt.Fprintln(out)
+				definition(out, d)
+				continue
+			}
 			p.command(out, child)
 		}
 		fmt.Fprintln(out, "end")
@@ -221,6 +227,29 @@ func (p printer) command(out *strings.Builder, command lm.Command) {
 		projectionSize(out, v)
 	case lm.DeclareAudit:
 		fmt.Fprint(out, audit)
+	case lm.MemberFold:
+		if v.Until {
+			fmt.Fprint(out, memberFoldUntil)
+		} else {
+			fmt.Fprint(out, memberFold)
+		}
+	case lm.OptionSize:
+		fmt.Fprint(out, optionSize)
+	}
+}
+
+func definitionOptions(out *strings.Builder, recursive bool) {
+	fmt.Fprintln(out, "set_option linter.unusedVariables false in")
+	if recursive {
+		fmt.Fprintln(out, "set_option linter.unusedSimpArgs false in")
+	}
+}
+
+func definition(out *strings.Builder, v lm.Definition) {
+	fmt.Fprintf(out, "def %s%s : %s :=\n  %s\n", name(v.Name), parameters(v.Parameters), term(v.Type), term(v.Value))
+	if measure := term(v.Termination); measure != "" {
+		fmt.Fprintln(out, "termination_by", measure)
+		fmt.Fprint(out, decreasing)
 	}
 }
 
@@ -233,7 +262,7 @@ func projectionSize(out *strings.Builder, projection lm.ProjectionSize) {
 		fmt.Fprintf(out, "\ntheorem %s (node : %s) :\n", theorem, term(projection.RecordType))
 		fmt.Fprintf(out, "    sizeOf %s < sizeOf node := by\n", selectField)
 		fmt.Fprintf(out, "  cases node <;> simp [%s] <;> omega\n", proj)
-		fmt.Fprintf(out, "local grind_pattern %s => %s\n", theorem, selectField)
+		fmt.Fprintf(out, "grind_pattern %s => %s\n", theorem, selectField)
 		return
 	}
 	args := make([]string, projection.Arity)
@@ -243,7 +272,7 @@ func projectionSize(out *strings.Builder, projection lm.ProjectionSize) {
 	fmt.Fprintf(out, "\n@[local simp] theorem %s (node : %s) (fallback : %s)\n", theorem, term(projection.RecordType), fallback)
 	fmt.Fprintf(out, "    (present : %s.isSome = true) :\n    sizeOf (%s.getD fallback) < sizeOf node := by\n", selectField, selectField)
 	fmt.Fprintf(out, "  cases node with\n  | mk %s => cases %s <;> simp_all [%s] <;> omega\n", strings.Join(args, " "), args[projection.Index], proj)
-	fmt.Fprintf(out, "local grind_pattern %s => %s.getD fallback\n", theorem, selectField)
+	fmt.Fprintf(out, "grind_pattern %s => %s.getD fallback\n", theorem, selectField)
 }
 
 func seqPart(n lm.Name) lean.List[lm.NamePart] {

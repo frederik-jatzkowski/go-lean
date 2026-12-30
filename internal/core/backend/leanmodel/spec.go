@@ -39,6 +39,10 @@ func Spec() *gosetta.IRSpec {
 			f.Variant("ProjectionSize", f.SortField("Name", name), f.SortField("Projection", name),
 				f.SortField("RecordType", term), f.SortField("FallbackType", term),
 				f.Field[int]("Index"), f.Field[int]("Arity")),
+			// MemberFold is a list fold whose step knows that its item is in the list.
+			f.Variant("MemberFold", f.Field[bool]("Until")),
+			// OptionSize relates the size of an option to the size of its value.
+			f.Variant("OptionSize"),
 			f.Variant("DeclareAudit")),
 		f.Enum(term,
 			f.Variant("Absent"),

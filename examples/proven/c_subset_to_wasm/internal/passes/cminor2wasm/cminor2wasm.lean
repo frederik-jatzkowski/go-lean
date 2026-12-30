@@ -2,7 +2,6 @@
 import Std
 import «internal».«ir».«ir»
 import internal.passes.cminor2wasm.lean.Spec
-import internal.ir.Termination
 
 namespace GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm»
 
@@ -193,7 +192,7 @@ def «Sequence».«field:First» (node : «Sequence») : _root_.GoLean.«github.
 theorem «Sequence».«field_size:First» (node : «Sequence») :
     sizeOf node.«field:First» < sizeOf node := by
   cases node <;> simp [«Sequence».«field:First»] <;> omega
-local grind_pattern «Sequence».«field_size:First» => node.«field:First»
+grind_pattern «Sequence».«field_size:First» => node.«field:First»
 
 set_option linter.unusedVariables false in
 def «Sequence».«field:Second» (node : «Sequence») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«Code» :=
@@ -204,7 +203,7 @@ def «Sequence».«field:Second» (node : «Sequence») : _root_.GoLean.«github
 theorem «Sequence».«field_size:Second» (node : «Sequence») :
     sizeOf node.«field:Second» < sizeOf node := by
   cases node <;> simp [«Sequence».«field:Second»] <;> omega
-local grind_pattern «Sequence».«field_size:Second» => node.«field:Second»
+grind_pattern «Sequence».«field_size:Second» => node.«field:Second»
 
 set_option linter.unusedVariables false in
 def «Block».«field:Body» (node : «Block») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«Code» :=
@@ -215,7 +214,7 @@ def «Block».«field:Body» (node : «Block») : _root_.GoLean.«github.com/fre
 theorem «Block».«field_size:Body» (node : «Block») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Block».«field:Body»] <;> omega
-local grind_pattern «Block».«field_size:Body» => node.«field:Body»
+grind_pattern «Block».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «Loop».«field:Body» (node : «Loop») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«Code» :=
@@ -226,7 +225,7 @@ def «Loop».«field:Body» (node : «Loop») : _root_.GoLean.«github.com/frede
 theorem «Loop».«field_size:Body» (node : «Loop») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Loop».«field:Body»] <;> omega
-local grind_pattern «Loop».«field_size:Body» => node.«field:Body»
+grind_pattern «Loop».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «If».«field:Yes» (node : «If») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«Code» :=
@@ -237,7 +236,7 @@ def «If».«field:Yes» (node : «If») : _root_.GoLean.«github.com/frederik-j
 theorem «If».«field_size:Yes» (node : «If») :
     sizeOf node.«field:Yes» < sizeOf node := by
   cases node <;> simp [«If».«field:Yes»] <;> omega
-local grind_pattern «If».«field_size:Yes» => node.«field:Yes»
+grind_pattern «If».«field_size:Yes» => node.«field:Yes»
 
 set_option linter.unusedVariables false in
 def «If».«field:No» (node : «If») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«Code» :=
@@ -248,7 +247,7 @@ def «If».«field:No» (node : «If») : _root_.GoLean.«github.com/frederik-ja
 theorem «If».«field_size:No» (node : «If») :
     sizeOf node.«field:No» < sizeOf node := by
   cases node <;> simp [«If».«field:No»] <;> omega
-local grind_pattern «If».«field_size:No» => node.«field:No»
+grind_pattern «If».«field_size:No» => node.«field:No»
 
 structure «arguments» where
   «field:Context» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/cminor2wasm».«context»
@@ -317,7 +316,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 set_option linter.unusedVariables false in
@@ -358,7 +357,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 set_option linter.unusedVariables false in

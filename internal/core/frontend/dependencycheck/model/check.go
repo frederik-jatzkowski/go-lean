@@ -10,8 +10,6 @@ import (
 type checker struct {
 	index    sf.Index
 	failures []build.Diagnostic
-	active   map[uint]bool
-	done     map[uint]bool
 	calls    map[uint][]call
 }
 
@@ -25,7 +23,7 @@ func (c *checker) reject(code, message string, span build.SourceSpan) {
 }
 
 func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
-	c := checker{index: sf.New(program), active: map[uint]bool{}, done: map[uint]bool{}, calls: map[uint][]call{}}
+	c := checker{index: sf.New(program), calls: map[uint][]call{}}
 	var functions, types []uint
 	for _, pkg := range sf.Items(program.Packages) {
 		for _, file := range sf.Items(pkg.Files) {
@@ -46,9 +44,7 @@ func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 		}
 	}
 	c.checkTypeGroups(types)
-	for _, id := range functions {
-		c.visit(id)
-	}
+	c.checkFunctionGroups(functions)
 	if len(c.failures) != 0 {
 		return lean.Err[bool](sf.List(c.failures))
 	}
@@ -130,33 +126,45 @@ func (c *checker) function(d lg.FuncDecl, pkg lg.Package) {
 	})
 }
 
-func (c *checker) visit(id uint) {
-	if c.done[id] {
-		return
+// checkFunctionGroups requires a termination measure for every function that
+// can reach itself through direct calls and fold steps.
+func (c *checker) checkFunctionGroups(functions []uint) {
+	graph := make(map[uint][]uint, len(functions))
+	for _, id := range functions {
+		graph[id] = nil
+		for _, edge := range c.calls[id] {
+			graph[id] = append(graph[id], edge.target)
+		}
 	}
-	c.active[id] = true
+	for _, group := range components(functions, graph) {
+		members := map[uint]bool{}
+		for _, id := range group {
+			members[id] = true
+		}
+		for _, id := range group {
+			c.checkRecursion(id, members)
+		}
+	}
+}
+
+func (c *checker) checkRecursion(id uint, group map[uint]bool) {
+	function := c.index.Objects[id].Function
 	recursive := false
 	for _, edge := range c.calls[id] {
-		switch {
-		case edge.target == id:
-			recursive = true
-			if c.index.Objects[id].Function.Termination == "" {
-				c.reject("missing_termination", "recursive call requires a termination directive", edge.span)
-			}
-		case c.active[edge.target]:
-			c.reject("mutual_recursion", "mutual function recursion is unsupported", edge.span)
-		default:
-			c.visit(edge.target)
+		if !group[edge.target] {
+			continue
+		}
+		recursive = true
+		if function.Termination == "" {
+			c.reject("missing_termination", "recursive call requires a termination directive", edge.span)
 		}
 	}
 	declaration := c.index.Declarations[id]
-	if object := c.index.Objects[id]; recursive && !object.Function.Abstract.IsEmpty() {
+	if recursive && !function.Abstract.IsEmpty() {
 		c.reject("recursive_contract_root", "recursive functions cannot declare abstract dependencies", sf.Span(declaration))
-	} else if !recursive && object.Function.Termination != "" {
+	} else if !recursive && function.Termination != "" {
 		c.reject("unused_termination", "termination directive requires a recursive call", sf.Span(declaration))
 	}
-	delete(c.active, id)
-	c.done[id] = true
 }
 
 func (c *checker) zeroCycle(id uint, active, done map[uint]bool) bool {

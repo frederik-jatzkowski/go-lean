@@ -54,50 +54,45 @@ func (c *checker) checkTypeGroups(types []uint) {
 			graph[id] = edges
 		}
 	}
-	for _, group := range components(types, graph) {
+	targets := make(map[uint][]uint, len(graph))
+	for id, edges := range graph {
+		for _, edge := range edges {
+			targets[id] = append(targets[id], edge.target)
+		}
+	}
+	for _, group := range components(types, targets) {
 		members := map[uint]bool{}
-		hasEnum := false
 		for _, id := range group {
 			members[id] = true
-			hasEnum = hasEnum || c.index.Objects[id].HasEnum
 		}
-		recursive := len(group) > 1
-		selfBox := false
 		for _, id := range group {
 			for _, edge := range graph[id] {
-				if !members[edge.target] {
-					continue
-				}
-				recursive = true
-				selfBox = selfBox || id == edge.target && edge.containers == 1 && edge.container == "Box"
-				if !validRecursiveEdge(edge, hasEnum) {
+				if members[edge.target] && !validRecursiveEdge(edge) {
 					c.reject("recursive_type_edge", "unsupported container in recursive type "+c.index.Objects[id].Name, sf.Span(c.index.Declarations[id]))
 				}
 			}
 		}
-		if recursive && !hasEnum && (len(group) != 1 || !selfBox) {
-			id := group[0]
-			c.reject("recursive_record", "recursive records require a direct self Box or an enum group", sf.Span(c.index.Declarations[id]))
-		}
 	}
 }
 
-func validRecursiveEdge(edge typeEdge, hasEnum bool) bool {
-	if edge.containers == 0 || edge.containers == 1 && edge.container == "Box" {
+// validRecursiveEdge accepts references that Lean's inductive types support.
+// Go itself rejects groups without indirection.
+func validRecursiveEdge(edge typeEdge) bool {
+	if edge.containers == 0 {
 		return true
 	}
-	if edge.containers != 1 || !hasEnum {
+	if edge.containers != 1 {
 		return false
 	}
 	switch edge.container {
-	case "Array", "List", "Option", "FoldControl", "Result":
+	case "Box", "Array", "List", "Option", "FoldControl", "Result":
 		return true
 	}
 	return false
 }
 
 // components visits declaration dependencies in input order.
-func components(ids []uint, graph map[uint][]typeEdge) [][]uint {
+func components(ids []uint, graph map[uint][]uint) [][]uint {
 	var groups [][]uint
 	var stack []uint
 	type state struct {
@@ -105,6 +100,10 @@ func components(ids []uint, graph map[uint][]typeEdge) [][]uint {
 		active      bool
 	}
 	states := map[uint]state{}
+	known := make(map[uint]bool, len(ids))
+	for _, id := range ids {
+		known[id] = true
+	}
 	count := 0
 	var visit func(uint)
 	visit = func(id uint) {
@@ -112,14 +111,14 @@ func components(ids []uint, graph map[uint][]typeEdge) [][]uint {
 		node := state{number: count, low: count, active: true}
 		states[id] = node
 		stack = append(stack, id)
-		for _, edge := range graph[id] {
-			if _, exists := graph[edge.target]; !exists {
+		for _, next := range graph[id] {
+			if !known[next] {
 				continue
 			}
-			target := states[edge.target]
+			target := states[next]
 			if target.number == 0 {
-				visit(edge.target)
-				node.low = min(node.low, states[edge.target].low)
+				visit(next)
+				node.low = min(node.low, states[next].low)
 			} else if target.active {
 				node.low = min(node.low, target.number)
 			}

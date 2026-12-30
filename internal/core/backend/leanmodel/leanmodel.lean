@@ -70,6 +70,15 @@ set_option linter.unusedVariables false in
 def «AuditProof$UseLaw» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«AuditProof») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name» :=
   («local:0»).«field:Law»
 
+structure «MemberFold» where
+  «field:Until» : _root_.Bool
+
+set_option linter.unusedVariables false in
+def «MemberFold$UseUntil» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«MemberFold») : _root_.Bool :=
+  («local:0»).«field:Until»
+
+structure «OptionSize» where
+
 structure «DeclareAudit» where
 
 structure «Absent» where
@@ -234,13 +243,18 @@ def «Apply».«field:Function» (node : «Apply») : _root_.GoLean.«github.com
 theorem «Apply».«field_size:Function» (node : «Apply») :
     sizeOf node.«field:Function» < sizeOf node := by
   cases node <;> simp [«Apply».«field:Function»] <;> omega
-local grind_pattern «Apply».«field_size:Function» => node.«field:Function»
+grind_pattern «Apply».«field_size:Function» => node.«field:Function»
 
 set_option linter.unusedVariables false in
 def «Apply».«field:Arguments» (node : «Apply») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Apply».mk _ value => value)
 
 @[simp] theorem «Apply».«field_mk:Arguments» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) : ((«Apply».«field:Arguments» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Apply».mk arg0 arg1)) = arg1) := rfl
+
+theorem «Apply».«field_size:Arguments» (node : «Apply») :
+    sizeOf node.«field:Arguments» < sizeOf node := by
+  cases node <;> simp [«Apply».«field:Arguments»] <;> omega
+grind_pattern «Apply».«field_size:Arguments» => node.«field:Arguments»
 
 set_option linter.unusedVariables false in
 def «Annotation».«field:Value» (node : «Annotation») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -251,7 +265,7 @@ def «Annotation».«field:Value» (node : «Annotation») : _root_.GoLean.«git
 theorem «Annotation».«field_size:Value» (node : «Annotation») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«Annotation».«field:Value»] <;> omega
-local grind_pattern «Annotation».«field_size:Value» => node.«field:Value»
+grind_pattern «Annotation».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «Annotation».«field:Type» (node : «Annotation») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -262,7 +276,7 @@ def «Annotation».«field:Type» (node : «Annotation») : _root_.GoLean.«gith
 theorem «Annotation».«field_size:Type» (node : «Annotation») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«Annotation».«field:Type»] <;> omega
-local grind_pattern «Annotation».«field_size:Type» => node.«field:Type»
+grind_pattern «Annotation».«field_size:Type» => node.«field:Type»
 
 set_option linter.unusedVariables false in
 def «Binder».«field:Name» (node : «Binder») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -273,7 +287,7 @@ def «Binder».«field:Name» (node : «Binder») : _root_.GoLean.«github.com/f
 theorem «Binder».«field_size:Name» (node : «Binder») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«Binder».«field:Name»] <;> omega
-local grind_pattern «Binder».«field_size:Name» => node.«field:Name»
+grind_pattern «Binder».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «Binder».«field:Type» (node : «Binder») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -284,7 +298,7 @@ def «Binder».«field:Type» (node : «Binder») : _root_.GoLean.«github.com/f
 theorem «Binder».«field_size:Type» (node : «Binder») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«Binder».«field:Type»] <;> omega
-local grind_pattern «Binder».«field_size:Type» => node.«field:Type»
+grind_pattern «Binder».«field_size:Type» => node.«field:Type»
 
 set_option linter.unusedVariables false in
 def «ImplicitBinder».«field:Name» (node : «ImplicitBinder») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -295,7 +309,7 @@ def «ImplicitBinder».«field:Name» (node : «ImplicitBinder») : _root_.GoLea
 theorem «ImplicitBinder».«field_size:Name» (node : «ImplicitBinder») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«ImplicitBinder».«field:Name»] <;> omega
-local grind_pattern «ImplicitBinder».«field_size:Name» => node.«field:Name»
+grind_pattern «ImplicitBinder».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «ImplicitBinder».«field:Type» (node : «ImplicitBinder») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -306,7 +320,7 @@ def «ImplicitBinder».«field:Type» (node : «ImplicitBinder») : _root_.GoLea
 theorem «ImplicitBinder».«field_size:Type» (node : «ImplicitBinder») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«ImplicitBinder».«field:Type»] <;> omega
-local grind_pattern «ImplicitBinder».«field_size:Type» => node.«field:Type»
+grind_pattern «ImplicitBinder».«field_size:Type» => node.«field:Type»
 
 set_option linter.unusedVariables false in
 def «Let».«field:Name» (node : «Let») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -317,7 +331,7 @@ def «Let».«field:Name» (node : «Let») : _root_.GoLean.«github.com/frederi
 theorem «Let».«field_size:Name» (node : «Let») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«Let».«field:Name»] <;> omega
-local grind_pattern «Let».«field_size:Name» => node.«field:Name»
+grind_pattern «Let».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «Let».«field:Value» (node : «Let») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -328,7 +342,7 @@ def «Let».«field:Value» (node : «Let») : _root_.GoLean.«github.com/freder
 theorem «Let».«field_size:Value» (node : «Let») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«Let».«field:Value»] <;> omega
-local grind_pattern «Let».«field_size:Value» => node.«field:Value»
+grind_pattern «Let».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «Let».«field:Body» (node : «Let») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -339,7 +353,7 @@ def «Let».«field:Body» (node : «Let») : _root_.GoLean.«github.com/frederi
 theorem «Let».«field_size:Body» (node : «Let») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Let».«field:Body»] <;> omega
-local grind_pattern «Let».«field_size:Body» => node.«field:Body»
+grind_pattern «Let».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «If».«field:Condition» (node : «If») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -350,7 +364,7 @@ def «If».«field:Condition» (node : «If») : _root_.GoLean.«github.com/fred
 theorem «If».«field_size:Condition» (node : «If») :
     sizeOf node.«field:Condition» < sizeOf node := by
   cases node <;> simp [«If».«field:Condition»] <;> omega
-local grind_pattern «If».«field_size:Condition» => node.«field:Condition»
+grind_pattern «If».«field_size:Condition» => node.«field:Condition»
 
 set_option linter.unusedVariables false in
 def «If».«field:Then» (node : «If») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -361,7 +375,7 @@ def «If».«field:Then» (node : «If») : _root_.GoLean.«github.com/frederik-
 theorem «If».«field_size:Then» (node : «If») :
     sizeOf node.«field:Then» < sizeOf node := by
   cases node <;> simp [«If».«field:Then»] <;> omega
-local grind_pattern «If».«field_size:Then» => node.«field:Then»
+grind_pattern «If».«field_size:Then» => node.«field:Then»
 
 set_option linter.unusedVariables false in
 def «If».«field:Else» (node : «If») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -372,7 +386,7 @@ def «If».«field:Else» (node : «If») : _root_.GoLean.«github.com/frederik-
 theorem «If».«field_size:Else» (node : «If») :
     sizeOf node.«field:Else» < sizeOf node := by
   cases node <;> simp [«If».«field:Else»] <;> omega
-local grind_pattern «If».«field_size:Else» => node.«field:Else»
+grind_pattern «If».«field_size:Else» => node.«field:Else»
 
 set_option linter.unusedVariables false in
 def «DependentIf».«field:Proof» (node : «DependentIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name» :=
@@ -389,7 +403,7 @@ def «DependentIf».«field:Condition» (node : «DependentIf») : _root_.GoLean
 theorem «DependentIf».«field_size:Condition» (node : «DependentIf») :
     sizeOf node.«field:Condition» < sizeOf node := by
   cases node <;> simp [«DependentIf».«field:Condition»] <;> omega
-local grind_pattern «DependentIf».«field_size:Condition» => node.«field:Condition»
+grind_pattern «DependentIf».«field_size:Condition» => node.«field:Condition»
 
 set_option linter.unusedVariables false in
 def «DependentIf».«field:Then» (node : «DependentIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -400,7 +414,7 @@ def «DependentIf».«field:Then» (node : «DependentIf») : _root_.GoLean.«gi
 theorem «DependentIf».«field_size:Then» (node : «DependentIf») :
     sizeOf node.«field:Then» < sizeOf node := by
   cases node <;> simp [«DependentIf».«field:Then»] <;> omega
-local grind_pattern «DependentIf».«field_size:Then» => node.«field:Then»
+grind_pattern «DependentIf».«field_size:Then» => node.«field:Then»
 
 set_option linter.unusedVariables false in
 def «DependentIf».«field:Else» (node : «DependentIf») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -411,7 +425,7 @@ def «DependentIf».«field:Else» (node : «DependentIf») : _root_.GoLean.«gi
 theorem «DependentIf».«field_size:Else» (node : «DependentIf») :
     sizeOf node.«field:Else» < sizeOf node := by
   cases node <;> simp [«DependentIf».«field:Else»] <;> omega
-local grind_pattern «DependentIf».«field_size:Else» => node.«field:Else»
+grind_pattern «DependentIf».«field_size:Else» => node.«field:Else»
 
 set_option linter.unusedVariables false in
 def «Match».«field:Value» (node : «Match») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -422,13 +436,18 @@ def «Match».«field:Value» (node : «Match») : _root_.GoLean.«github.com/fr
 theorem «Match».«field_size:Value» (node : «Match») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«Match».«field:Value»] <;> omega
-local grind_pattern «Match».«field_size:Value» => node.«field:Value»
+grind_pattern «Match».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «Match».«field:Arms» (node : «Match») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Match».mk _ value => value)
 
 @[simp] theorem «Match».«field_mk:Arms» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) : ((«Match».«field:Arms» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Match».mk arg0 arg1)) = arg1) := rfl
+
+theorem «Match».«field_size:Arms» (node : «Match») :
+    sizeOf node.«field:Arms» < sizeOf node := by
+  cases node <;> simp [«Match».«field:Arms»] <;> omega
+grind_pattern «Match».«field_size:Arms» => node.«field:Arms»
 
 set_option linter.unusedVariables false in
 def «Arm».«field:Pattern» (node : «Arm») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -439,7 +458,7 @@ def «Arm».«field:Pattern» (node : «Arm») : _root_.GoLean.«github.com/fred
 theorem «Arm».«field_size:Pattern» (node : «Arm») :
     sizeOf node.«field:Pattern» < sizeOf node := by
   cases node <;> simp [«Arm».«field:Pattern»] <;> omega
-local grind_pattern «Arm».«field_size:Pattern» => node.«field:Pattern»
+grind_pattern «Arm».«field_size:Pattern» => node.«field:Pattern»
 
 set_option linter.unusedVariables false in
 def «Arm».«field:Body» (node : «Arm») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -450,13 +469,18 @@ def «Arm».«field:Body» (node : «Arm») : _root_.GoLean.«github.com/frederi
 theorem «Arm».«field_size:Body» (node : «Arm») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Arm».«field:Body»] <;> omega
-local grind_pattern «Arm».«field_size:Body» => node.«field:Body»
+grind_pattern «Arm».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «Arrow».«field:Parameters» (node : «Arrow») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Arrow».mk value _ => value)
 
 @[simp] theorem «Arrow».«field_mk:Parameters» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») : ((«Arrow».«field:Parameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Arrow».mk arg0 arg1)) = arg0) := rfl
+
+theorem «Arrow».«field_size:Parameters» (node : «Arrow») :
+    sizeOf node.«field:Parameters» < sizeOf node := by
+  cases node <;> simp [«Arrow».«field:Parameters»] <;> omega
+grind_pattern «Arrow».«field_size:Parameters» => node.«field:Parameters»
 
 set_option linter.unusedVariables false in
 def «Arrow».«field:Result» (node : «Arrow») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -467,13 +491,18 @@ def «Arrow».«field:Result» (node : «Arrow») : _root_.GoLean.«github.com/f
 theorem «Arrow».«field_size:Result» (node : «Arrow») :
     sizeOf node.«field:Result» < sizeOf node := by
   cases node <;> simp [«Arrow».«field:Result»] <;> omega
-local grind_pattern «Arrow».«field_size:Result» => node.«field:Result»
+grind_pattern «Arrow».«field_size:Result» => node.«field:Result»
 
 set_option linter.unusedVariables false in
 def «Forall».«field:Parameters» (node : «Forall») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Forall».mk value _ => value)
 
 @[simp] theorem «Forall».«field_mk:Parameters» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») : ((«Forall».«field:Parameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Forall».mk arg0 arg1)) = arg0) := rfl
+
+theorem «Forall».«field_size:Parameters» (node : «Forall») :
+    sizeOf node.«field:Parameters» < sizeOf node := by
+  cases node <;> simp [«Forall».«field:Parameters»] <;> omega
+grind_pattern «Forall».«field_size:Parameters» => node.«field:Parameters»
 
 set_option linter.unusedVariables false in
 def «Forall».«field:Body» (node : «Forall») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -484,13 +513,18 @@ def «Forall».«field:Body» (node : «Forall») : _root_.GoLean.«github.com/f
 theorem «Forall».«field_size:Body» (node : «Forall») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Forall».«field:Body»] <;> omega
-local grind_pattern «Forall».«field_size:Body» => node.«field:Body»
+grind_pattern «Forall».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «Lambda».«field:Parameters» (node : «Lambda») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Lambda».mk value _ => value)
 
 @[simp] theorem «Lambda».«field_mk:Parameters» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») : ((«Lambda».«field:Parameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Lambda».mk arg0 arg1)) = arg0) := rfl
+
+theorem «Lambda».«field_size:Parameters» (node : «Lambda») :
+    sizeOf node.«field:Parameters» < sizeOf node := by
+  cases node <;> simp [«Lambda».«field:Parameters»] <;> omega
+grind_pattern «Lambda».«field_size:Parameters» => node.«field:Parameters»
 
 set_option linter.unusedVariables false in
 def «Lambda».«field:Body» (node : «Lambda») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -501,7 +535,7 @@ def «Lambda».«field:Body» (node : «Lambda») : _root_.GoLean.«github.com/f
 theorem «Lambda».«field_size:Body» (node : «Lambda») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«Lambda».«field:Body»] <;> omega
-local grind_pattern «Lambda».«field_size:Body» => node.«field:Body»
+grind_pattern «Lambda».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «Projection».«field:Value» (node : «Projection») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -512,7 +546,7 @@ def «Projection».«field:Value» (node : «Projection») : _root_.GoLean.«git
 theorem «Projection».«field_size:Value» (node : «Projection») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«Projection».«field:Value»] <;> omega
-local grind_pattern «Projection».«field_size:Value» => node.«field:Value»
+grind_pattern «Projection».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «Projection».«field:Field» (node : «Projection») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name» :=
@@ -526,6 +560,11 @@ def «Tuple».«field:Values» (node : «Tuple») : (_root_.List _root_.GoLean.�
 
 @[simp] theorem «Tuple».«field_mk:Values» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) : ((«Tuple».«field:Values» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Tuple».mk arg0)) = arg0) := rfl
 
+theorem «Tuple».«field_size:Values» (node : «Tuple») :
+    sizeOf node.«field:Values» < sizeOf node := by
+  cases node <;> simp [«Tuple».«field:Values»] <;> omega
+grind_pattern «Tuple».«field_size:Values» => node.«field:Values»
+
 set_option linter.unusedVariables false in
 def «Subtype».«field:Binder» (node : «Subtype») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Subtype».mk value _ _ => value)
@@ -535,7 +574,7 @@ def «Subtype».«field:Binder» (node : «Subtype») : _root_.GoLean.«github.c
 theorem «Subtype».«field_size:Binder» (node : «Subtype») :
     sizeOf node.«field:Binder» < sizeOf node := by
   cases node <;> simp [«Subtype».«field:Binder»] <;> omega
-local grind_pattern «Subtype».«field_size:Binder» => node.«field:Binder»
+grind_pattern «Subtype».«field_size:Binder» => node.«field:Binder»
 
 set_option linter.unusedVariables false in
 def «Subtype».«field:Type» (node : «Subtype») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -546,7 +585,7 @@ def «Subtype».«field:Type» (node : «Subtype») : _root_.GoLean.«github.com
 theorem «Subtype».«field_size:Type» (node : «Subtype») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«Subtype».«field:Type»] <;> omega
-local grind_pattern «Subtype».«field_size:Type» => node.«field:Type»
+grind_pattern «Subtype».«field_size:Type» => node.«field:Type»
 
 set_option linter.unusedVariables false in
 def «Subtype».«field:Predicate» (node : «Subtype») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -557,7 +596,7 @@ def «Subtype».«field:Predicate» (node : «Subtype») : _root_.GoLean.«githu
 theorem «Subtype».«field_size:Predicate» (node : «Subtype») :
     sizeOf node.«field:Predicate» < sizeOf node := by
   cases node <;> simp [«Subtype».«field:Predicate»] <;> omega
-local grind_pattern «Subtype».«field_size:Predicate» => node.«field:Predicate»
+grind_pattern «Subtype».«field_size:Predicate» => node.«field:Predicate»
 
 set_option linter.unusedVariables false in
 def «ArrayLiteral».«field:Values» (node : «ArrayLiteral») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
@@ -565,11 +604,21 @@ def «ArrayLiteral».«field:Values» (node : «ArrayLiteral») : (_root_.List _
 
 @[simp] theorem «ArrayLiteral».«field_mk:Values» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) : ((«ArrayLiteral».«field:Values» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«ArrayLiteral».mk arg0)) = arg0) := rfl
 
+theorem «ArrayLiteral».«field_size:Values» (node : «ArrayLiteral») :
+    sizeOf node.«field:Values» < sizeOf node := by
+  cases node <;> simp [«ArrayLiteral».«field:Values»] <;> omega
+grind_pattern «ArrayLiteral».«field_size:Values» => node.«field:Values»
+
 set_option linter.unusedVariables false in
 def «ListLiteral».«field:Values» (node : «ListLiteral») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«ListLiteral».mk value => value)
 
 @[simp] theorem «ListLiteral».«field_mk:Values» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term»)) : ((«ListLiteral».«field:Values» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«ListLiteral».mk arg0)) = arg0) := rfl
+
+theorem «ListLiteral».«field_size:Values» (node : «ListLiteral») :
+    sizeOf node.«field:Values» < sizeOf node := by
+  cases node <;> simp [«ListLiteral».«field:Values»] <;> omega
+grind_pattern «ListLiteral».«field_size:Values» => node.«field:Values»
 
 set_option linter.unusedVariables false in
 def «IndexOption».«field:Collection» (node : «IndexOption») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -580,7 +629,7 @@ def «IndexOption».«field:Collection» (node : «IndexOption») : _root_.GoLea
 theorem «IndexOption».«field_size:Collection» (node : «IndexOption») :
     sizeOf node.«field:Collection» < sizeOf node := by
   cases node <;> simp [«IndexOption».«field:Collection»] <;> omega
-local grind_pattern «IndexOption».«field_size:Collection» => node.«field:Collection»
+grind_pattern «IndexOption».«field_size:Collection» => node.«field:Collection»
 
 set_option linter.unusedVariables false in
 def «IndexOption».«field:Index» (node : «IndexOption») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -591,7 +640,7 @@ def «IndexOption».«field:Index» (node : «IndexOption») : _root_.GoLean.«g
 theorem «IndexOption».«field_size:Index» (node : «IndexOption») :
     sizeOf node.«field:Index» < sizeOf node := by
   cases node <;> simp [«IndexOption».«field:Index»] <;> omega
-local grind_pattern «IndexOption».«field_size:Index» => node.«field:Index»
+grind_pattern «IndexOption».«field_size:Index» => node.«field:Index»
 
 set_option linter.unusedVariables false in
 def «Infix».«field:Operator» (node : «Infix») : (_root_.List _root_.UInt8) :=
@@ -608,7 +657,7 @@ def «Infix».«field:Left» (node : «Infix») : _root_.GoLean.«github.com/fre
 theorem «Infix».«field_size:Left» (node : «Infix») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«Infix».«field:Left»] <;> omega
-local grind_pattern «Infix».«field_size:Left» => node.«field:Left»
+grind_pattern «Infix».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «Infix».«field:Right» (node : «Infix») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term» :=
@@ -619,7 +668,7 @@ def «Infix».«field:Right» (node : «Infix») : _root_.GoLean.«github.com/fr
 theorem «Infix».«field_size:Right» (node : «Infix») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«Infix».«field:Right»] <;> omega
-local grind_pattern «Infix».«field_size:Right» => node.«field:Right»
+grind_pattern «Infix».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «Prefix».«field:Operator» (node : «Prefix») : (_root_.List _root_.UInt8) :=
@@ -636,7 +685,7 @@ def «Prefix».«field:Value» (node : «Prefix») : _root_.GoLean.«github.com/
 theorem «Prefix».«field_size:Value» (node : «Prefix») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«Prefix».«field:Value»] <;> omega
-local grind_pattern «Prefix».«field_size:Value» => node.«field:Value»
+grind_pattern «Prefix».«field_size:Value» => node.«field:Value»
 
 structure «Abbrev» where
   «field:Name» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name»
@@ -778,6 +827,8 @@ inductive «Command» where
   | «DisableAutoImplicit» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«DisableAutoImplicit» → «Command»)
   | «AuditProof» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«AuditProof» → «Command»)
   | «ProjectionSize» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«ProjectionSize» → «Command»)
+  | «MemberFold» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«MemberFold» → «Command»)
+  | «OptionSize» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«OptionSize» → «Command»)
   | «DeclareAudit» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«DeclareAudit» → «Command»)
 end
 
@@ -786,6 +837,11 @@ def «Mutual».«field:Declarations» (node : «Mutual») : (_root_.List _root_.
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Mutual».mk value => value)
 
 @[simp] theorem «Mutual».«field_mk:Declarations» (arg0 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command»)) : ((«Mutual».«field:Declarations» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Mutual».mk arg0)) = arg0) := rfl
+
+theorem «Mutual».«field_size:Declarations» (node : «Mutual») :
+    sizeOf node.«field:Declarations» < sizeOf node := by
+  cases node <;> simp [«Mutual».«field:Declarations»] <;> omega
+grind_pattern «Mutual».«field_size:Declarations» => node.«field:Declarations»
 
 set_option linter.unusedVariables false in
 def «Namespace».«field:Name» (node : «Namespace») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name» :=
@@ -798,6 +854,11 @@ def «Namespace».«field:Declarations» (node : «Namespace») : (_root_.List _
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Namespace».mk _ value => value)
 
 @[simp] theorem «Namespace».«field_mk:Declarations» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command»)) : ((«Namespace».«field:Declarations» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Namespace».mk arg0 arg1)) = arg1) := rfl
+
+theorem «Namespace».«field_size:Declarations» (node : «Namespace») :
+    sizeOf node.«field:Declarations» < sizeOf node := by
+  cases node <;> simp [«Namespace».«field:Declarations»] <;> omega
+grind_pattern «Namespace».«field_size:Declarations» => node.«field:Declarations»
 
 set_option linter.unusedVariables false in
 def «MakeAbbrev» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command» :=
@@ -878,6 +939,14 @@ def «ProjectionSize$UseArity» («local:0» : _root_.GoLean.«github.com/freder
 set_option linter.unusedVariables false in
 def «MakeProjectionSize» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Name») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Term») («local:4» : _root_.Int64) («local:5» : _root_.Int64) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command».«ProjectionSize» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«ProjectionSize».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5»))
+
+set_option linter.unusedVariables false in
+def «MakeMemberFold» («local:0» : _root_.Bool) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command» :=
+  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command».«MemberFold» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«MemberFold».mk «local:0»))
+
+set_option linter.unusedVariables false in
+def «MakeOptionSize» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command» :=
+  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command».«OptionSize» _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«OptionSize».mk)
 
 set_option linter.unusedVariables false in
 def «MakeDeclareAudit» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Command» :=

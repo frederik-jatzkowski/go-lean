@@ -22,4 +22,25 @@ Use `FoldN` to visit a known number of indices, `FoldList` to visit list items, 
 
 The compiler represents child expressions with direct `lean.Box[expression]` fields. Use `lean.NewBox(value)` for a child and an empty box for absence. Check `IsSome()` before recursively processing `Get()`. The compiler marks its directly recursive passes with `//golean:termination:by sizeOf expr`. Lean checks that the measure decreases at each recursive call and exposes an unfolding equation ending in `.eq_def`. [Compiler walkthrough](../examples/proven/stack_machine_compiler/README.md)
 
+A traversal over several types calls one function per type. A list is visited with a fold whose step calls back into the traversal. Double the size and add one for the step, since the step passes its item on unchanged:
+
+```go
+//golean:termination:by 2 * sizeOf input
+func walkType(input Type, total uint64) uint64 {
+	switch node := input.Case().(type) {
+	case Scalar:
+		return total + node.Size
+	case Composite:
+		return lean.FoldList(node.Items, total, itemStep)
+	}
+	return total
+}
+
+//golean:termination:by 2 * sizeOf item + 1
+func itemStep(item Item, total uint64) uint64 { return walkItem(item, total) }
+
+//golean:termination:by 2 * sizeOf input
+func walkItem(input Item, total uint64) uint64 { return walkType(input.Type, total) }
+```
+
 See [Supported Go](supported-go.md) for representations and restrictions.

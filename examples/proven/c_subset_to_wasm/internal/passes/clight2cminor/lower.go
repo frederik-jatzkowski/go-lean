@@ -1,7 +1,6 @@
 // Package clight2cminor lowers Clight object addresses and loop control.
 //
 //golean:verify:import internal.passes.clight2cminor.lean.Spec
-//golean:verify:import internal.ir.Termination
 package clight2cminor
 
 import (

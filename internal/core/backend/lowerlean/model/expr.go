@@ -15,13 +15,16 @@ func (c *context) exprs(xs lean.List[cg.Expr]) []lm.Term {
 }
 
 func (c *context) reference(s cg.Symbol) lm.Term {
-	if c.self == s && c.measured {
+	if c.group[s] {
 		return ident(symbolName(s))
 	}
 	return qualified(s)
 }
 
 func (c *context) fold(name string, step cg.FoldStep, input lm.Term, initial cg.Expr, counted bool) lm.Term {
+	if c.group[step.Callee] && !counted {
+		return c.memberFold(name, step.Callee, input, initial)
+	}
 	c.folds[name] = true
 	fn := c.reference(step.Callee)
 	if step.Abstract {
@@ -34,6 +37,18 @@ func (c *context) fold(name string, step cg.FoldStep, input lm.Term, initial cg.
 		args = append(args, number(0))
 	}
 	return app(lm.MakeReference(nameRef), append(args, c.expr(initial))...)
+}
+
+// memberFold folds with a step that calls back into the current function. The
+// step receives a proof that its item is in the list, which the termination
+// proof needs.
+func (c *context) memberFold(name string, step cg.Symbol, input lm.Term, initial cg.Expr) lm.Term {
+	c.folds[name], c.memberFolds[name] = true, true
+	fold := namespace(c.pkg.Path, part("fold"), literal(name+"In"))
+	fold.Root = true
+	item, state := bare("item"), bare("state")
+	apply := lm.MakeLambda(seq(item, lm.MakeWildcard(), state), app(c.reference(step), item, state))
+	return app(lm.MakeReference(fold), input, apply, c.expr(initial))
 }
 
 func (c *context) order(op string, lhs, rhs cg.Expr) lm.Term {
@@ -179,6 +194,7 @@ func (c *context) expr(e cg.Expr) lm.Term {
 	case cg.OptionIsSome:
 		return call("Option.isSome", c.expr(v.Option))
 	case cg.OptionUnwrapOr:
+		c.optionSize = c.optionSize || c.measured
 		return call("Option.getD", c.expr(v.Option), c.expr(v.Fallback))
 	case cg.ListCons:
 		return call("List.cons", c.expr(v.Head), c.expr(v.Tail))

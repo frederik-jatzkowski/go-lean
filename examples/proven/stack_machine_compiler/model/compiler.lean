@@ -165,7 +165,7 @@ def «NotExpr».«field:Operand» (node : «NotExpr») : _root_.GoLean.«github.
 theorem «NotExpr».«field_size:Operand» (node : «NotExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«NotExpr».«field:Operand»] <;> omega
-local grind_pattern «NotExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «NotExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «AddExpr».«field:Offset» (node : «AddExpr») : _root_.UInt64 :=
@@ -182,7 +182,7 @@ def «AddExpr».«field:Left» (node : «AddExpr») : _root_.GoLean.«github.com
 theorem «AddExpr».«field_size:Left» (node : «AddExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«AddExpr».«field:Left»] <;> omega
-local grind_pattern «AddExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «AddExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «AddExpr».«field:Right» (node : «AddExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«expression» :=
@@ -193,7 +193,7 @@ def «AddExpr».«field:Right» (node : «AddExpr») : _root_.GoLean.«github.co
 theorem «AddExpr».«field_size:Right» (node : «AddExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«AddExpr».«field:Right»] <;> omega
-local grind_pattern «AddExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «AddExpr».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «SubExpr».«field:Offset» (node : «SubExpr») : _root_.UInt64 :=
@@ -210,7 +210,7 @@ def «SubExpr».«field:Left» (node : «SubExpr») : _root_.GoLean.«github.com
 theorem «SubExpr».«field_size:Left» (node : «SubExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«SubExpr».«field:Left»] <;> omega
-local grind_pattern «SubExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «SubExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «SubExpr».«field:Right» (node : «SubExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«expression» :=
@@ -221,7 +221,7 @@ def «SubExpr».«field:Right» (node : «SubExpr») : _root_.GoLean.«github.co
 theorem «SubExpr».«field_size:Right» (node : «SubExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«SubExpr».«field:Right»] <;> omega
-local grind_pattern «SubExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «SubExpr».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «EqExpr».«field:Offset» (node : «EqExpr») : _root_.UInt64 :=
@@ -238,7 +238,7 @@ def «EqExpr».«field:Left» (node : «EqExpr») : _root_.GoLean.«github.com/f
 theorem «EqExpr».«field_size:Left» (node : «EqExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«EqExpr».«field:Left»] <;> omega
-local grind_pattern «EqExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «EqExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «EqExpr».«field:Right» (node : «EqExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«expression» :=
@@ -249,7 +249,7 @@ def «EqExpr».«field:Right» (node : «EqExpr») : _root_.GoLean.«github.com/
 theorem «EqExpr».«field_size:Right» (node : «EqExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«EqExpr».«field:Right»] <;> omega
-local grind_pattern «EqExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «EqExpr».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «LtExpr».«field:Offset» (node : «LtExpr») : _root_.UInt64 :=
@@ -266,7 +266,7 @@ def «LtExpr».«field:Left» (node : «LtExpr») : _root_.GoLean.«github.com/f
 theorem «LtExpr».«field_size:Left» (node : «LtExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«LtExpr».«field:Left»] <;> omega
-local grind_pattern «LtExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «LtExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «LtExpr».«field:Right» (node : «LtExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«expression» :=
@@ -277,7 +277,7 @@ def «LtExpr».«field:Right» (node : «LtExpr») : _root_.GoLean.«github.com/
 theorem «LtExpr».«field_size:Right» (node : «LtExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«LtExpr».«field:Right»] <;> omega
-local grind_pattern «LtExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «LtExpr».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «AndExpr».«field:Offset» (node : «AndExpr») : _root_.UInt64 :=
@@ -294,7 +294,7 @@ def «AndExpr».«field:Left» (node : «AndExpr») : _root_.GoLean.«github.com
 theorem «AndExpr».«field_size:Left» (node : «AndExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«AndExpr».«field:Left»] <;> omega
-local grind_pattern «AndExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «AndExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «AndExpr».«field:Right» (node : «AndExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«expression» :=
@@ -305,7 +305,7 @@ def «AndExpr».«field:Right» (node : «AndExpr») : _root_.GoLean.«github.co
 theorem «AndExpr».«field_size:Right» (node : «AndExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«AndExpr».«field:Right»] <;> omega
-local grind_pattern «AndExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «AndExpr».«field_size:Right» => node.«field:Right»
 
 structure «typing» where
   «field:Type» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/stack_machine_compiler/model».«Type»
@@ -337,7 +337,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 structure «compilation» where
@@ -510,7 +510,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 set_option linter.unusedVariables false in

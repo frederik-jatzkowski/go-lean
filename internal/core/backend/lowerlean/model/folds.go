@@ -4,11 +4,23 @@ import (
 	lm "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
 )
 
+// helperDefinitions returns the declarations that generated bodies rely on.
+func (c *context) helperDefinitions() []lm.Command {
+	helpers := c.foldDefinitions()
+	if c.optionSize {
+		helpers = append(helpers, lm.MakeOptionSize())
+	}
+	return helpers
+}
+
 func (c *context) foldDefinitions() []lm.Command {
 	var definitions []lm.Command
 	for _, name := range []string{"count", "countUntil", "list", "listUntil"} {
 		if c.folds[name] {
 			definitions = append(definitions, c.foldDefinition(name))
+		}
+		if c.memberFolds[name] {
+			definitions = append(definitions, lm.MakeMemberFold(name == "listUntil"))
 		}
 	}
 	if len(definitions) == 0 {

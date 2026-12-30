@@ -2,7 +2,6 @@
 import Std
 import «internal».«ir».«ir»
 import internal.passes.clight2cminor.lean.Spec
-import internal.ir.Termination
 
 namespace GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/passes/clight2cminor»
 
@@ -13,6 +12,11 @@ def list {T : Type} {S : Type} (step : (T → S → S)) (items : (_root_.List T)
   (_root_.List.foldl (fun state item => (step item state)) state items)
 
 end «fold»
+
+theorem «option_size» {T : Type} [SizeOf T] (value : _root_.Option T) (fallback : T)
+    (present : value.isSome = true) : sizeOf (value.getD fallback) < sizeOf value := by
+  cases value <;> simp_all <;> omega
+local grind_pattern «option_size» => value.getD fallback
 
 structure «frameLayout» where
   «field:Offsets» : (_root_.Std.TreeMap _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/examples/proven/c_subset_to_wasm/internal/ir».«ID» _root_.UInt64 _root_.Ord.compare)
@@ -36,7 +40,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 structure «arguments» where
@@ -77,7 +81,7 @@ decreasing_by
         UInt8.lt_iff_toNat_lt, UInt16.lt_iff_toNat_lt, UInt32.lt_iff_toNat_lt, UInt64.lt_iff_toNat_lt,
         UInt8.le_iff_toNat_le, UInt16.le_iff_toNat_le, UInt32.le_iff_toNat_le, UInt64.le_iff_toNat_le,
         ← UInt8.toNat_inj, ← UInt16.toNat_inj, ← UInt32.toNat_inj, ← UInt64.toNat_inj] <;> omega
-    | grind
+    | grind [→ _root_.List.sizeOf_lt_of_mem]
     | fail "go-lean could not prove that the recursive call decreases its termination measure"
 
 set_option linter.unusedVariables false in

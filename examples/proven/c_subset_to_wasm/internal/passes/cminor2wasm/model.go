@@ -1,7 +1,6 @@
 // Package cminor2wasm emits a structured Wasm module from Cminor.
 //
 //golean:verify:import internal.passes.cminor2wasm.lean.Spec
-//golean:verify:import internal.ir.Termination
 //golean:generate:enum Code { Empty default, Sequence, Block, Loop, If, Instruction }
 package cminor2wasm
 

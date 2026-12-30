@@ -291,7 +291,7 @@ func TestFoldCallbackDiagnostics(t *testing.T) {
 		{"return lean.FoldN(1, n, saved)", "var saved = add\nfunc add(i, state uint) uint { return i + state }", "package variables"},
 		{"return lean.FoldN(1, n, generic[uint])", "func generic[T ~uint](i uint, state T) T { return state }", "expected a concrete, non-variadic function"},
 		{"return lean.FoldN(1, n, receiver{}.step)", "type receiver struct{}\nfunc (receiver) step(i, state uint) uint { return i + state }", "fold callback must be a named non-generic function"},
-		{"return lean.FoldN(1, n, recursive)", "func recursive(i, state uint) uint { return F(i + state) }", "mutual function recursion"},
+		{"return lean.FoldN(1, n, recursive)", "func recursive(i, state uint) uint { return F(i + state) }", "recursive call requires a termination directive"},
 	} {
 		put(t, "f.go", `package example
 import "github.com/frederik-jatzkowski/go-lean/pkg/lean"

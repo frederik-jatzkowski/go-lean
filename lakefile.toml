@@ -49,7 +49,6 @@ roots = [
 name = "CSubsetToWasm"
 srcDir = "examples/proven/c_subset_to_wasm"
 roots = [
-  'internal.ir.Termination',
   'lean_core.Values',
   'lean_core.Memory',
   'lean_core.MemoryLemmas',

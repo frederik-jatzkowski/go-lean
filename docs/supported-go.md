@@ -53,7 +53,7 @@ Run `go tool go-lean generate ./pkg` before building, then commit `lean.gen.go` 
 
 A type switch on `expr.Case()` must list every payload type in its own clause. Use `switch value := expr.Case().(type)` to bind the payload inside each clause. Go requires a trailing return when the switch is the final statement. The generated backing fields are private to `lean.gen.go` in modeled code.
 
-A recursive group can contain enum types and payload records connected through direct fields or `lean.Box`. In a group containing an enum, an outermost field of type `lean.List`, `lean.Array`, `lean.Option`, `lean.FoldControl`, or `lean.Result` may take a named member of that group as a type argument. Either argument of `lean.Result` can reference such a member. For example, a statement enum can have a loop payload with a `Body lean.List[Stmt]` field. Recursive references through deeper wrappers or ordered collections are unsupported.
+A recursive group can contain enum types and records. Members refer to each other through direct fields or through an outermost field of type `lean.Box`, `lean.List`, `lean.Array`, `lean.Option`, `lean.FoldControl`, or `lean.Result` that takes a member as a type argument. Either argument of `lean.Result` can reference such a member. For example, a statement enum can have a loop payload with a `Body lean.List[Stmt]` field, and a record `Tree` can have a field `Children lean.List[Tree]`. Recursive references through deeper wrappers or ordered collections are unsupported. Go itself rejects records that contain themselves without indirection, which includes `lean.Option`.
 
 The default must have a finite zero value. A recursive list starts empty. A zero `Add` in the example above would itself need two zero `Expr` values, so `Add` cannot be the default.
 
@@ -70,10 +70,21 @@ Direct calls resolve statically. Concrete value-receiver calls and method expres
 
 Pass a directly named non-generic function. Empty traversals make no step calls. The early-stop result carries the stopping step's state and flag, including a stop on the last visit. Exhaustion returns the final state with a false flag. Lean models the state and flag as `S × Bool`. The generated count equations recurse on the remaining count, and the list equations unfold on empty and cons cases.
 
-For direct recursion, supply a Lean `Nat` measure in scope of the entry parameters. Use a guarded unsigned countdown or a boxed self-recursive record with a decreasing size measure. See [writing modeled Go](writing-go.md).
+Functions of one package can call themselves and each other. Give every function in such a group a Lean `Nat` measure in scope of its entry parameters. Each call within the group must decrease the measure, from the caller's to the callee's. Lean checks these goals with size facts about recursive fields, which also hold for types declared in another package:
+
+| Recursive call on | Requirement |
+| --- | --- |
+| A field that holds a member of the group, or a list, array or option of it | None |
+| `x.Get()` of a `lean.Box`, `x.UnwrapOr(fallback)` of a `lean.Option` | Guarded by `x.IsSome()` |
+| An item in the step of `FoldList` or `FoldListUntil` | The step has its own measure |
+| An unsigned countdown | Guarded against underflow |
+
+A fold step that passes its item on unchanged needs a larger measure than the function it calls. Doubling the size leaves room for it. See [writing modeled Go](writing-go.md).
+
+The generated Lean fold for such a step is `«fold».listIn` or `«fold».listUntilIn`. It hands the step a proof that the item is in the list. The lemmas `listIn_eq` and `listUntilIn_eq` turn it into the ordinary fold. Steps of `FoldN` and `FoldNUntil` receive no such proof.
 
 ## Patterns outside the subset
 
-Raw slices and maps, pointers, interfaces, function values, reassignments, raw Go loops, switches outside generated enum dispatch, user-defined generics, and unannotated or mutual function recursion are outside the modeled subset. Receiver support covers concrete value methods. Pointer receivers, implicit dereferences, promoted methods, and stored method values are outside that support.
+Raw slices and maps, pointers, interfaces, function values, reassignments, raw Go loops, switches outside generated enum dispatch, user-defined generics, and recursion without a termination measure are outside the modeled subset. Receiver support covers concrete value methods. Pointer receivers, implicit dereferences, promoted methods, and stored method values are outside that support.
 
 When translation reports a Go location, adapt that declaration to the subset or move it to an ordinary Go package. Choose which values should cross the package boundary. The [grid game](../examples/proven/grid_game/README.md) shows a runtime driver calling a modeled step, and the [compiler](../examples/proven/stack_machine_compiler/README.md) shows raw bytes converted at the boundary.

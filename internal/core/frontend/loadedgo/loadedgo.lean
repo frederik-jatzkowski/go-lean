@@ -237,13 +237,18 @@ def «ResolvedType».«field:Underlying» (node : «ResolvedType») : _root_.GoL
 theorem «ResolvedType».«field_size:Underlying» (node : «ResolvedType») :
     sizeOf node.«field:Underlying» < sizeOf node := by
   cases node <;> simp [«ResolvedType».«field:Underlying»] <;> omega
-local grind_pattern «ResolvedType».«field_size:Underlying» => node.«field:Underlying»
+grind_pattern «ResolvedType».«field_size:Underlying» => node.«field:Underlying»
 
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Arguments» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk _ _ _ _ _ _ value _ _ _ _ _ _ _ _ _ _ _ _ => value)
 
 @[simp] theorem «ResolvedType».«field_mk:Arguments» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:Arguments» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg6) := rfl
+
+theorem «ResolvedType».«field_size:Arguments» (node : «ResolvedType») :
+    sizeOf node.«field:Arguments» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:Arguments»] <;> omega
+grind_pattern «ResolvedType».«field_size:Arguments» => node.«field:Arguments»
 
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Receiver» (node : «ResolvedType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -254,7 +259,7 @@ def «ResolvedType».«field:Receiver» (node : «ResolvedType») : _root_.GoLea
 theorem «ResolvedType».«field_size:Receiver» (node : «ResolvedType») :
     sizeOf node.«field:Receiver» < sizeOf node := by
   cases node <;> simp [«ResolvedType».«field:Receiver»] <;> omega
-local grind_pattern «ResolvedType».«field_size:Receiver» => node.«field:Receiver»
+grind_pattern «ResolvedType».«field_size:Receiver» => node.«field:Receiver»
 
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Fields» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
@@ -262,11 +267,21 @@ def «ResolvedType».«field:Fields» (node : «ResolvedType») : (_root_.List _
 
 @[simp] theorem «ResolvedType».«field_mk:Fields» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:Fields» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg8) := rfl
 
+theorem «ResolvedType».«field_size:Fields» (node : «ResolvedType») :
+    sizeOf node.«field:Fields» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:Fields»] <;> omega
+grind_pattern «ResolvedType».«field_size:Fields» => node.«field:Fields»
+
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Parameters» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk _ _ _ _ _ _ _ _ _ value _ _ _ _ _ _ _ _ _ => value)
 
 @[simp] theorem «ResolvedType».«field_mk:Parameters» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:Parameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg9) := rfl
+
+theorem «ResolvedType».«field_size:Parameters» (node : «ResolvedType») :
+    sizeOf node.«field:Parameters» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:Parameters»] <;> omega
+grind_pattern «ResolvedType».«field_size:Parameters» => node.«field:Parameters»
 
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Results» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
@@ -274,17 +289,32 @@ def «ResolvedType».«field:Results» (node : «ResolvedType») : (_root_.List 
 
 @[simp] theorem «ResolvedType».«field_mk:Results» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:Results» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg10) := rfl
 
+theorem «ResolvedType».«field_size:Results» (node : «ResolvedType») :
+    sizeOf node.«field:Results» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:Results»] <;> omega
+grind_pattern «ResolvedType».«field_size:Results» => node.«field:Results»
+
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:TypeParameters» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk _ _ _ _ _ _ _ _ _ _ _ value _ _ _ _ _ _ _ => value)
 
 @[simp] theorem «ResolvedType».«field_mk:TypeParameters» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:TypeParameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg11) := rfl
 
+theorem «ResolvedType».«field_size:TypeParameters» (node : «ResolvedType») :
+    sizeOf node.«field:TypeParameters» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:TypeParameters»] <;> omega
+grind_pattern «ResolvedType».«field_size:TypeParameters» => node.«field:TypeParameters»
+
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:ReceiverTypeParameters» (node : «ResolvedType») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk _ _ _ _ _ _ _ _ _ _ _ _ value _ _ _ _ _ _ => value)
 
 @[simp] theorem «ResolvedType».«field_mk:ReceiverTypeParameters» (arg0 : _root_.UInt64) (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.UInt8)) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg8 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg9 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg10 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg11 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg12 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType»)) (arg13 : _root_.Bool) (arg14 : _root_.Bool) (arg15 : _root_.Bool) (arg16 : _root_.Bool) (arg17 : _root_.Int64) (arg18 : _root_.UInt64) : ((«ResolvedType».«field:ReceiverTypeParameters» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ResolvedType».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9 arg10 arg11 arg12 arg13 arg14 arg15 arg16 arg17 arg18)) = arg12) := rfl
+
+theorem «ResolvedType».«field_size:ReceiverTypeParameters» (node : «ResolvedType») :
+    sizeOf node.«field:ReceiverTypeParameters» < sizeOf node := by
+  cases node <;> simp [«ResolvedType».«field:ReceiverTypeParameters»] <;> omega
+grind_pattern «ResolvedType».«field_size:ReceiverTypeParameters» => node.«field:ReceiverTypeParameters»
 
 set_option linter.unusedVariables false in
 def «ResolvedType».«field:Generic» (node : «ResolvedType») : _root_.Bool :=
@@ -337,7 +367,7 @@ def «UnionTerm».«field:Type» (node : «UnionTerm») : _root_.GoLean.«github
 theorem «UnionTerm».«field_size:Type» (node : «UnionTerm») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«UnionTerm».«field:Type»] <;> omega
-local grind_pattern «UnionTerm».«field_size:Type» => node.«field:Type»
+grind_pattern «UnionTerm».«field_size:Type» => node.«field:Type»
 
 set_option linter.unusedVariables false in
 def «TypeMember».«field:Object» (node : «TypeMember») : _root_.UInt64 :=
@@ -372,7 +402,7 @@ def «TypeMember».«field:Type» (node : «TypeMember») : _root_.GoLean.«gith
 theorem «TypeMember».«field_size:Type» (node : «TypeMember») :
     sizeOf node.«field:Type» < sizeOf node := by
   cases node <;> simp [«TypeMember».«field:Type»] <;> omega
-local grind_pattern «TypeMember».«field_size:Type» => node.«field:Type»
+grind_pattern «TypeMember».«field_size:Type» => node.«field:Type»
 
 structure «Object» where
   «field:Identity» : _root_.UInt64
@@ -1056,6 +1086,11 @@ def «CommentGroup».«field:List» (node : «CommentGroup») : (_root_.List _ro
 
 @[simp] theorem «CommentGroup».«field_mk:List» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) : ((«CommentGroup».«field:List» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CommentGroup».mk arg0 arg1)) = arg1) := rfl
 
+theorem «CommentGroup».«field_size:List» (node : «CommentGroup») :
+    sizeOf node.«field:List» < sizeOf node := by
+  cases node <;> simp [«CommentGroup».«field:List»] <;> omega
+grind_pattern «CommentGroup».«field_size:List» => node.«field:List»
+
 set_option linter.unusedVariables false in
 def «Field».«field:Span» (node : «Field») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Field».mk value _ _ _ _ _ _ => value)
@@ -1071,13 +1106,18 @@ def «Field».«field:Doc» (node : «Field») : _root_.GoLean.«github.com/fred
 theorem «Field».«field_size:Doc» (node : «Field») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«Field».«field:Doc»] <;> omega
-local grind_pattern «Field».«field_size:Doc» => node.«field:Doc»
+grind_pattern «Field».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «Field».«field:Names» (node : «Field») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Field».mk _ _ value _ _ _ _ => value)
 
 @[simp] theorem «Field».«field_mk:Names» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg4 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg6 : _root_.UInt64) : ((«Field».«field:Names» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Field».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6)) = arg2) := rfl
+
+theorem «Field».«field_size:Names» (node : «Field») :
+    sizeOf node.«field:Names» < sizeOf node := by
+  cases node <;> simp [«Field».«field:Names»] <;> omega
+grind_pattern «Field».«field_size:Names» => node.«field:Names»
 
 set_option linter.unusedVariables false in
 def «Field».«field:TypeSyntax» (node : «Field») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1088,7 +1128,7 @@ def «Field».«field:TypeSyntax» (node : «Field») : _root_.GoLean.«github.c
 theorem «Field».«field_size:TypeSyntax» (node : «Field») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«Field».«field:TypeSyntax»] <;> omega
-local grind_pattern «Field».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «Field».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «Field».«field:Tag» (node : «Field») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1099,7 +1139,7 @@ def «Field».«field:Tag» (node : «Field») : _root_.GoLean.«github.com/fred
 theorem «Field».«field_size:Tag» (node : «Field») :
     sizeOf node.«field:Tag» < sizeOf node := by
   cases node <;> simp [«Field».«field:Tag»] <;> omega
-local grind_pattern «Field».«field_size:Tag» => node.«field:Tag»
+grind_pattern «Field».«field_size:Tag» => node.«field:Tag»
 
 set_option linter.unusedVariables false in
 def «Field».«field:Comment» (node : «Field») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1110,7 +1150,7 @@ def «Field».«field:Comment» (node : «Field») : _root_.GoLean.«github.com/
 theorem «Field».«field_size:Comment» (node : «Field») :
     sizeOf node.«field:Comment» < sizeOf node := by
   cases node <;> simp [«Field».«field:Comment»] <;> omega
-local grind_pattern «Field».«field_size:Comment» => node.«field:Comment»
+grind_pattern «Field».«field_size:Comment» => node.«field:Comment»
 
 set_option linter.unusedVariables false in
 def «Field».«field:ImplicitObject» (node : «Field») : _root_.UInt64 :=
@@ -1135,6 +1175,11 @@ def «FieldList».«field:List» (node : «FieldList») : (_root_.List _root_.Go
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FieldList».mk _ _ value _ => value)
 
 @[simp] theorem «FieldList».«field_mk:List» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.UInt64) : ((«FieldList».«field:List» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FieldList».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+
+theorem «FieldList».«field_size:List» (node : «FieldList») :
+    sizeOf node.«field:List» < sizeOf node := by
+  cases node <;> simp [«FieldList».«field:List»] <;> omega
+grind_pattern «FieldList».«field_size:List» => node.«field:List»
 
 set_option linter.unusedVariables false in
 def «FieldList».«field:Closing» (node : «FieldList») : _root_.UInt64 :=
@@ -1163,7 +1208,7 @@ def «Ellipsis».«field:Elt» (node : «Ellipsis») : _root_.GoLean.«github.co
 theorem «Ellipsis».«field_size:Elt» (node : «Ellipsis») :
     sizeOf node.«field:Elt» < sizeOf node := by
   cases node <;> simp [«Ellipsis».«field:Elt»] <;> omega
-local grind_pattern «Ellipsis».«field_size:Elt» => node.«field:Elt»
+grind_pattern «Ellipsis».«field_size:Elt» => node.«field:Elt»
 
 set_option linter.unusedVariables false in
 def «Ellipsis».«field:Type» (node : «Ellipsis») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1198,7 +1243,7 @@ def «FuncLit».«field:TypeSyntax» (node : «FuncLit») : _root_.GoLean.«gith
 theorem «FuncLit».«field_size:TypeSyntax» (node : «FuncLit») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«FuncLit».«field:TypeSyntax»] <;> omega
-local grind_pattern «FuncLit».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «FuncLit».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «FuncLit».«field:Body» (node : «FuncLit») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1209,7 +1254,7 @@ def «FuncLit».«field:Body» (node : «FuncLit») : _root_.GoLean.«github.com
 theorem «FuncLit».«field_size:Body» (node : «FuncLit») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«FuncLit».«field:Body»] <;> omega
-local grind_pattern «FuncLit».«field_size:Body» => node.«field:Body»
+grind_pattern «FuncLit».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «FuncLit».«field:Type» (node : «FuncLit») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1244,7 +1289,7 @@ def «CompositeLit».«field:TypeSyntax» (node : «CompositeLit») : _root_.GoL
 theorem «CompositeLit».«field_size:TypeSyntax» (node : «CompositeLit») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«CompositeLit».«field:TypeSyntax»] <;> omega
-local grind_pattern «CompositeLit».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «CompositeLit».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «CompositeLit».«field:Lbrace» (node : «CompositeLit») : _root_.UInt64 :=
@@ -1257,6 +1302,11 @@ def «CompositeLit».«field:Elts» (node : «CompositeLit») : (_root_.List _ro
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CompositeLit».mk _ _ _ value _ _ _ _ => value)
 
 @[simp] theorem «CompositeLit».«field_mk:Elts» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant») (arg7 : _root_.Bool) : ((«CompositeLit».«field:Elts» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CompositeLit».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7)) = arg3) := rfl
+
+theorem «CompositeLit».«field_size:Elts» (node : «CompositeLit») :
+    sizeOf node.«field:Elts» < sizeOf node := by
+  cases node <;> simp [«CompositeLit».«field:Elts»] <;> omega
+grind_pattern «CompositeLit».«field_size:Elts» => node.«field:Elts»
 
 set_option linter.unusedVariables false in
 def «CompositeLit».«field:Rbrace» (node : «CompositeLit») : _root_.UInt64 :=
@@ -1303,7 +1353,7 @@ def «ParenExpr».«field:Operand» (node : «ParenExpr») : _root_.GoLean.«git
 theorem «ParenExpr».«field_size:Operand» (node : «ParenExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«ParenExpr».«field:Operand»] <;> omega
-local grind_pattern «ParenExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «ParenExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «ParenExpr».«field:Rparen» (node : «ParenExpr») : _root_.UInt64 :=
@@ -1344,7 +1394,7 @@ def «SelectorExpr».«field:Base» (node : «SelectorExpr») : _root_.GoLean.«
 theorem «SelectorExpr».«field_size:Base» (node : «SelectorExpr») :
     sizeOf node.«field:Base» < sizeOf node := by
   cases node <;> simp [«SelectorExpr».«field:Base»] <;> omega
-local grind_pattern «SelectorExpr».«field_size:Base» => node.«field:Base»
+grind_pattern «SelectorExpr».«field_size:Base» => node.«field:Base»
 
 set_option linter.unusedVariables false in
 def «SelectorExpr».«field:Selector» (node : «SelectorExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1355,7 +1405,7 @@ def «SelectorExpr».«field:Selector» (node : «SelectorExpr») : _root_.GoLea
 theorem «SelectorExpr».«field_size:Selector» (node : «SelectorExpr») :
     sizeOf node.«field:Selector» < sizeOf node := by
   cases node <;> simp [«SelectorExpr».«field:Selector»] <;> omega
-local grind_pattern «SelectorExpr».«field_size:Selector» => node.«field:Selector»
+grind_pattern «SelectorExpr».«field_size:Selector» => node.«field:Selector»
 
 set_option linter.unusedVariables false in
 def «SelectorExpr».«field:Type» (node : «SelectorExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1402,7 +1452,7 @@ def «IndexExpr».«field:Operand» (node : «IndexExpr») : _root_.GoLean.«git
 theorem «IndexExpr».«field_size:Operand» (node : «IndexExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«IndexExpr».«field:Operand»] <;> omega
-local grind_pattern «IndexExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «IndexExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «IndexExpr».«field:Lbrack» (node : «IndexExpr») : _root_.UInt64 :=
@@ -1419,7 +1469,7 @@ def «IndexExpr».«field:Index» (node : «IndexExpr») : _root_.GoLean.«githu
 theorem «IndexExpr».«field_size:Index» (node : «IndexExpr») :
     sizeOf node.«field:Index» < sizeOf node := by
   cases node <;> simp [«IndexExpr».«field:Index»] <;> omega
-local grind_pattern «IndexExpr».«field_size:Index» => node.«field:Index»
+grind_pattern «IndexExpr».«field_size:Index» => node.«field:Index»
 
 set_option linter.unusedVariables false in
 def «IndexExpr».«field:Rbrack» (node : «IndexExpr») : _root_.UInt64 :=
@@ -1460,7 +1510,7 @@ def «IndexListExpr».«field:Operand» (node : «IndexListExpr») : _root_.GoLe
 theorem «IndexListExpr».«field_size:Operand» (node : «IndexListExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«IndexListExpr».«field:Operand»] <;> omega
-local grind_pattern «IndexListExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «IndexListExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «IndexListExpr».«field:Lbrack» (node : «IndexListExpr») : _root_.UInt64 :=
@@ -1473,6 +1523,11 @@ def «IndexListExpr».«field:Indices» (node : «IndexListExpr») : (_root_.Lis
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«IndexListExpr».mk _ _ _ value _ _ _ _ => value)
 
 @[simp] theorem «IndexListExpr».«field_mk:Indices» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg4 : _root_.UInt64) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg6 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant») (arg7 : _root_.Bool) : ((«IndexListExpr».«field:Indices» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«IndexListExpr».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7)) = arg3) := rfl
+
+theorem «IndexListExpr».«field_size:Indices» (node : «IndexListExpr») :
+    sizeOf node.«field:Indices» < sizeOf node := by
+  cases node <;> simp [«IndexListExpr».«field:Indices»] <;> omega
+grind_pattern «IndexListExpr».«field_size:Indices» => node.«field:Indices»
 
 set_option linter.unusedVariables false in
 def «IndexListExpr».«field:Rbrack» (node : «IndexListExpr») : _root_.UInt64 :=
@@ -1513,7 +1568,7 @@ def «SliceExpr».«field:Operand» (node : «SliceExpr») : _root_.GoLean.«git
 theorem «SliceExpr».«field_size:Operand» (node : «SliceExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«SliceExpr».«field:Operand»] <;> omega
-local grind_pattern «SliceExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «SliceExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «SliceExpr».«field:Lbrack» (node : «SliceExpr») : _root_.UInt64 :=
@@ -1530,7 +1585,7 @@ def «SliceExpr».«field:Low» (node : «SliceExpr») : _root_.GoLean.«github.
 theorem «SliceExpr».«field_size:Low» (node : «SliceExpr») :
     sizeOf node.«field:Low» < sizeOf node := by
   cases node <;> simp [«SliceExpr».«field:Low»] <;> omega
-local grind_pattern «SliceExpr».«field_size:Low» => node.«field:Low»
+grind_pattern «SliceExpr».«field_size:Low» => node.«field:Low»
 
 set_option linter.unusedVariables false in
 def «SliceExpr».«field:High» (node : «SliceExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1541,7 +1596,7 @@ def «SliceExpr».«field:High» (node : «SliceExpr») : _root_.GoLean.«github
 theorem «SliceExpr».«field_size:High» (node : «SliceExpr») :
     sizeOf node.«field:High» < sizeOf node := by
   cases node <;> simp [«SliceExpr».«field:High»] <;> omega
-local grind_pattern «SliceExpr».«field_size:High» => node.«field:High»
+grind_pattern «SliceExpr».«field_size:High» => node.«field:High»
 
 set_option linter.unusedVariables false in
 def «SliceExpr».«field:Max» (node : «SliceExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1552,7 +1607,7 @@ def «SliceExpr».«field:Max» (node : «SliceExpr») : _root_.GoLean.«github.
 theorem «SliceExpr».«field_size:Max» (node : «SliceExpr») :
     sizeOf node.«field:Max» < sizeOf node := by
   cases node <;> simp [«SliceExpr».«field:Max»] <;> omega
-local grind_pattern «SliceExpr».«field_size:Max» => node.«field:Max»
+grind_pattern «SliceExpr».«field_size:Max» => node.«field:Max»
 
 set_option linter.unusedVariables false in
 def «SliceExpr».«field:Slice3» (node : «SliceExpr») : _root_.Bool :=
@@ -1599,7 +1654,7 @@ def «TypeAssertExpr».«field:Operand» (node : «TypeAssertExpr») : _root_.Go
 theorem «TypeAssertExpr».«field_size:Operand» (node : «TypeAssertExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«TypeAssertExpr».«field:Operand»] <;> omega
-local grind_pattern «TypeAssertExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «TypeAssertExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «TypeAssertExpr».«field:Lparen» (node : «TypeAssertExpr») : _root_.UInt64 :=
@@ -1616,7 +1671,7 @@ def «TypeAssertExpr».«field:TypeSyntax» (node : «TypeAssertExpr») : _root_
 theorem «TypeAssertExpr».«field_size:TypeSyntax» (node : «TypeAssertExpr») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«TypeAssertExpr».«field:TypeSyntax»] <;> omega
-local grind_pattern «TypeAssertExpr».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «TypeAssertExpr».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «TypeAssertExpr».«field:Rparen» (node : «TypeAssertExpr») : _root_.UInt64 :=
@@ -1657,7 +1712,7 @@ def «CallExpr».«field:Fun» (node : «CallExpr») : _root_.GoLean.«github.co
 theorem «CallExpr».«field_size:Fun» (node : «CallExpr») :
     sizeOf node.«field:Fun» < sizeOf node := by
   cases node <;> simp [«CallExpr».«field:Fun»] <;> omega
-local grind_pattern «CallExpr».«field_size:Fun» => node.«field:Fun»
+grind_pattern «CallExpr».«field_size:Fun» => node.«field:Fun»
 
 set_option linter.unusedVariables false in
 def «CallExpr».«field:Lparen» (node : «CallExpr») : _root_.UInt64 :=
@@ -1670,6 +1725,11 @@ def «CallExpr».«field:Args» (node : «CallExpr») : (_root_.List _root_.GoLe
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CallExpr».mk _ _ _ value _ _ _ _ _ => value)
 
 @[simp] theorem «CallExpr».«field_mk:Args» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg4 : _root_.UInt64) (arg5 : _root_.UInt64) (arg6 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType») (arg7 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant») (arg8 : _root_.Bool) : ((«CallExpr».«field:Args» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CallExpr».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8)) = arg3) := rfl
+
+theorem «CallExpr».«field_size:Args» (node : «CallExpr») :
+    sizeOf node.«field:Args» < sizeOf node := by
+  cases node <;> simp [«CallExpr».«field:Args»] <;> omega
+grind_pattern «CallExpr».«field_size:Args» => node.«field:Args»
 
 set_option linter.unusedVariables false in
 def «CallExpr».«field:EllipsisPos» (node : «CallExpr») : _root_.UInt64 :=
@@ -1722,7 +1782,7 @@ def «StarExpr».«field:Operand» (node : «StarExpr») : _root_.GoLean.«githu
 theorem «StarExpr».«field_size:Operand» (node : «StarExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«StarExpr».«field:Operand»] <;> omega
-local grind_pattern «StarExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «StarExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «StarExpr».«field:Type» (node : «StarExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1769,7 +1829,7 @@ def «UnaryExpr».«field:Operand» (node : «UnaryExpr») : _root_.GoLean.«git
 theorem «UnaryExpr».«field_size:Operand» (node : «UnaryExpr») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«UnaryExpr».«field:Operand»] <;> omega
-local grind_pattern «UnaryExpr».«field_size:Operand» => node.«field:Operand»
+grind_pattern «UnaryExpr».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «UnaryExpr».«field:Type» (node : «UnaryExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1804,7 +1864,7 @@ def «BinaryExpr».«field:Left» (node : «BinaryExpr») : _root_.GoLean.«gith
 theorem «BinaryExpr».«field_size:Left» (node : «BinaryExpr») :
     sizeOf node.«field:Left» < sizeOf node := by
   cases node <;> simp [«BinaryExpr».«field:Left»] <;> omega
-local grind_pattern «BinaryExpr».«field_size:Left» => node.«field:Left»
+grind_pattern «BinaryExpr».«field_size:Left» => node.«field:Left»
 
 set_option linter.unusedVariables false in
 def «BinaryExpr».«field:OperatorPos» (node : «BinaryExpr») : _root_.UInt64 :=
@@ -1827,7 +1887,7 @@ def «BinaryExpr».«field:Right» (node : «BinaryExpr») : _root_.GoLean.«git
 theorem «BinaryExpr».«field_size:Right» (node : «BinaryExpr») :
     sizeOf node.«field:Right» < sizeOf node := by
   cases node <;> simp [«BinaryExpr».«field:Right»] <;> omega
-local grind_pattern «BinaryExpr».«field_size:Right» => node.«field:Right»
+grind_pattern «BinaryExpr».«field_size:Right» => node.«field:Right»
 
 set_option linter.unusedVariables false in
 def «BinaryExpr».«field:Type» (node : «BinaryExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1862,7 +1922,7 @@ def «KeyValueExpr».«field:Key» (node : «KeyValueExpr») : _root_.GoLean.«g
 theorem «KeyValueExpr».«field_size:Key» (node : «KeyValueExpr») :
     sizeOf node.«field:Key» < sizeOf node := by
   cases node <;> simp [«KeyValueExpr».«field:Key»] <;> omega
-local grind_pattern «KeyValueExpr».«field_size:Key» => node.«field:Key»
+grind_pattern «KeyValueExpr».«field_size:Key» => node.«field:Key»
 
 set_option linter.unusedVariables false in
 def «KeyValueExpr».«field:Colon» (node : «KeyValueExpr») : _root_.UInt64 :=
@@ -1879,7 +1939,7 @@ def «KeyValueExpr».«field:Value» (node : «KeyValueExpr») : _root_.GoLean.�
 theorem «KeyValueExpr».«field_size:Value» (node : «KeyValueExpr») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«KeyValueExpr».«field:Value»] <;> omega
-local grind_pattern «KeyValueExpr».«field_size:Value» => node.«field:Value»
+grind_pattern «KeyValueExpr».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «KeyValueExpr».«field:Type» (node : «KeyValueExpr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1920,7 +1980,7 @@ def «ArrayType».«field:Len» (node : «ArrayType») : _root_.GoLean.«github.
 theorem «ArrayType».«field_size:Len» (node : «ArrayType») :
     sizeOf node.«field:Len» < sizeOf node := by
   cases node <;> simp [«ArrayType».«field:Len»] <;> omega
-local grind_pattern «ArrayType».«field_size:Len» => node.«field:Len»
+grind_pattern «ArrayType».«field_size:Len» => node.«field:Len»
 
 set_option linter.unusedVariables false in
 def «ArrayType».«field:Elt» (node : «ArrayType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -1931,7 +1991,7 @@ def «ArrayType».«field:Elt» (node : «ArrayType») : _root_.GoLean.«github.
 theorem «ArrayType».«field_size:Elt» (node : «ArrayType») :
     sizeOf node.«field:Elt» < sizeOf node := by
   cases node <;> simp [«ArrayType».«field:Elt»] <;> omega
-local grind_pattern «ArrayType».«field_size:Elt» => node.«field:Elt»
+grind_pattern «ArrayType».«field_size:Elt» => node.«field:Elt»
 
 set_option linter.unusedVariables false in
 def «ArrayType».«field:Type» (node : «ArrayType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -1972,7 +2032,7 @@ def «StructType».«field:Fields» (node : «StructType») : _root_.GoLean.«gi
 theorem «StructType».«field_size:Fields» (node : «StructType») :
     sizeOf node.«field:Fields» < sizeOf node := by
   cases node <;> simp [«StructType».«field:Fields»] <;> omega
-local grind_pattern «StructType».«field_size:Fields» => node.«field:Fields»
+grind_pattern «StructType».«field_size:Fields» => node.«field:Fields»
 
 set_option linter.unusedVariables false in
 def «StructType».«field:Incomplete» (node : «StructType») : _root_.Bool :=
@@ -2019,7 +2079,7 @@ def «FuncType».«field:TypeParams» (node : «FuncType») : _root_.GoLean.«gi
 theorem «FuncType».«field_size:TypeParams» (node : «FuncType») :
     sizeOf node.«field:TypeParams» < sizeOf node := by
   cases node <;> simp [«FuncType».«field:TypeParams»] <;> omega
-local grind_pattern «FuncType».«field_size:TypeParams» => node.«field:TypeParams»
+grind_pattern «FuncType».«field_size:TypeParams» => node.«field:TypeParams»
 
 set_option linter.unusedVariables false in
 def «FuncType».«field:Params» (node : «FuncType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2030,7 +2090,7 @@ def «FuncType».«field:Params» (node : «FuncType») : _root_.GoLean.«github
 theorem «FuncType».«field_size:Params» (node : «FuncType») :
     sizeOf node.«field:Params» < sizeOf node := by
   cases node <;> simp [«FuncType».«field:Params»] <;> omega
-local grind_pattern «FuncType».«field_size:Params» => node.«field:Params»
+grind_pattern «FuncType».«field_size:Params» => node.«field:Params»
 
 set_option linter.unusedVariables false in
 def «FuncType».«field:Results» (node : «FuncType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2041,7 +2101,7 @@ def «FuncType».«field:Results» (node : «FuncType») : _root_.GoLean.«githu
 theorem «FuncType».«field_size:Results» (node : «FuncType») :
     sizeOf node.«field:Results» < sizeOf node := by
   cases node <;> simp [«FuncType».«field:Results»] <;> omega
-local grind_pattern «FuncType».«field_size:Results» => node.«field:Results»
+grind_pattern «FuncType».«field_size:Results» => node.«field:Results»
 
 set_option linter.unusedVariables false in
 def «FuncType».«field:Type» (node : «FuncType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -2082,7 +2142,7 @@ def «InterfaceType».«field:Methods» (node : «InterfaceType») : _root_.GoLe
 theorem «InterfaceType».«field_size:Methods» (node : «InterfaceType») :
     sizeOf node.«field:Methods» < sizeOf node := by
   cases node <;> simp [«InterfaceType».«field:Methods»] <;> omega
-local grind_pattern «InterfaceType».«field_size:Methods» => node.«field:Methods»
+grind_pattern «InterfaceType».«field_size:Methods» => node.«field:Methods»
 
 set_option linter.unusedVariables false in
 def «InterfaceType».«field:Incomplete» (node : «InterfaceType») : _root_.Bool :=
@@ -2129,7 +2189,7 @@ def «MapType».«field:Key» (node : «MapType») : _root_.GoLean.«github.com/
 theorem «MapType».«field_size:Key» (node : «MapType») :
     sizeOf node.«field:Key» < sizeOf node := by
   cases node <;> simp [«MapType».«field:Key»] <;> omega
-local grind_pattern «MapType».«field_size:Key» => node.«field:Key»
+grind_pattern «MapType».«field_size:Key» => node.«field:Key»
 
 set_option linter.unusedVariables false in
 def «MapType».«field:Value» (node : «MapType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2140,7 +2200,7 @@ def «MapType».«field:Value» (node : «MapType») : _root_.GoLean.«github.co
 theorem «MapType».«field_size:Value» (node : «MapType») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«MapType».«field:Value»] <;> omega
-local grind_pattern «MapType».«field_size:Value» => node.«field:Value»
+grind_pattern «MapType».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «MapType».«field:Type» (node : «MapType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -2193,7 +2253,7 @@ def «ChanType».«field:Value» (node : «ChanType») : _root_.GoLean.«github.
 theorem «ChanType».«field_size:Value» (node : «ChanType») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«ChanType».«field:Value»] <;> omega
-local grind_pattern «ChanType».«field_size:Value» => node.«field:Value»
+grind_pattern «ChanType».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «ChanType».«field:Type» (node : «ChanType») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -2228,7 +2288,7 @@ def «DeclStmt».«field:Decl» (node : «DeclStmt») : _root_.GoLean.«github.c
 theorem «DeclStmt».«field_size:Decl» (node : «DeclStmt») :
     sizeOf node.«field:Decl» < sizeOf node := by
   cases node <;> simp [«DeclStmt».«field:Decl»] <;> omega
-local grind_pattern «DeclStmt».«field_size:Decl» => node.«field:Decl»
+grind_pattern «DeclStmt».«field_size:Decl» => node.«field:Decl»
 
 set_option linter.unusedVariables false in
 def «LabeledStmt».«field:Span» (node : «LabeledStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2245,7 +2305,7 @@ def «LabeledStmt».«field:Label» (node : «LabeledStmt») : _root_.GoLean.«g
 theorem «LabeledStmt».«field_size:Label» (node : «LabeledStmt») :
     sizeOf node.«field:Label» < sizeOf node := by
   cases node <;> simp [«LabeledStmt».«field:Label»] <;> omega
-local grind_pattern «LabeledStmt».«field_size:Label» => node.«field:Label»
+grind_pattern «LabeledStmt».«field_size:Label» => node.«field:Label»
 
 set_option linter.unusedVariables false in
 def «LabeledStmt».«field:Colon» (node : «LabeledStmt») : _root_.UInt64 :=
@@ -2262,7 +2322,7 @@ def «LabeledStmt».«field:Stmt» (node : «LabeledStmt») : _root_.GoLean.«gi
 theorem «LabeledStmt».«field_size:Stmt» (node : «LabeledStmt») :
     sizeOf node.«field:Stmt» < sizeOf node := by
   cases node <;> simp [«LabeledStmt».«field:Stmt»] <;> omega
-local grind_pattern «LabeledStmt».«field_size:Stmt» => node.«field:Stmt»
+grind_pattern «LabeledStmt».«field_size:Stmt» => node.«field:Stmt»
 
 set_option linter.unusedVariables false in
 def «ExprStmt».«field:Span» (node : «ExprStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2279,7 +2339,7 @@ def «ExprStmt».«field:Operand» (node : «ExprStmt») : _root_.GoLean.«githu
 theorem «ExprStmt».«field_size:Operand» (node : «ExprStmt») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«ExprStmt».«field:Operand»] <;> omega
-local grind_pattern «ExprStmt».«field_size:Operand» => node.«field:Operand»
+grind_pattern «ExprStmt».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «SendStmt».«field:Span» (node : «SendStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2296,7 +2356,7 @@ def «SendStmt».«field:Chan» (node : «SendStmt») : _root_.GoLean.«github.c
 theorem «SendStmt».«field_size:Chan» (node : «SendStmt») :
     sizeOf node.«field:Chan» < sizeOf node := by
   cases node <;> simp [«SendStmt».«field:Chan»] <;> omega
-local grind_pattern «SendStmt».«field_size:Chan» => node.«field:Chan»
+grind_pattern «SendStmt».«field_size:Chan» => node.«field:Chan»
 
 set_option linter.unusedVariables false in
 def «SendStmt».«field:Arrow» (node : «SendStmt») : _root_.UInt64 :=
@@ -2313,7 +2373,7 @@ def «SendStmt».«field:Value» (node : «SendStmt») : _root_.GoLean.«github.
 theorem «SendStmt».«field_size:Value» (node : «SendStmt») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«SendStmt».«field:Value»] <;> omega
-local grind_pattern «SendStmt».«field_size:Value» => node.«field:Value»
+grind_pattern «SendStmt».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «IncDecStmt».«field:Span» (node : «IncDecStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2330,7 +2390,7 @@ def «IncDecStmt».«field:Operand» (node : «IncDecStmt») : _root_.GoLean.«g
 theorem «IncDecStmt».«field_size:Operand» (node : «IncDecStmt») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«IncDecStmt».«field:Operand»] <;> omega
-local grind_pattern «IncDecStmt».«field_size:Operand» => node.«field:Operand»
+grind_pattern «IncDecStmt».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «IncDecStmt».«field:TokPos» (node : «IncDecStmt») : _root_.UInt64 :=
@@ -2356,6 +2416,11 @@ def «AssignStmt».«field:Lhs» (node : «AssignStmt») : (_root_.List _root_.G
 
 @[simp] theorem «AssignStmt».«field_mk:Lhs» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.UInt8)) (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.Bool) (arg6 : _root_.Bool) : ((«AssignStmt».«field:Lhs» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AssignStmt».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6)) = arg1) := rfl
 
+theorem «AssignStmt».«field_size:Lhs» (node : «AssignStmt») :
+    sizeOf node.«field:Lhs» < sizeOf node := by
+  cases node <;> simp [«AssignStmt».«field:Lhs»] <;> omega
+grind_pattern «AssignStmt».«field_size:Lhs» => node.«field:Lhs»
+
 set_option linter.unusedVariables false in
 def «AssignStmt».«field:TokPos» (node : «AssignStmt») : _root_.UInt64 :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AssignStmt».mk _ _ value _ _ _ _ => value)
@@ -2373,6 +2438,11 @@ def «AssignStmt».«field:Rhs» (node : «AssignStmt») : (_root_.List _root_.G
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AssignStmt».mk _ _ _ _ value _ _ => value)
 
 @[simp] theorem «AssignStmt».«field_mk:Rhs» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.UInt8)) (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.Bool) (arg6 : _root_.Bool) : ((«AssignStmt».«field:Rhs» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AssignStmt».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6)) = arg4) := rfl
+
+theorem «AssignStmt».«field_size:Rhs» (node : «AssignStmt») :
+    sizeOf node.«field:Rhs» < sizeOf node := by
+  cases node <;> simp [«AssignStmt».«field:Rhs»] <;> omega
+grind_pattern «AssignStmt».«field_size:Rhs» => node.«field:Rhs»
 
 set_option linter.unusedVariables false in
 def «AssignStmt».«field:Short» (node : «AssignStmt») : _root_.Bool :=
@@ -2407,7 +2477,7 @@ def «GoStmt».«field:Call» (node : «GoStmt») : _root_.GoLean.«github.com/f
 theorem «GoStmt».«field_size:Call» (node : «GoStmt») :
     sizeOf node.«field:Call» < sizeOf node := by
   cases node <;> simp [«GoStmt».«field:Call»] <;> omega
-local grind_pattern «GoStmt».«field_size:Call» => node.«field:Call»
+grind_pattern «GoStmt».«field_size:Call» => node.«field:Call»
 
 set_option linter.unusedVariables false in
 def «DeferStmt».«field:Span» (node : «DeferStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2430,7 +2500,7 @@ def «DeferStmt».«field:Call» (node : «DeferStmt») : _root_.GoLean.«github
 theorem «DeferStmt».«field_size:Call» (node : «DeferStmt») :
     sizeOf node.«field:Call» < sizeOf node := by
   cases node <;> simp [«DeferStmt».«field:Call»] <;> omega
-local grind_pattern «DeferStmt».«field_size:Call» => node.«field:Call»
+grind_pattern «DeferStmt».«field_size:Call» => node.«field:Call»
 
 set_option linter.unusedVariables false in
 def «ReturnStmt».«field:Span» (node : «ReturnStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2449,6 +2519,11 @@ def «ReturnStmt».«field:Results» (node : «ReturnStmt») : (_root_.List _roo
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ReturnStmt».mk _ _ value => value)
 
 @[simp] theorem «ReturnStmt».«field_mk:Results» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) : ((«ReturnStmt».«field:Results» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ReturnStmt».mk arg0 arg1 arg2)) = arg2) := rfl
+
+theorem «ReturnStmt».«field_size:Results» (node : «ReturnStmt») :
+    sizeOf node.«field:Results» < sizeOf node := by
+  cases node <;> simp [«ReturnStmt».«field:Results»] <;> omega
+grind_pattern «ReturnStmt».«field_size:Results» => node.«field:Results»
 
 set_option linter.unusedVariables false in
 def «BranchStmt».«field:Span» (node : «BranchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2477,7 +2552,7 @@ def «BranchStmt».«field:Label» (node : «BranchStmt») : _root_.GoLean.«git
 theorem «BranchStmt».«field_size:Label» (node : «BranchStmt») :
     sizeOf node.«field:Label» < sizeOf node := by
   cases node <;> simp [«BranchStmt».«field:Label»] <;> omega
-local grind_pattern «BranchStmt».«field_size:Label» => node.«field:Label»
+grind_pattern «BranchStmt».«field_size:Label» => node.«field:Label»
 
 set_option linter.unusedVariables false in
 def «BlockStmt».«field:Span» (node : «BlockStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2496,6 +2571,11 @@ def «BlockStmt».«field:List» (node : «BlockStmt») : (_root_.List _root_.Go
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«BlockStmt».mk _ _ value _ => value)
 
 @[simp] theorem «BlockStmt».«field_mk:List» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.UInt64) : ((«BlockStmt».«field:List» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«BlockStmt».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+
+theorem «BlockStmt».«field_size:List» (node : «BlockStmt») :
+    sizeOf node.«field:List» < sizeOf node := by
+  cases node <;> simp [«BlockStmt».«field:List»] <;> omega
+grind_pattern «BlockStmt».«field_size:List» => node.«field:List»
 
 set_option linter.unusedVariables false in
 def «BlockStmt».«field:Rbrace» (node : «BlockStmt») : _root_.UInt64 :=
@@ -2524,7 +2604,7 @@ def «IfStmt».«field:Init» (node : «IfStmt») : _root_.GoLean.«github.com/f
 theorem «IfStmt».«field_size:Init» (node : «IfStmt») :
     sizeOf node.«field:Init» < sizeOf node := by
   cases node <;> simp [«IfStmt».«field:Init»] <;> omega
-local grind_pattern «IfStmt».«field_size:Init» => node.«field:Init»
+grind_pattern «IfStmt».«field_size:Init» => node.«field:Init»
 
 set_option linter.unusedVariables false in
 def «IfStmt».«field:Cond» (node : «IfStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2535,7 +2615,7 @@ def «IfStmt».«field:Cond» (node : «IfStmt») : _root_.GoLean.«github.com/f
 theorem «IfStmt».«field_size:Cond» (node : «IfStmt») :
     sizeOf node.«field:Cond» < sizeOf node := by
   cases node <;> simp [«IfStmt».«field:Cond»] <;> omega
-local grind_pattern «IfStmt».«field_size:Cond» => node.«field:Cond»
+grind_pattern «IfStmt».«field_size:Cond» => node.«field:Cond»
 
 set_option linter.unusedVariables false in
 def «IfStmt».«field:Body» (node : «IfStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2546,7 +2626,7 @@ def «IfStmt».«field:Body» (node : «IfStmt») : _root_.GoLean.«github.com/f
 theorem «IfStmt».«field_size:Body» (node : «IfStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«IfStmt».«field:Body»] <;> omega
-local grind_pattern «IfStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «IfStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «IfStmt».«field:Else» (node : «IfStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2557,7 +2637,7 @@ def «IfStmt».«field:Else» (node : «IfStmt») : _root_.GoLean.«github.com/f
 theorem «IfStmt».«field_size:Else» (node : «IfStmt») :
     sizeOf node.«field:Else» < sizeOf node := by
   cases node <;> simp [«IfStmt».«field:Else»] <;> omega
-local grind_pattern «IfStmt».«field_size:Else» => node.«field:Else»
+grind_pattern «IfStmt».«field_size:Else» => node.«field:Else»
 
 set_option linter.unusedVariables false in
 def «IfStmt».«field:HasInitializer» (node : «IfStmt») : _root_.Bool :=
@@ -2583,6 +2663,11 @@ def «CaseClause».«field:List» (node : «CaseClause») : (_root_.List _root_.
 
 @[simp] theorem «CaseClause».«field_mk:List» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.UInt64) (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.UInt64) : ((«CaseClause».«field:List» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CaseClause».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg2) := rfl
 
+theorem «CaseClause».«field_size:List» (node : «CaseClause») :
+    sizeOf node.«field:List» < sizeOf node := by
+  cases node <;> simp [«CaseClause».«field:List»] <;> omega
+grind_pattern «CaseClause».«field_size:List» => node.«field:List»
+
 set_option linter.unusedVariables false in
 def «CaseClause».«field:Colon» (node : «CaseClause») : _root_.UInt64 :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CaseClause».mk _ _ _ value _ _ => value)
@@ -2594,6 +2679,11 @@ def «CaseClause».«field:Body» (node : «CaseClause») : (_root_.List _root_.
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CaseClause».mk _ _ _ _ value _ => value)
 
 @[simp] theorem «CaseClause».«field_mk:Body» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.UInt64) (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.UInt64) : ((«CaseClause».«field:Body» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CaseClause».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg4) := rfl
+
+theorem «CaseClause».«field_size:Body» (node : «CaseClause») :
+    sizeOf node.«field:Body» < sizeOf node := by
+  cases node <;> simp [«CaseClause».«field:Body»] <;> omega
+grind_pattern «CaseClause».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «CaseClause».«field:ImplicitObject» (node : «CaseClause») : _root_.UInt64 :=
@@ -2622,7 +2712,7 @@ def «SwitchStmt».«field:Init» (node : «SwitchStmt») : _root_.GoLean.«gith
 theorem «SwitchStmt».«field_size:Init» (node : «SwitchStmt») :
     sizeOf node.«field:Init» < sizeOf node := by
   cases node <;> simp [«SwitchStmt».«field:Init»] <;> omega
-local grind_pattern «SwitchStmt».«field_size:Init» => node.«field:Init»
+grind_pattern «SwitchStmt».«field_size:Init» => node.«field:Init»
 
 set_option linter.unusedVariables false in
 def «SwitchStmt».«field:Tag» (node : «SwitchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2633,7 +2723,7 @@ def «SwitchStmt».«field:Tag» (node : «SwitchStmt») : _root_.GoLean.«githu
 theorem «SwitchStmt».«field_size:Tag» (node : «SwitchStmt») :
     sizeOf node.«field:Tag» < sizeOf node := by
   cases node <;> simp [«SwitchStmt».«field:Tag»] <;> omega
-local grind_pattern «SwitchStmt».«field_size:Tag» => node.«field:Tag»
+grind_pattern «SwitchStmt».«field_size:Tag» => node.«field:Tag»
 
 set_option linter.unusedVariables false in
 def «SwitchStmt».«field:Body» (node : «SwitchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2644,7 +2734,7 @@ def «SwitchStmt».«field:Body» (node : «SwitchStmt») : _root_.GoLean.«gith
 theorem «SwitchStmt».«field_size:Body» (node : «SwitchStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«SwitchStmt».«field:Body»] <;> omega
-local grind_pattern «SwitchStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «SwitchStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «TypeSwitchStmt».«field:Span» (node : «TypeSwitchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2667,7 +2757,7 @@ def «TypeSwitchStmt».«field:Init» (node : «TypeSwitchStmt») : _root_.GoLea
 theorem «TypeSwitchStmt».«field_size:Init» (node : «TypeSwitchStmt») :
     sizeOf node.«field:Init» < sizeOf node := by
   cases node <;> simp [«TypeSwitchStmt».«field:Init»] <;> omega
-local grind_pattern «TypeSwitchStmt».«field_size:Init» => node.«field:Init»
+grind_pattern «TypeSwitchStmt».«field_size:Init» => node.«field:Init»
 
 set_option linter.unusedVariables false in
 def «TypeSwitchStmt».«field:Assign» (node : «TypeSwitchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2678,7 +2768,7 @@ def «TypeSwitchStmt».«field:Assign» (node : «TypeSwitchStmt») : _root_.GoL
 theorem «TypeSwitchStmt».«field_size:Assign» (node : «TypeSwitchStmt») :
     sizeOf node.«field:Assign» < sizeOf node := by
   cases node <;> simp [«TypeSwitchStmt».«field:Assign»] <;> omega
-local grind_pattern «TypeSwitchStmt».«field_size:Assign» => node.«field:Assign»
+grind_pattern «TypeSwitchStmt».«field_size:Assign» => node.«field:Assign»
 
 set_option linter.unusedVariables false in
 def «TypeSwitchStmt».«field:Body» (node : «TypeSwitchStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2689,7 +2779,7 @@ def «TypeSwitchStmt».«field:Body» (node : «TypeSwitchStmt») : _root_.GoLea
 theorem «TypeSwitchStmt».«field_size:Body» (node : «TypeSwitchStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«TypeSwitchStmt».«field:Body»] <;> omega
-local grind_pattern «TypeSwitchStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «TypeSwitchStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «CommClause».«field:Span» (node : «CommClause») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2712,7 +2802,7 @@ def «CommClause».«field:Comm» (node : «CommClause») : _root_.GoLean.«gith
 theorem «CommClause».«field_size:Comm» (node : «CommClause») :
     sizeOf node.«field:Comm» < sizeOf node := by
   cases node <;> simp [«CommClause».«field:Comm»] <;> omega
-local grind_pattern «CommClause».«field_size:Comm» => node.«field:Comm»
+grind_pattern «CommClause».«field_size:Comm» => node.«field:Comm»
 
 set_option linter.unusedVariables false in
 def «CommClause».«field:Colon» (node : «CommClause») : _root_.UInt64 :=
@@ -2725,6 +2815,11 @@ def «CommClause».«field:Body» (node : «CommClause») : (_root_.List _root_.
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CommClause».mk _ _ _ _ value => value)
 
 @[simp] theorem «CommClause».«field_mk:Body» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.UInt64) (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg3 : _root_.UInt64) (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) : ((«CommClause».«field:Body» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«CommClause».mk arg0 arg1 arg2 arg3 arg4)) = arg4) := rfl
+
+theorem «CommClause».«field_size:Body» (node : «CommClause») :
+    sizeOf node.«field:Body» < sizeOf node := by
+  cases node <;> simp [«CommClause».«field:Body»] <;> omega
+grind_pattern «CommClause».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «SelectStmt».«field:Span» (node : «SelectStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2747,7 +2842,7 @@ def «SelectStmt».«field:Body» (node : «SelectStmt») : _root_.GoLean.«gith
 theorem «SelectStmt».«field_size:Body» (node : «SelectStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«SelectStmt».«field:Body»] <;> omega
-local grind_pattern «SelectStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «SelectStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «ForStmt».«field:Span» (node : «ForStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2770,7 +2865,7 @@ def «ForStmt».«field:Init» (node : «ForStmt») : _root_.GoLean.«github.com
 theorem «ForStmt».«field_size:Init» (node : «ForStmt») :
     sizeOf node.«field:Init» < sizeOf node := by
   cases node <;> simp [«ForStmt».«field:Init»] <;> omega
-local grind_pattern «ForStmt».«field_size:Init» => node.«field:Init»
+grind_pattern «ForStmt».«field_size:Init» => node.«field:Init»
 
 set_option linter.unusedVariables false in
 def «ForStmt».«field:Cond» (node : «ForStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2781,7 +2876,7 @@ def «ForStmt».«field:Cond» (node : «ForStmt») : _root_.GoLean.«github.com
 theorem «ForStmt».«field_size:Cond» (node : «ForStmt») :
     sizeOf node.«field:Cond» < sizeOf node := by
   cases node <;> simp [«ForStmt».«field:Cond»] <;> omega
-local grind_pattern «ForStmt».«field_size:Cond» => node.«field:Cond»
+grind_pattern «ForStmt».«field_size:Cond» => node.«field:Cond»
 
 set_option linter.unusedVariables false in
 def «ForStmt».«field:Post» (node : «ForStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2792,7 +2887,7 @@ def «ForStmt».«field:Post» (node : «ForStmt») : _root_.GoLean.«github.com
 theorem «ForStmt».«field_size:Post» (node : «ForStmt») :
     sizeOf node.«field:Post» < sizeOf node := by
   cases node <;> simp [«ForStmt».«field:Post»] <;> omega
-local grind_pattern «ForStmt».«field_size:Post» => node.«field:Post»
+grind_pattern «ForStmt».«field_size:Post» => node.«field:Post»
 
 set_option linter.unusedVariables false in
 def «ForStmt».«field:Body» (node : «ForStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2803,7 +2898,7 @@ def «ForStmt».«field:Body» (node : «ForStmt») : _root_.GoLean.«github.com
 theorem «ForStmt».«field_size:Body» (node : «ForStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«ForStmt».«field:Body»] <;> omega
-local grind_pattern «ForStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «ForStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «RangeStmt».«field:Span» (node : «RangeStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2826,7 +2921,7 @@ def «RangeStmt».«field:Key» (node : «RangeStmt») : _root_.GoLean.«github.
 theorem «RangeStmt».«field_size:Key» (node : «RangeStmt») :
     sizeOf node.«field:Key» < sizeOf node := by
   cases node <;> simp [«RangeStmt».«field:Key»] <;> omega
-local grind_pattern «RangeStmt».«field_size:Key» => node.«field:Key»
+grind_pattern «RangeStmt».«field_size:Key» => node.«field:Key»
 
 set_option linter.unusedVariables false in
 def «RangeStmt».«field:Value» (node : «RangeStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2837,7 +2932,7 @@ def «RangeStmt».«field:Value» (node : «RangeStmt») : _root_.GoLean.«githu
 theorem «RangeStmt».«field_size:Value» (node : «RangeStmt») :
     sizeOf node.«field:Value» < sizeOf node := by
   cases node <;> simp [«RangeStmt».«field:Value»] <;> omega
-local grind_pattern «RangeStmt».«field_size:Value» => node.«field:Value»
+grind_pattern «RangeStmt».«field_size:Value» => node.«field:Value»
 
 set_option linter.unusedVariables false in
 def «RangeStmt».«field:TokPos» (node : «RangeStmt») : _root_.UInt64 :=
@@ -2866,7 +2961,7 @@ def «RangeStmt».«field:Operand» (node : «RangeStmt») : _root_.GoLean.«git
 theorem «RangeStmt».«field_size:Operand» (node : «RangeStmt») :
     sizeOf node.«field:Operand» < sizeOf node := by
   cases node <;> simp [«RangeStmt».«field:Operand»] <;> omega
-local grind_pattern «RangeStmt».«field_size:Operand» => node.«field:Operand»
+grind_pattern «RangeStmt».«field_size:Operand» => node.«field:Operand»
 
 set_option linter.unusedVariables false in
 def «RangeStmt».«field:Body» (node : «RangeStmt») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2877,7 +2972,7 @@ def «RangeStmt».«field:Body» (node : «RangeStmt») : _root_.GoLean.«github
 theorem «RangeStmt».«field_size:Body» (node : «RangeStmt») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«RangeStmt».«field:Body»] <;> omega
-local grind_pattern «RangeStmt».«field_size:Body» => node.«field:Body»
+grind_pattern «RangeStmt».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «ImportSpec».«field:Span» (node : «ImportSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -2894,7 +2989,7 @@ def «ImportSpec».«field:Doc» (node : «ImportSpec») : _root_.GoLean.«githu
 theorem «ImportSpec».«field_size:Doc» (node : «ImportSpec») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«ImportSpec».«field:Doc»] <;> omega
-local grind_pattern «ImportSpec».«field_size:Doc» => node.«field:Doc»
+grind_pattern «ImportSpec».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «ImportSpec».«field:Name» (node : «ImportSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2905,7 +3000,7 @@ def «ImportSpec».«field:Name» (node : «ImportSpec») : _root_.GoLean.«gith
 theorem «ImportSpec».«field_size:Name» (node : «ImportSpec») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«ImportSpec».«field:Name»] <;> omega
-local grind_pattern «ImportSpec».«field_size:Name» => node.«field:Name»
+grind_pattern «ImportSpec».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «ImportSpec».«field:Path» (node : «ImportSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2916,7 +3011,7 @@ def «ImportSpec».«field:Path» (node : «ImportSpec») : _root_.GoLean.«gith
 theorem «ImportSpec».«field_size:Path» (node : «ImportSpec») :
     sizeOf node.«field:Path» < sizeOf node := by
   cases node <;> simp [«ImportSpec».«field:Path»] <;> omega
-local grind_pattern «ImportSpec».«field_size:Path» => node.«field:Path»
+grind_pattern «ImportSpec».«field_size:Path» => node.«field:Path»
 
 set_option linter.unusedVariables false in
 def «ImportSpec».«field:Comment» (node : «ImportSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2927,7 +3022,7 @@ def «ImportSpec».«field:Comment» (node : «ImportSpec») : _root_.GoLean.«g
 theorem «ImportSpec».«field_size:Comment» (node : «ImportSpec») :
     sizeOf node.«field:Comment» < sizeOf node := by
   cases node <;> simp [«ImportSpec».«field:Comment»] <;> omega
-local grind_pattern «ImportSpec».«field_size:Comment» => node.«field:Comment»
+grind_pattern «ImportSpec».«field_size:Comment» => node.«field:Comment»
 
 set_option linter.unusedVariables false in
 def «ImportSpec».«field:EndPos» (node : «ImportSpec») : _root_.UInt64 :=
@@ -2956,13 +3051,18 @@ def «ValueSpec».«field:Doc» (node : «ValueSpec») : _root_.GoLean.«github.
 theorem «ValueSpec».«field_size:Doc» (node : «ValueSpec») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«ValueSpec».«field:Doc»] <;> omega
-local grind_pattern «ValueSpec».«field_size:Doc» => node.«field:Doc»
+grind_pattern «ValueSpec».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «ValueSpec».«field:Names» (node : «ValueSpec») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ValueSpec».mk _ _ value _ _ _ => value)
 
 @[simp] theorem «ValueSpec».«field_mk:Names» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») : ((«ValueSpec».«field:Names» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ValueSpec».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg2) := rfl
+
+theorem «ValueSpec».«field_size:Names» (node : «ValueSpec») :
+    sizeOf node.«field:Names» < sizeOf node := by
+  cases node <;> simp [«ValueSpec».«field:Names»] <;> omega
+grind_pattern «ValueSpec».«field_size:Names» => node.«field:Names»
 
 set_option linter.unusedVariables false in
 def «ValueSpec».«field:TypeSyntax» (node : «ValueSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2973,13 +3073,18 @@ def «ValueSpec».«field:TypeSyntax» (node : «ValueSpec») : _root_.GoLean.«
 theorem «ValueSpec».«field_size:TypeSyntax» (node : «ValueSpec») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«ValueSpec».«field:TypeSyntax»] <;> omega
-local grind_pattern «ValueSpec».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «ValueSpec».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «ValueSpec».«field:Values» (node : «ValueSpec») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ValueSpec».mk _ _ _ _ value _ => value)
 
 @[simp] theorem «ValueSpec».«field_mk:Values» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») : ((«ValueSpec».«field:Values» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«ValueSpec».mk arg0 arg1 arg2 arg3 arg4 arg5)) = arg4) := rfl
+
+theorem «ValueSpec».«field_size:Values» (node : «ValueSpec») :
+    sizeOf node.«field:Values» < sizeOf node := by
+  cases node <;> simp [«ValueSpec».«field:Values»] <;> omega
+grind_pattern «ValueSpec».«field_size:Values» => node.«field:Values»
 
 set_option linter.unusedVariables false in
 def «ValueSpec».«field:Comment» (node : «ValueSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -2990,7 +3095,7 @@ def «ValueSpec».«field:Comment» (node : «ValueSpec») : _root_.GoLean.«git
 theorem «ValueSpec».«field_size:Comment» (node : «ValueSpec») :
     sizeOf node.«field:Comment» < sizeOf node := by
   cases node <;> simp [«ValueSpec».«field:Comment»] <;> omega
-local grind_pattern «ValueSpec».«field_size:Comment» => node.«field:Comment»
+grind_pattern «ValueSpec».«field_size:Comment» => node.«field:Comment»
 
 set_option linter.unusedVariables false in
 def «TypeSpec».«field:Span» (node : «TypeSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -3007,7 +3112,7 @@ def «TypeSpec».«field:Doc» (node : «TypeSpec») : _root_.GoLean.«github.co
 theorem «TypeSpec».«field_size:Doc» (node : «TypeSpec») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«TypeSpec».«field:Doc»] <;> omega
-local grind_pattern «TypeSpec».«field_size:Doc» => node.«field:Doc»
+grind_pattern «TypeSpec».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «TypeSpec».«field:Name» (node : «TypeSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3018,7 +3123,7 @@ def «TypeSpec».«field:Name» (node : «TypeSpec») : _root_.GoLean.«github.c
 theorem «TypeSpec».«field_size:Name» (node : «TypeSpec») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«TypeSpec».«field:Name»] <;> omega
-local grind_pattern «TypeSpec».«field_size:Name» => node.«field:Name»
+grind_pattern «TypeSpec».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «TypeSpec».«field:TypeParams» (node : «TypeSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3029,7 +3134,7 @@ def «TypeSpec».«field:TypeParams» (node : «TypeSpec») : _root_.GoLean.«gi
 theorem «TypeSpec».«field_size:TypeParams» (node : «TypeSpec») :
     sizeOf node.«field:TypeParams» < sizeOf node := by
   cases node <;> simp [«TypeSpec».«field:TypeParams»] <;> omega
-local grind_pattern «TypeSpec».«field_size:TypeParams» => node.«field:TypeParams»
+grind_pattern «TypeSpec».«field_size:TypeParams» => node.«field:TypeParams»
 
 set_option linter.unusedVariables false in
 def «TypeSpec».«field:Assign» (node : «TypeSpec») : _root_.UInt64 :=
@@ -3046,7 +3151,7 @@ def «TypeSpec».«field:TypeSyntax» (node : «TypeSpec») : _root_.GoLean.«gi
 theorem «TypeSpec».«field_size:TypeSyntax» (node : «TypeSpec») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«TypeSpec».«field:TypeSyntax»] <;> omega
-local grind_pattern «TypeSpec».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «TypeSpec».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «TypeSpec».«field:Comment» (node : «TypeSpec») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3057,7 +3162,7 @@ def «TypeSpec».«field:Comment» (node : «TypeSpec») : _root_.GoLean.«githu
 theorem «TypeSpec».«field_size:Comment» (node : «TypeSpec») :
     sizeOf node.«field:Comment» < sizeOf node := by
   cases node <;> simp [«TypeSpec».«field:Comment»] <;> omega
-local grind_pattern «TypeSpec».«field_size:Comment» => node.«field:Comment»
+grind_pattern «TypeSpec».«field_size:Comment» => node.«field:Comment»
 
 set_option linter.unusedVariables false in
 def «GenDecl».«field:Span» (node : «GenDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
@@ -3074,7 +3179,7 @@ def «GenDecl».«field:Doc» (node : «GenDecl») : _root_.GoLean.«github.com/
 theorem «GenDecl».«field_size:Doc» (node : «GenDecl») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«GenDecl».«field:Doc»] <;> omega
-local grind_pattern «GenDecl».«field_size:Doc» => node.«field:Doc»
+grind_pattern «GenDecl».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «GenDecl».«field:TokPos» (node : «GenDecl») : _root_.UInt64 :=
@@ -3100,6 +3205,11 @@ def «GenDecl».«field:Specs» (node : «GenDecl») : (_root_.List _root_.GoLea
 
 @[simp] theorem «GenDecl».«field_mk:Specs» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : (_root_.List _root_.UInt8)) (arg4 : _root_.UInt64) (arg5 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg6 : _root_.UInt64) : ((«GenDecl».«field:Specs» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GenDecl».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6)) = arg5) := rfl
 
+theorem «GenDecl».«field_size:Specs» (node : «GenDecl») :
+    sizeOf node.«field:Specs» < sizeOf node := by
+  cases node <;> simp [«GenDecl».«field:Specs»] <;> omega
+grind_pattern «GenDecl».«field_size:Specs» => node.«field:Specs»
+
 set_option linter.unusedVariables false in
 def «GenDecl».«field:Rparen» (node : «GenDecl») : _root_.UInt64 :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GenDecl».mk _ _ _ _ _ _ value => value)
@@ -3121,7 +3231,7 @@ def «FuncDecl».«field:Doc» (node : «FuncDecl») : _root_.GoLean.«github.co
 theorem «FuncDecl».«field_size:Doc» (node : «FuncDecl») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«FuncDecl».«field:Doc»] <;> omega
-local grind_pattern «FuncDecl».«field_size:Doc» => node.«field:Doc»
+grind_pattern «FuncDecl».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «FuncDecl».«field:Recv» (node : «FuncDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3132,7 +3242,7 @@ def «FuncDecl».«field:Recv» (node : «FuncDecl») : _root_.GoLean.«github.c
 theorem «FuncDecl».«field_size:Recv» (node : «FuncDecl») :
     sizeOf node.«field:Recv» < sizeOf node := by
   cases node <;> simp [«FuncDecl».«field:Recv»] <;> omega
-local grind_pattern «FuncDecl».«field_size:Recv» => node.«field:Recv»
+grind_pattern «FuncDecl».«field_size:Recv» => node.«field:Recv»
 
 set_option linter.unusedVariables false in
 def «FuncDecl».«field:Name» (node : «FuncDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3143,7 +3253,7 @@ def «FuncDecl».«field:Name» (node : «FuncDecl») : _root_.GoLean.«github.c
 theorem «FuncDecl».«field_size:Name» (node : «FuncDecl») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«FuncDecl».«field:Name»] <;> omega
-local grind_pattern «FuncDecl».«field_size:Name» => node.«field:Name»
+grind_pattern «FuncDecl».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «FuncDecl».«field:TypeSyntax» (node : «FuncDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3154,7 +3264,7 @@ def «FuncDecl».«field:TypeSyntax» (node : «FuncDecl») : _root_.GoLean.«gi
 theorem «FuncDecl».«field_size:TypeSyntax» (node : «FuncDecl») :
     sizeOf node.«field:TypeSyntax» < sizeOf node := by
   cases node <;> simp [«FuncDecl».«field:TypeSyntax»] <;> omega
-local grind_pattern «FuncDecl».«field_size:TypeSyntax» => node.«field:TypeSyntax»
+grind_pattern «FuncDecl».«field_size:TypeSyntax» => node.«field:TypeSyntax»
 
 set_option linter.unusedVariables false in
 def «FuncDecl».«field:Body» (node : «FuncDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node» :=
@@ -3165,7 +3275,7 @@ def «FuncDecl».«field:Body» (node : «FuncDecl») : _root_.GoLean.«github.c
 theorem «FuncDecl».«field_size:Body» (node : «FuncDecl») :
     sizeOf node.«field:Body» < sizeOf node := by
   cases node <;> simp [«FuncDecl».«field:Body»] <;> omega
-local grind_pattern «FuncDecl».«field_size:Body» => node.«field:Body»
+grind_pattern «FuncDecl».«field_size:Body» => node.«field:Body»
 
 set_option linter.unusedVariables false in
 def «FuncDecl».«field:Type» (node : «FuncDecl») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» :=
@@ -3242,7 +3352,7 @@ def «File».«field:Doc» (node : «File») : _root_.GoLean.«github.com/freder
 theorem «File».«field_size:Doc» (node : «File») :
     sizeOf node.«field:Doc» < sizeOf node := by
   cases node <;> simp [«File».«field:Doc»] <;> omega
-local grind_pattern «File».«field_size:Doc» => node.«field:Doc»
+grind_pattern «File».«field_size:Doc» => node.«field:Doc»
 
 set_option linter.unusedVariables false in
 def «File».«field:Package» (node : «File») : _root_.UInt64 :=
@@ -3259,13 +3369,18 @@ def «File».«field:Name» (node : «File») : _root_.GoLean.«github.com/frede
 theorem «File».«field_size:Name» (node : «File») :
     sizeOf node.«field:Name» < sizeOf node := by
   cases node <;> simp [«File».«field:Name»] <;> omega
-local grind_pattern «File».«field_size:Name» => node.«field:Name»
+grind_pattern «File».«field_size:Name» => node.«field:Name»
 
 set_option linter.unusedVariables false in
 def «File».«field:Decls» (node : «File») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«File».mk _ _ _ _ value _ _ _ _ _ => value)
 
 @[simp] theorem «File».«field_mk:Decls» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.UInt64) (arg6 : _root_.UInt64) (arg7 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg8 : (_root_.List _root_.UInt8)) (arg9 : _root_.Bool) : ((«File».«field:Decls» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«File».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9)) = arg4) := rfl
+
+theorem «File».«field_size:Decls» (node : «File») :
+    sizeOf node.«field:Decls» < sizeOf node := by
+  cases node <;> simp [«File».«field:Decls»] <;> omega
+grind_pattern «File».«field_size:Decls» => node.«field:Decls»
 
 set_option linter.unusedVariables false in
 def «File».«field:FileStart» (node : «File») : _root_.UInt64 :=
@@ -3284,6 +3399,11 @@ def «File».«field:Comments» (node : «File») : (_root_.List _root_.GoLean.�
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«File».mk _ _ _ _ _ _ _ value _ _ => value)
 
 @[simp] theorem «File».«field_mk:Comments» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg2 : _root_.UInt64) (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node») (arg4 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg5 : _root_.UInt64) (arg6 : _root_.UInt64) (arg7 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) (arg8 : (_root_.List _root_.UInt8)) (arg9 : _root_.Bool) : ((«File».«field:Comments» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«File».mk arg0 arg1 arg2 arg3 arg4 arg5 arg6 arg7 arg8 arg9)) = arg7) := rfl
+
+theorem «File».«field_size:Comments» (node : «File») :
+    sizeOf node.«field:Comments» < sizeOf node := by
+  cases node <;> simp [«File».«field:Comments»] <;> omega
+grind_pattern «File».«field_size:Comments» => node.«field:Comments»
 
 set_option linter.unusedVariables false in
 def «File».«field:GoVersion» (node : «File») : (_root_.List _root_.UInt8) :=
@@ -3314,6 +3434,11 @@ def «UnsupportedSyntax».«field:Children» (node : «UnsupportedSyntax») : (_
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«UnsupportedSyntax».mk _ _ value => value)
 
 @[simp] theorem «UnsupportedSyntax».«field_mk:Children» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») (arg1 : (_root_.List _root_.UInt8)) (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Node»)) : ((«UnsupportedSyntax».«field:Children» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«UnsupportedSyntax».mk arg0 arg1 arg2)) = arg2) := rfl
+
+theorem «UnsupportedSyntax».«field_size:Children» (node : «UnsupportedSyntax») :
+    sizeOf node.«field:Children» < sizeOf node := by
+  cases node <;> simp [«UnsupportedSyntax».«field:Children»] <;> omega
+grind_pattern «UnsupportedSyntax».«field_size:Children» => node.«field:Children»
 
 structure «Package» where
   «field:Path» : (_root_.List _root_.UInt8)

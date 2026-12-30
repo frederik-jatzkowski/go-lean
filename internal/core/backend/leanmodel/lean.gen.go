@@ -77,6 +77,14 @@ func NewCommandProjectionSize(value ProjectionSize) Command {
 	return Command{payload: value}
 }
 
+func NewCommandMemberFold(value MemberFold) Command {
+	return Command{payload: value}
+}
+
+func NewCommandOptionSize(value OptionSize) Command {
+	return Command{payload: value}
+}
+
 func NewCommandDeclareAudit(value DeclareAudit) Command {
 	return Command{payload: value}
 }

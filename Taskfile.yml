@@ -11,9 +11,9 @@ tasks:
       - task: build
 
   setup:
-    desc: Install the Gosetta agent skill for this checkout
+    desc: Install the Gosetta agent skills for this checkout
     cmds:
-      - '{{.GO}} tool gosetta skills install'
+      - '{{.GO}} tool gosetta skills install --lean'
 
   build:
     desc: Build the Go CLI in the repository root

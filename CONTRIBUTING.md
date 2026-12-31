@@ -8,7 +8,7 @@ go-lean is an early prototype and does not currently accept pull requests. Pleas
 
 Run the commands on this page from the repository root. The `go` directive in [go.mod](go.mod) sets the minimum Go version. [lean-toolchain](lean-toolchain) selects the default Lean version. With Elan on your PATH, run `lake --version` to confirm the selected version.
 
-The main module pins Go Task and Gosetta as Go tools. Run `go tool task setup` to install the Gosetta agent skill under `.agents/skills/gosetta`.
+The main module pins Go Task and Gosetta as Go tools. Run `go tool task setup` to install the Gosetta agent skill and its Lean add-on under `.agents/skills`.
 
 Use `go run ./cmd/go-lean transpile ./examples/proven/...` or
 `go run ./cmd/go-lean verify ./examples/proven/...` to translate and verify the examples.

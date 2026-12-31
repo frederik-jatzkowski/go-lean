@@ -37,11 +37,14 @@ func hideOpaque(files []lg.Node, objects map[uint]lg.Object) []lg.Node {
 		fn := declarations[id].Case().(lg.FuncDecl)
 		reach(fn.Body, declarations, methods, hidden)
 	}
+	for _, id := range opaque {
+		declarations[id] = withoutOpaqueBody(declarations[id], objects)
+	}
 	visible := map[uint]bool{}
 	for id, node := range declarations {
 		if !hidden[id] || objects[id].Function.Selected {
 			visible[id] = true
-			reach(withoutOpaqueBody(node, objects), declarations, nil, visible)
+			reach(node, declarations, nil, visible)
 		}
 	}
 

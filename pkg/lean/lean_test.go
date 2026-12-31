@@ -28,6 +28,12 @@ func TestOptionAndList(t *testing.T) {
 	check(t, right.node.tail.node, tail.node)
 	check(t, tail.node.head, 1)
 	check(t, tail.node.tail.IsEmpty(), true)
+
+	source := []int{1, 2, 3}
+	list := ListFromSlice(source)
+	source[0] = 9
+	check(t, FoldList(list, 0, func(value, digits int) int { return digits*10 + value }), 123)
+	check(t, ListFromSlice[int](nil), empty)
 }
 
 func TestArray(t *testing.T) {

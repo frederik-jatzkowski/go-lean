@@ -21,6 +21,15 @@ func Cons[T any](head T, tail List[T]) List[T] {
 	return List[T]{node: &listNode[T]{head: head, tail: tail}}
 }
 
+// ListFromSlice copies values at the Go boundary.
+func ListFromSlice[T any](values []T) List[T] {
+	var list List[T]
+	for i := len(values) - 1; i >= 0; i-- {
+		list = Cons(values[i], list)
+	}
+	return list
+}
+
 // IsEmpty reports whether the list is empty, like Lean's List.isEmpty.
 func (l List[T]) IsEmpty() bool {
 	return l.node == nil

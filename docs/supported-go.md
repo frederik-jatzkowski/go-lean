@@ -21,7 +21,7 @@ Use immutable local initializers, fully keyed value literals, conditionals, earl
 | `lean.Box[T]` | `Option`. Reading an empty box with `Get()` returns the modeled Go zero value. |
 | `lean.BitVec` | A width paired with a bit vector of that width. Widths above 64 yield `None`. Index zero is the least significant bit. |
 
-Empty curated collection literals model empty collections. Updates preserve earlier values. Byte extraction clamps half-open bounds. Use `lean.ByteArrayFromBytes` to copy a Go slice at the boundary. When applying a Lean statement over arbitrary collection sizes to Go, account for the lengths representable by Go's `int`.
+Empty curated collection literals model empty collections. Updates preserve earlier values. Byte extraction clamps half-open bounds. Use `lean.ListFromSlice`, `lean.ArrayFromSlice`, or `lean.ByteArrayFromBytes` to copy a Go slice at the boundary, for example in an opaque function. When applying a Lean statement over arbitrary collection sizes to Go, account for the lengths representable by Go's `int`.
 
 Package constants use Go’s compile-time values. Lean emits a named definition for each named constant, using the declared Go type or the default type for an untyped constant. The value must fit that type on the current Go target. Supported named scalar types and type aliases become Lean abbreviations.
 

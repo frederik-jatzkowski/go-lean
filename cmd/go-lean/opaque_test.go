@@ -40,6 +40,9 @@ func Parse(name string) lean.Result[Weight, lean.List[string]] {
 	return lean.Ok[Weight, lean.List[string]](Weight{Amount: lookup(name)})
 }
 
+//golean:export
+func ParseAgain(name string) lean.Result[Weight, lean.List[string]] { return Parse(name) }
+
 //golean:opaque
 func Add(weight Weight, total uint) uint { total += weight.Amount; return total }
 

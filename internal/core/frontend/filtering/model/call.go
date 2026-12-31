@@ -209,6 +209,10 @@ func primitive(c Context, t tg.Type, name string, receiver string, base tg.Expr,
 		if name == "IsSome" {
 			return accepted(expression(tg.MakeOptionIsSome(base)))
 		}
+		if name == "Get" {
+			// Lean models a box as an option, so both share one operation.
+			return accepted(expression(tg.MakeBoxGet(t, base)))
+		}
 		if name == "UnwrapOr" {
 			return accepted(expression(tg.MakeOptionUnwrapOr(t, base, x)))
 		}

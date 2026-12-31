@@ -31,7 +31,7 @@ Use the Go package `github.com/frederik-jatzkowski/go-lean/pkg/lean` for values 
 | --- | --- |
 | `Array[T]`, `ByteArray` | `Array`, `ByteArray` |
 | `OrderedMap[K,V]`, `OrderedSet[K]` | `Std.TreeMap`, `Std.TreeSet` |
-| `Option[T]`, `List[T]` | `Option`, `List` |
+| `Option[T]`, `List[T]` | `Option`, `List`. `Option.Get()` falls back to the modeled Go zero value |
 | `Box[T]` | `Option`, with the modeled Go zero value as the fallback for `Get()` |
 | `BitVec` | A width at most 64 paired with a `BitVec` of that width |
 
@@ -64,7 +64,7 @@ Use direct `lean.Box[Record]` fields to define a self-recursive record. Construc
 
 Add `//golean:termination:by sizeOf node` to a directly recursive function with a boxed record parameter named `node`. The measure is a Lean `Nat` expression scoped to the Go entry parameters. For example, use `n.toNat` for an unsigned countdown guarded against underflow. Verification checks that each recursive call decreases the measure. The generated function retains its ordinary modeled result type and exposes its `.eq_def` unfolding equation. In a modeled package, the function is translated even when no other function calls it.
 
-Functions of one package can be mutually recursive if each has a termination directive. Every call within the group must decrease the measure. Guard `UnwrapOr` on a `lean.Option` with `IsSome()`, as with a box. For a list, fold with a step that calls back into the traversal, and use `2 * sizeOf input` for the traversal and `2 * sizeOf item + 1` for a step that passes its item on unchanged. This also works for types from another package and needs no handwritten size lemmas. In proofs, rewrite the generated `«fold».listIn` and `«fold».listUntilIn` with `listIn_eq` and `listUntilIn_eq` to get the ordinary folds.
+Functions of one package can be mutually recursive if each has a termination directive. Every call within the group must decrease the measure. Guard `Get()` or `UnwrapOr` on a `lean.Option` with `IsSome()`, as with a box. For a list, fold with a step that calls back into the traversal, and use `2 * sizeOf input` for the traversal and `2 * sizeOf item + 1` for a step that passes its item on unchanged. This also works for types from another package and needs no handwritten size lemmas. In proofs, rewrite the generated `«fold».listIn` and `«fold».listUntilIn` with `listIn_eq` and `listUntilIn_eq` to get the ordinary folds.
 
 # Select functions and state laws
 

@@ -15,6 +15,8 @@ func TestOptionAndList(t *testing.T) {
 	check(t, None[int]().UnwrapOr(7), 7)
 	check(t, Some(0).IsSome(), true)
 	check(t, Some(0).UnwrapOr(7), 0)
+	check(t, Some(3).Get(), 3)
+	check(t, None[int]().Get(), 0)
 
 	empty := Nil[int]()
 	tail := Cons(1, empty)

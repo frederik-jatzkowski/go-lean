@@ -132,6 +132,8 @@ func (c *context) expr(e cg.Expr) lm.Term {
 		t := v.Type
 		if box, ok := c.underlying(exprType(v.Box)).Case().(cg.BoxType); ok {
 			t = box.UseElement()
+		} else {
+			c.optionSize = c.optionSize || c.measured
 		}
 		return call("Option.getD", c.expr(v.Box), c.zero(t, map[cg.Symbol]bool{}))
 	case cg.None:

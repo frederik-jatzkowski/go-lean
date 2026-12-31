@@ -15,7 +15,7 @@ Use immutable local initializers, fully keyed value literals, conditionals, earl
 | Named value structs | Lean records with fields such as `value.«field:Name»`. |
 | Generated enums | Lean inductives with one constructor per declared payload type. |
 | `lean.Array[T]`, `lean.ByteArray` | `Array` and `ByteArray`. Out-of-bounds reads return `None`, and out-of-bounds updates preserve the input. |
-| `lean.List[T]`, `lean.Option[T]` | `List` and `Option`. |
+| `lean.List[T]`, `lean.Option[T]` | `List` and `Option`. Reading an empty option with `Get()` returns the modeled Go zero value. |
 | `lean.Result[T, E]` | `Except E T`. Use `lean.Ok[T, E](value)` and `lean.Err[T, E](failure)` to construct results. `IsOk()` and `IsErr()` inspect the branch, and `Value()` and `Error()` return `lean.Option` payloads. The Go zero value succeeds with the zero value of `T`. |
 | `lean.OrderedMap[K,V]`, `lean.OrderedSet[K]` | `Std.TreeMap` and `Std.TreeSet`. |
 | `lean.Box[T]` | `Option`. Reading an empty box with `Get()` returns the modeled Go zero value. |
@@ -75,7 +75,7 @@ Functions of one package can call themselves and each other. Give every function
 | Recursive call on | Requirement |
 | --- | --- |
 | A field that holds a member of the group, or a list, array or option of it | None |
-| `x.Get()` of a `lean.Box`, `x.UnwrapOr(fallback)` of a `lean.Option` | Guarded by `x.IsSome()` |
+| `x.Get()` of a `lean.Box` or `lean.Option`, `x.UnwrapOr(fallback)` of a `lean.Option` | Guarded by `x.IsSome()` |
 | An item in the step of `FoldList` or `FoldListUntil` | The step has its own measure |
 | An unsigned countdown | Guarded against underflow |
 

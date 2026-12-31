@@ -21,6 +21,11 @@ func (o Option[T]) IsSome() bool {
 	return o.present
 }
 
+// Get returns the contained value or the zero value of T.
+func (o Option[T]) Get() T {
+	return o.value
+}
+
 // UnwrapOr returns the contained value or fallback if the option is empty.
 func (o Option[T]) UnwrapOr(fallback T) T {
 	if o.present {

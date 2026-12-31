@@ -3,35 +3,47 @@
 package translate
 
 import (
-	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
+	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
 	dep6 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean"
 	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
-	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego"
-	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
+	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend"
+	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
 	dep5 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-const AnalysisValue0Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize"
-const AnalysisValue1Producer = "github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean"
-
-// Results contains the values published by the analysis.
-type Results struct {
-	Value0 dep3.Program
-	Value1 dep4.Workspace
+// Step is a tree and whether any rule rewrote it.
+type Step struct {
+	Value   dep3.Workspace
+	Changed bool
 }
 
 //golean:export
-func Run(settings build.Settings, input dep2.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
-	result0 := dep5.Run(input)
-	if result0.IsErr() {
-		return lean.Err[Results](result0.Error().Get())
+func Run(settings build.Settings, input dep2.Program) lean.Result[dep3.Workspace, lean.List[build.Diagnostic]] {
+	result := RunTracked(settings, input)
+	if result.IsErr() {
+		return lean.Err[dep3.Workspace](result.Error().Get())
 	}
-	value0 := result0.Value().Get()
-	result1 := dep6.Run(value0)
+	return lean.Ok[dep3.Workspace, lean.List[build.Diagnostic]](result.Value().Get().Value)
+}
+
+//golean:export
+func RunTracked(settings build.Settings, input dep2.Program) lean.Result[Step, lean.List[build.Diagnostic]] {
+	result0 := dep4.RunTracked(settings, input)
+	if result0.IsErr() {
+		return lean.Err[Step](result0.Error().Get())
+	}
+	step0 := result0.Value().Get()
+	value0 := step0.Value
+	result1 := dep5.Run(value0)
 	if result1.IsErr() {
-		return lean.Err[Results](result1.Error().Get())
+		return lean.Err[Step](result1.Error().Get())
 	}
 	value1 := result1.Value().Get()
-	return lean.Ok[Results, lean.List[build.Diagnostic]](Results{Value0: value0, Value1: value1})
+	result2 := dep6.Run(value1)
+	if result2.IsErr() {
+		return lean.Err[Step](result2.Error().Get())
+	}
+	value2 := result2.Value().Get()
+	return lean.Ok[Step, lean.List[build.Diagnostic]](Step{Value: value2, Changed: step0.Changed})
 }

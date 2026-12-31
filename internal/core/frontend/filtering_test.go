@@ -44,11 +44,7 @@ func loadFixture(t *testing.T, source string, generated bool) lg.Program {
 }
 
 func Run(input lg.Program) lean.Result[tg.Program, build.Diagnostics] {
-	result := frontend.Run(build.Settings{}, input)
-	if failures := result.Error(); failures.IsSome() {
-		return lean.Err[tg.Program](failures.UnwrapOr(build.Diagnostics{}))
-	}
-	return lean.Ok[tg.Program, build.Diagnostics](result.Value().UnwrapOr(frontend.Results{}).Value4)
+	return frontend.Run(build.Settings{}, input)
 }
 
 func TestRunPreservesStructuredBody(t *testing.T) {

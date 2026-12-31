@@ -6,7 +6,7 @@ GoLean uses a Gosetta pipeline to translate attributed Go syntax into structured
 
 1. The loader records concrete Go syntax nodes with source spans, resolved types and binding identities. A program-level object table supplies declaration metadata. An unsupported syntax node still retains its children. [Source loading](../internal/load) and [loaded Go schema](../internal/core/frontend/loadedgo/spec.go)
 2. The Gosetta frontend selects whole modeled packages and runs syntax, declaration, and dependency checks. [Frontend pipeline](../internal/core/frontend/spec.go)
-3. Filtering lowers checked packages to `filteredgo.Program`. The translation pipeline normalizes this IR and constructs a structured Lean model. [Filtered Go](../internal/core/middle/filteredgo/spec.go) and [translation pipeline](../internal/core/translate/spec.go)
+3. Filtering lowers checked packages to `filteredgo.Program`. The translation pipeline contains the frontend, normalizes this IR and constructs a structured Lean model. [Filtered Go](../internal/core/middle/filteredgo/spec.go) and [translation pipeline](../internal/core/translate/spec.go)
 
 When the loader encounters an unmapped AST kind, it records a source-located unsupported syntax finding and retains the children exposed by Go's AST walker. New features expressed with existing node kinds still need validation of their new fields or type facts.
 

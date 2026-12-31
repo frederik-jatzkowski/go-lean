@@ -1,4 +1,4 @@
-package translate
+package lowerlean
 
 import (
 	"strings"
@@ -6,10 +6,11 @@ import (
 
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	fg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
+	"github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize"
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-func TestPipelinePropagatesLoweringFailure(t *testing.T) {
+func TestFunctionWithoutReturn(t *testing.T) {
 	fn := fg.NewDeclarationFunction(fg.Function{
 		Span:   lean.Some(build.SourceSpan{Path: "model.go", Line: 3, Column: 1}),
 		Symbol: fg.MakeSymbol("example.test/model", "Value", ""),
@@ -19,7 +20,11 @@ func TestPipelinePropagatesLoweringFailure(t *testing.T) {
 		Path: "example.test/model", Name: "model", WordBits: 64,
 		Declarations: lean.Cons(fn, lean.Nil[fg.Declaration]()),
 	}, lean.Nil[fg.Package]()))
-	result := Run(build.Settings{}, program)
+	normalized := normalize.Run(program)
+	if normalized.IsErr() {
+		t.Fatal(normalized.Error())
+	}
+	result := Run(normalized.Value().Get())
 	if result.Value().IsSome() {
 		t.Fatal("expected lowering to reject a function without a return")
 	}

@@ -13,8 +13,8 @@ import (
 )
 
 // Spec selects, checks, and lowers loaded Go source.
-func Spec() *gosetta.AnalysisPipelineSpec[build.Settings, build.Diagnostic] {
-	return gosetta.Pipelines().AnalysisFactory(build.Types()).Analysis(
+func Spec() *gosetta.PipelineSpec[build.Settings, build.Diagnostic] {
+	return gosetta.Pipelines().PipelineFactory(build.Types()).Pipeline(
 		selection.Spec(),
 		syntaxcheck.Spec(),
 		declarationcheck.Spec(),

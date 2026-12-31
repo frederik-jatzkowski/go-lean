@@ -49,10 +49,12 @@ func addType(o lg.Object, types lean.OrderedMap[uint, tg.Symbol]) lean.OrderedMa
 	return types
 }
 
+//golean:export
 func InPackage(c Context, p lg.Package) lean.Result[Context, build.Diagnostics] {
 	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, Packages: c.Packages, WordBits: p.WordBits, Function: 0, Top: true})
 }
 
+//golean:export
 func InFunction(c Context, f lg.FuncDecl) lean.Result[Context, build.Diagnostics] {
 	return lean.Ok[Context, build.Diagnostics](Context{Objects: c.Objects, Types: c.Types, Packages: c.Packages, WordBits: c.WordBits, Function: f.Object, Top: false})
 }

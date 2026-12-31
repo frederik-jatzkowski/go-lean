@@ -119,16 +119,14 @@ roots = [
   'internal.core.backend.lowerlean.pass_gen',
   'internal.core.frontend.declarationcheck.pass_gen',
   'internal.core.frontend.dependencycheck.pass_gen',
-  'internal.core.frontend.filtering.pass_gen',
   'internal.core.frontend.pass_gen',
   'internal.core.frontend.selection.pass_gen',
-  'internal.core.frontend.syntaxcheck.pass_gen',
-  'internal.core.middle.normalize.pass_gen',
   'internal.core.translate.pass_gen',
   # END gosetta managed roots
   # BEGIN go-lean managed roots
   'internal.core.backend.leanmodel.leanmodel',
   'internal.core.build.build',
+  'internal.core.frontend.filtering.filtering',
   'internal.core.frontend.filtering.model.filteringmodel',
   'internal.core.frontend.filtering.model.filteringmodel_proofs',
   'internal.core.frontend.filtering.model.filteringmodel_verify',
@@ -136,8 +134,10 @@ roots = [
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_proofs',
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_verify',
+  'internal.core.frontend.syntaxcheck.syntaxcheck',
   'internal.core.middle.corego.corego',
   'internal.core.middle.filteredgo.filteredgo',
   'internal.core.middle.normalize.model.normalizemodel',
+  'internal.core.middle.normalize.normalize',
   # END go-lean managed roots
 ]

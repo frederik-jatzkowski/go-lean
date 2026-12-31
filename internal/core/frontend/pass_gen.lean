@@ -3,9 +3,9 @@ import «internal».«core».«build».«build»
 import «internal».«core».«build».«build»
 import «internal».«core».«frontend».«declarationcheck».«pass_gen»
 import «internal».«core».«frontend».«dependencycheck».«pass_gen»
-import «internal».«core».«frontend».«filtering».«pass_gen»
+import «internal».«core».«frontend».«filtering».«filtering»
 import «internal».«core».«frontend».«selection».«pass_gen»
-import «internal».«core».«frontend».«syntaxcheck».«pass_gen»
+import «internal».«core».«frontend».«syntaxcheck».«syntaxcheck»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend»
 
@@ -29,10 +29,10 @@ structure Results where
 
 noncomputable def Run (_settings : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Settings») (dependency0 : «contract:github.com/frederik-jatzkowski/go-lean/internal/core/frontend/selection») (dependency1 : «contract:github.com/frederik-jatzkowski/go-lean/internal/core/frontend/declarationcheck») (dependency2 : «contract:github.com/frederik-jatzkowski/go-lean/internal/core/frontend/dependencycheck») (input : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Program») : Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Results := do
   let value0 ← dependency0.operation input
-  let value1 ← Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck».Run value0
+  let value1 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck».«Run» value0
   let value2 ← dependency1.operation value1
   let value3 ← dependency2.operation value2
-  let value4 ← Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering».Run value3
+  let value4 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering».«Run» value3
   pure ⟨value0, value1, value2, value3, value4⟩
 
 end Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend»

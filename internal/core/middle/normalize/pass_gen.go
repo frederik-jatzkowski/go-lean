@@ -2104,7 +2104,7 @@ func lowerCallContractList4Prepend(value dep4.Expr, acc lean.List[dep4.Expr]) le
 	return lean.Cons(value, acc)
 }
 
-//golean:assume matchesModel : ∀ program, Run program = Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize».Run program
+//golean:export
 func Run(program ast.Program) lean.Result[dep4.Program, lean.List[build.Diagnostic]] {
 	context := dep3.Initialize(program)
 	return lowerProgram(program, context)

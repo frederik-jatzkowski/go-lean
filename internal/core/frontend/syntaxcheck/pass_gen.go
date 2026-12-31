@@ -577,7 +577,7 @@ func collectFailure(state, failed lean.Option[lean.List[build.Diagnostic]]) lean
 	return lean.Some(lean.FoldList(failed.UnwrapOr(lean.List[build.Diagnostic]{}), state.UnwrapOr(lean.List[build.Diagnostic]{}), prependDiagnostic))
 }
 
-//golean:assume matchesModel : ∀ program, Run program = Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck».Run program
+//golean:export
 func Run(program ast.Program) lean.Result[ast.Program, lean.List[build.Diagnostic]] {
 	failed := validateProgram(program, lean.None[lean.List[build.Diagnostic]]())
 	if failed.IsSome() {

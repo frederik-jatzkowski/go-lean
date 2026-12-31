@@ -2,7 +2,7 @@
 import «internal».«core».«build».«build»
 import «internal».«core».«backend».«lowerlean».«pass_gen»
 import «internal».«core».«build».«build»
-import «internal».«core».«middle».«normalize».«pass_gen»
+import «internal».«core».«middle».«normalize».«normalize»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/translate»
 
@@ -14,7 +14,7 @@ structure Results where
   value1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel».«Workspace»
 
 noncomputable def Run (_settings : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Settings») (dependency0 : «contract:github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean») (input : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Program») : Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Results := do
-  let value0 ← Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize».Run input
+  let value0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize».«Run» input
   let value1 ← dependency0.operation value0
   pure ⟨value0, value1⟩
 

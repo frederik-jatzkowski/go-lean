@@ -1105,7 +1105,7 @@ func lowerFileList0Prepend(value dep3.Fragment, acc lean.List[dep3.Fragment]) le
 	return lean.Cons(value, acc)
 }
 
-//golean:assume matchesModel : ∀ program, Run program = Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering».Run program
+//golean:export
 func Run(program ast.Program) lean.Result[dep4.Program, lean.List[build.Diagnostic]] {
 	context := dep3.Initial(program)
 	return lowerProgram(program, context)

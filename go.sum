@@ -43,8 +43,8 @@ github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc
 github.com/emirpasic/gods v1.18.1/go.mod h1:8tpGGwCnJ5H4r6BWwaV6OrWmMoPhUl5jm/FMNAnJvWQ=
 github.com/fatih/color v1.18.0 h1:S8gINlzdQ840/4pfAwic/ZE0djQEH3wM94VfqLTZcOM=
 github.com/fatih/color v1.18.0/go.mod h1:4FelSpRwEGDpQ12mAdzqdOukCy4u8WUtOY6lkT/6HfU=
-github.com/frederik-jatzkowski/gosetta v0.0.0-20261227205032-2eed6e2948cd h1:gMn09tBeBRBYNOw0P+bsehisIzdRbKYmP5w+USFqCQo=
-github.com/frederik-jatzkowski/gosetta v0.0.0-20261227205032-2eed6e2948cd/go.mod h1:mxMFyvxbmHUblK1AP32rMgagB5fJqh1kD63a/XGHVTk=
+github.com/frederik-jatzkowski/gosetta v0.0.0-20261231211636-96411310b537 h1:l6wlRXmJE6+DT4U2cJPm8FmBgqVE4fw4ZzT76a0zoBQ=
+github.com/frederik-jatzkowski/gosetta v0.0.0-20261231211636-96411310b537/go.mod h1:kH6qsZzwQPvC/NZEW5Zg9E10mMmtCs8NeF8rcOaLf4A=
 github.com/fsnotify/fsnotify v1.9.0 h1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S9k=
 github.com/fsnotify/fsnotify v1.9.0/go.mod h1:8jBTzvmWwFyi3Pb8djgCCO5IBqzKJ/Jwo8TRcHyHii0=
 github.com/gliderlabs/ssh v0.3.8 h1:a4YXD1V7xMF9g5nTkdfnja3Sxy1PVDCj1Zg4Wb8vY6c=

@@ -12,7 +12,7 @@ When the loader encounters an unmapped AST kind, it records a source-located uns
 
 ## Regenerate and verify
 
-The main module requires Go 1.27.1. Specs use the `gosetta` build tag and live alongside their owning packages. `gosetta generate` reads the specs and regenerates the compiler stages and their enums in place. It only needs `pkg/codegen` from GoLean, so it also works while the generated compiler is outdated. Gosetta places its managed Lean roots according to the most specific library source directory.
+The main module requires Go 1.27.1. Specs use the `gosetta` build tag and live alongside their owning packages. `gosetta generate` reads the specs and regenerates the compiler stages and their enums in place. It only needs `pkg/codegen` from GoLean, so it also works while the generated compiler is outdated. GoLean then translates these stages and pipelines like any other package.
 
 ```sh
 go tool task gosetta

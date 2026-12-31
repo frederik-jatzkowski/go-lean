@@ -116,10 +116,6 @@ roots = [
 name = "CoreIR"
 srcDir = "."
 roots = [
-  # BEGIN gosetta managed roots
-  'internal.core.frontend.pass_gen',
-  'internal.core.translate.pass_gen',
-  # END gosetta managed roots
   # BEGIN go-lean managed roots
   'internal.core.backend.leanmodel.leanmodel',
   'internal.core.backend.lowerlean.lowerlean',
@@ -133,6 +129,7 @@ roots = [
   'internal.core.frontend.filtering.model.filteringmodel',
   'internal.core.frontend.filtering.model.filteringmodel_proofs',
   'internal.core.frontend.filtering.model.filteringmodel_verify',
+  'internal.core.frontend.frontend',
   'internal.core.frontend.loadedgo.loadedgo',
   'internal.core.frontend.selection.model.selectionmodel',
   'internal.core.frontend.selection.selection',
@@ -144,5 +141,6 @@ roots = [
   'internal.core.middle.filteredgo.filteredgo',
   'internal.core.middle.normalize.model.normalizemodel',
   'internal.core.middle.normalize.normalize',
+  'internal.core.translate.translate',
   # END go-lean managed roots
 ]

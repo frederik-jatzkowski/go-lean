@@ -3,11 +3,11 @@
 package translate
 
 import (
-	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
+	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
 	dep6 "github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean"
 	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego"
-	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
+	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	dep5 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
@@ -18,21 +18,20 @@ const AnalysisValue1Producer = "github.com/frederik-jatzkowski/go-lean/internal/
 // Results contains the values published by the analysis.
 type Results struct {
 	Value0 dep3.Program
-	Value1 dep2.Workspace
+	Value1 dep4.Workspace
 }
 
-func Run(settings build.Settings, input dep4.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
+//golean:export
+func Run(settings build.Settings, input dep2.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
 	result0 := dep5.Run(input)
-	if failure := result0.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result0.IsErr() {
+		return lean.Err[Results](result0.Error().Get())
 	}
-	var zero0 dep3.Program
-	value0 := result0.Value().UnwrapOr(zero0)
+	value0 := result0.Value().Get()
 	result1 := dep6.Run(value0)
-	if failure := result1.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result1.IsErr() {
+		return lean.Err[Results](result1.Error().Get())
 	}
-	var zero1 dep2.Workspace
-	value1 := result1.Value().UnwrapOr(zero1)
+	value1 := result1.Value().Get()
 	return lean.Ok[Results, lean.List[build.Diagnostic]](Results{Value0: value0, Value1: value1})
 }

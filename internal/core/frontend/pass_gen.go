@@ -7,10 +7,10 @@ import (
 	dep6 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/declarationcheck"
 	dep7 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/dependencycheck"
 	dep8 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering"
-	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
 	dep4 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/selection"
 	dep5 "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/syntaxcheck"
-	dep2 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
+	dep3 "github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -22,43 +22,39 @@ const AnalysisValue4Producer = "github.com/frederik-jatzkowski/go-lean/internal/
 
 // Results contains the values published by the analysis.
 type Results struct {
-	Value0 dep3.Program
-	Value1 dep3.Program
-	Value2 dep3.Program
-	Value3 dep3.Program
-	Value4 dep2.Program
+	Value0 dep2.Program
+	Value1 dep2.Program
+	Value2 dep2.Program
+	Value3 dep2.Program
+	Value4 dep3.Program
 }
 
-func Run(settings build.Settings, input dep3.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
+//golean:export
+func Run(settings build.Settings, input dep2.Program) lean.Result[Results, lean.List[build.Diagnostic]] {
 	result0 := dep4.Run(input)
-	if failure := result0.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result0.IsErr() {
+		return lean.Err[Results](result0.Error().Get())
 	}
-	var zero0 dep3.Program
-	value0 := result0.Value().UnwrapOr(zero0)
+	value0 := result0.Value().Get()
 	result1 := dep5.Run(value0)
-	if failure := result1.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result1.IsErr() {
+		return lean.Err[Results](result1.Error().Get())
 	}
-	var zero1 dep3.Program
-	value1 := result1.Value().UnwrapOr(zero1)
+	value1 := result1.Value().Get()
 	result2 := dep6.Run(value1)
-	if failure := result2.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result2.IsErr() {
+		return lean.Err[Results](result2.Error().Get())
 	}
-	var zero2 dep3.Program
-	value2 := result2.Value().UnwrapOr(zero2)
+	value2 := result2.Value().Get()
 	result3 := dep7.Run(value2)
-	if failure := result3.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result3.IsErr() {
+		return lean.Err[Results](result3.Error().Get())
 	}
-	var zero3 dep3.Program
-	value3 := result3.Value().UnwrapOr(zero3)
+	value3 := result3.Value().Get()
 	result4 := dep8.Run(value3)
-	if failure := result4.Error(); failure.IsSome() {
-		return lean.Err[Results](failure.UnwrapOr(lean.List[build.Diagnostic]{}))
+	if result4.IsErr() {
+		return lean.Err[Results](result4.Error().Get())
 	}
-	var zero4 dep2.Program
-	value4 := result4.Value().UnwrapOr(zero4)
+	value4 := result4.Value().Get()
 	return lean.Ok[Results, lean.List[build.Diagnostic]](Results{Value0: value0, Value1: value1, Value2: value2, Value3: value3, Value4: value4})
 }

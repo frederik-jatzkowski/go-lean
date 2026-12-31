@@ -109,7 +109,11 @@ func (c *context) expr(e cg.Expr) lm.Term {
 	case cg.CallContract:
 		return app(project(ident("dependency:"+v.Callee.Package+"."+v.Callee.Name), "operation"), c.exprs(v.Arguments)...)
 	case cg.Add:
-		return lm.MakeInfix("+", c.expr(v.Left), c.expr(v.Right))
+		op := "+"
+		if _, ok := c.underlying(v.Type).Case().(cg.StringType); ok {
+			op = "++"
+		}
+		return lm.MakeInfix(op, c.expr(v.Left), c.expr(v.Right))
 	case cg.Subtract:
 		return lm.MakeInfix("-", c.expr(v.Left), c.expr(v.Right))
 	case cg.Equal:

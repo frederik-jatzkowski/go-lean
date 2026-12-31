@@ -158,7 +158,7 @@ func (c *checker) body(node lg.Node) {
 				c.expressionConstant(n.Constant, n.Type, n.Span)
 			} else {
 				operand := sf.Basic(sf.TypeOf(n.Left))
-				if operand == "" || (n.Operator == "+" || n.Operator == "-") && (operand == "string" || operand == "untyped string") {
+				if operand == "" {
 					c.reject("binary_operands", "unsupported binary operands", n.Span)
 				}
 			}

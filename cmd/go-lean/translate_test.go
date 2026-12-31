@@ -64,7 +64,7 @@ func TestCuratedLeanSemantics(t *testing.T) {
 	const namespace = "GoLean.«example.test/model».Proofs"
 	var proofs strings.Builder
 	proofs.WriteString("import model\n\nnamespace " + namespace + "\n")
-	for _, law := range []string{"arrays", "bits", "bytes", "branches", "folds", "lists", "options", "ordered", "overflow", "packageDefinitions", "signedMinimum"} {
+	for _, law := range []string{"arrays", "bits", "bytes", "branches", "folds", "lists", "options", "ordered", "overflow", "packageDefinitions", "signedMinimum", "strings"} {
 		proofs.WriteString("theorem «" + law + "» : Laws.«" + law + "» := by\n  unfold Laws.«" + law + "»\n  decide\n")
 	}
 	proofs.WriteString("end " + namespace + "\n")

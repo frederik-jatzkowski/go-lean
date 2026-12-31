@@ -736,6 +736,18 @@ func Options() bool {
 		a.UnwrapOr(9) == 9 && c.UnwrapOr(9) == 0
 }
 
+//golean:verify strings : Strings = true
+//golean:verify+ ∧ Join [97] [98] = [97] ++ [45] ++ [98]
+func Strings() bool {
+	return Join("\xff", "\x00") == "\xff-\x00" && Join("", "") == "-" && Rename("a") == Name("a'")
+}
+
+func Join(a, b string) string { return a + "-" + b }
+
+type Name string
+
+func Rename(name Name) Name { return name + "'" }
+
 //golean:verify lists : Lists = true
 func Lists() bool {
 	a := curated.Nil[int8]()

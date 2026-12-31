@@ -11,7 +11,7 @@ Use immutable local initializers, fully keyed value literals, conditionals, earl
 | Booleans and comparisons | Lean Boolean values. Laws can state propositions about their results. |
 | Fixed-width integers | Signed or unsigned Lean machine integers. Addition and subtraction wrap at the modeled width. |
 | `int`, `uint` | Machine integers at the Go target's width. |
-| Strings | Byte sequences with lexicographic comparison. |
+| Strings | Byte sequences with lexicographic comparison. `+` concatenates them and becomes `++` in Lean. |
 | Named value structs | Lean records with fields such as `value.«field:Name»`. |
 | Generated enums | Lean inductives with one constructor per declared payload type. |
 | `lean.Array[T]`, `lean.ByteArray` | `Array` and `ByteArray`. Out-of-bounds reads return `None`, and out-of-bounds updates preserve the input. |

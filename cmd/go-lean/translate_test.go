@@ -222,3 +222,24 @@ func Read() byte { return lean.Box[byte].Get(lean.NewBox(byte(7))) }
 	}
 	missing(t, "model.lean")
 }
+
+func TestRejectReadingCollections(t *testing.T) {
+	for _, test := range []struct{ method, result, param string }{
+		{"ToSlice", "[]byte", "lean.List[byte]"},
+		{"ToSlice", "[]byte", "lean.Array[byte]"},
+		{"ToSlice", "[]byte", "lean.OrderedSet[byte]"},
+		{"ToMap", "map[byte]byte", "lean.OrderedMap[byte, byte]"},
+		{"ToBytes", "[]byte", "lean.ByteArray"},
+	} {
+		t.Run(test.param, func(t *testing.T) {
+			workspace(t, true)
+			put(t, "model.go", "package model\nimport \"github.com/frederik-jatzkowski/go-lean/pkg/lean\"\n//golean:export\nfunc Read(input "+test.param+") bool {\n\tvalues := input."+test.method+"()\n\treturn values == nil\n}\n")
+			if err := command("transpile", "."); err == nil || !strings.Contains(err.Error(), "model.go:5:") {
+				t.Fatalf("expected an error in line 5, got %v", err)
+			} else {
+				t.Log(err)
+			}
+			missing(t, "model.lean")
+		})
+	}
+}

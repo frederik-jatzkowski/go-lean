@@ -41,3 +41,8 @@ func (a ByteArray) Extract(start, end uint) ByteArray {
 	}
 	return ByteArray{array: Array[byte]{items: a.array.items[start:end]}}
 }
+
+// ToBytes copies the bytes at the Go boundary.
+func (a ByteArray) ToBytes() []byte {
+	return a.array.ToSlice()
+}

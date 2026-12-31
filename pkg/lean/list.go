@@ -34,3 +34,12 @@ func ListFromSlice[T any](values []T) List[T] {
 func (l List[T]) IsEmpty() bool {
 	return l.node == nil
 }
+
+// ToSlice copies the elements at the Go boundary.
+func (l List[T]) ToSlice() []T {
+	var values []T
+	for node := l.node; node != nil; node = node.tail.node {
+		values = append(values, node.head)
+	}
+	return values
+}

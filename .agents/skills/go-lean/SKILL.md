@@ -35,7 +35,7 @@ Use the Go package `github.com/frederik-jatzkowski/go-lean/pkg/lean` for values 
 | `Box[T]` | `Option`, with the modeled Go zero value as the fallback for `Get()` |
 | `BitVec` | A width at most 64 paired with a `BitVec` of that width |
 
-Empty curated Go literals have empty Lean models. Updates preserve prior versions. Access outside the bounds yields `None`, and out-of-bounds writes preserve the input. Byte extraction uses clamped half-open bounds. `ListFromSlice`, `ArrayFromSlice`, and `ByteArrayFromBytes` copy a raw Go slice at the boundary. Pass its result into a modeled function. When transferring a Lean statement about arbitrary collection sizes to Go, restrict inputs and intermediates to lengths representable by a Go `int`. Bit indexes count from the least significant bit, and a width above 64 yields `None`.
+Empty curated Go literals have empty Lean models. Updates preserve prior versions. Access outside the bounds yields `None`, and out-of-bounds writes preserve the input. Byte extraction uses clamped half-open bounds. `ListFromSlice`, `ArrayFromSlice`, and `ByteArrayFromBytes` copy a raw Go slice at the boundary. Pass its result into a modeled function. Ordinary Go code reads results with `ToSlice()` on lists, arrays and ordered sets, `ToMap()` on ordered maps, and `ToBytes()` on byte arrays. Modeled code cannot call these. When transferring a Lean statement about arbitrary collection sizes to Go, restrict inputs and intermediates to lengths representable by a Go `int`. Bit indexes count from the least significant bit, and a width above 64 yields `None`.
 
 ## Model iteration with folds
 

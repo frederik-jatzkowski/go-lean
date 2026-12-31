@@ -50,3 +50,8 @@ func (a Array[T]) Set(index uint, value T) Array[T] {
 func (a Array[T]) Size() uint {
 	return uint(len(a.items))
 }
+
+// ToSlice copies the elements at the Go boundary.
+func (a Array[T]) ToSlice() []T {
+	return slices.Clone(a.items)
+}

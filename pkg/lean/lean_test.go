@@ -1,6 +1,10 @@
 package lean
 
-import "testing"
+import (
+	"maps"
+	"slices"
+	"testing"
+)
 
 func check[T comparable](t *testing.T, got, want T) {
 	t.Helper()
@@ -165,4 +169,25 @@ func TestBoxCopiesValues(t *testing.T) {
 	check(t, empty.Get().value, byte(0))
 	check(t, empty.Get().child.IsSome(), false)
 	check(t, NewBox(empty.Get()).IsSome(), true)
+}
+
+func TestReadCollections(t *testing.T) {
+	list := ListFromSlice([]int{3, 1, 2})
+	check(t, slices.Equal(list.ToSlice(), []int{3, 1, 2}), true)
+	check(t, len(List[int]{}.ToSlice()), 0)
+
+	array := ArrayFromSlice([]int{3, 1, 2})
+	array.ToSlice()[0] = 9
+	check(t, slices.Equal(array.ToSlice(), []int{3, 1, 2}), true)
+
+	bytes := ByteArrayFromBytes([]byte("abc"))
+	bytes.ToBytes()[0] = 'x'
+	check(t, string(bytes.ToBytes()), "abc")
+
+	set := OrderedSet[string]{}.Insert("b").Insert("c").Insert("a")
+	check(t, slices.Equal(set.ToSlice(), []string{"a", "b", "c"}), true)
+
+	entries := OrderedMap[string, int]{}.Insert("b", 2).Insert("a", 1)
+	clear(entries.ToMap())
+	check(t, maps.Equal(entries.ToMap(), map[string]int{"a": 1, "b": 2}), true)
 }

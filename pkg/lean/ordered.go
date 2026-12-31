@@ -72,6 +72,15 @@ func (m OrderedMap[K, V]) Erase(key K) OrderedMap[K, V] {
 	return OrderedMap[K, V]{entries: entries}
 }
 
+// ToMap copies the entries into a Go map at the Go boundary.
+func (m OrderedMap[K, V]) ToMap() map[K]V {
+	entries := make(map[K]V, len(m.entries))
+	for _, entry := range m.entries {
+		entries[entry.key] = entry.value
+	}
+	return entries
+}
+
 // OrderedSet models Lean's Std.TreeSet with Go's natural key ordering.
 // The zero value is empty. Lookup takes logarithmic time, and insertion and
 // erasure take linear time in the number of keys.
@@ -95,4 +104,13 @@ func (s OrderedSet[K]) Insert(key K) OrderedSet[K] {
 // Erase removes key. An absent key leaves s unchanged.
 func (s OrderedSet[K]) Erase(key K) OrderedSet[K] {
 	return OrderedSet[K]{keys: s.keys.Erase(key)}
+}
+
+// ToSlice copies the keys in ascending order at the Go boundary.
+func (s OrderedSet[K]) ToSlice() []K {
+	keys := make([]K, len(s.keys.entries))
+	for i, entry := range s.keys.entries {
+		keys[i] = entry.key
+	}
+	return keys
 }

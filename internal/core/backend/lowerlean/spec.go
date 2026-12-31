@@ -11,5 +11,5 @@ import (
 
 func Spec() *gosetta.LowerSpec {
 	f := gosetta.IR().LoweringFactory[model.Context](cg.WholeProgramSpec(), lm.Spec())
-	return f.Pass(model.Initialize, f.For[cg.Program]().Compute(model.Lower)).Abstract()
+	return f.Pass(model.Initialize, f.For[cg.Program]().Compute(model.Lower))
 }

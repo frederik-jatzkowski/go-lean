@@ -2,7 +2,7 @@
 
 A law states an observation a caller cares about. Name the inputs and any required preconditions, then describe the result, state transition, or rejection. The [quickstart](quickstart.md) shows the complete cycle for a small function.
 
-Lean checks laws against the generated model. Applying a checked theorem to a Go execution depends on the translation preserving Go semantics, the law's preconditions holding, and runtime dependencies satisfying any declared contracts.
+Lean checks laws against the generated model. Applying a checked theorem to a Go execution depends on the translation preserving Go semantics, the law's preconditions holding, and opaque functions satisfying the laws assumed about them.
 
 ## From Go comment to checked theorem
 
@@ -23,7 +23,17 @@ State rules about visible outcomes. For example, bowling gives a strike the next
 
 With a concrete call, mark the dependency function with `//golean:export`. The caller model imports the dependency model. Import the dependency's verification module in the handwritten proof to apply its `Checked` theorems. [Imported clamp walkthrough](../examples/proven/clamp_import/README.md)
 
-For an explicit contract on a function with a modeled signature, declare its law with `//golean:assume` and name the direct call with `//golean:abstract` on the verified root. The generated function takes contract arguments before its ordinary inputs. Use `dependency0`, `dependency1`, and so on in law propositions, in directive order. A checked caller law is conditional on the runtime dependency returning normally, satisfying the contract, and behaving as the modeled function for the observations the law covers. Signature types use the same checks and automatic Lean imports as concrete exports. Use `//golean:verify:import` for Lean modules referenced only in proposition text. [Assumed worker walkthrough](../examples/proven/assumed_worker/README.md)
+To call Go that go-lean can't model, mark the called function with `//golean:opaque`. Lean then knows its type but not its body. Modeled functions can call it at any depth and use it as a fold step.
+
+```go
+//golean:opaque
+//golean:assume preservesInput : ∀ x : Int64, Mirror x = x
+func Mirror(x int64) int64 { /* any Go */ }
+```
+
+Functions, variables and types that only opaque functions use are not modeled. A `//golean:assume` law becomes a proposition in the `Assumptions` namespace of the package. It is not an axiom, so a law that needs it names it as a condition, as in `GoLean.«example.com/worker».Assumptions.preservesInput → ...`. Import Lean modules that only the text of a law mentions with `//golean:verify:import`.
+
+Applying such a theorem to a Go execution requires that the opaque function meets the condition, returns normally, and always gives the same result for the same input. go-lean checks none of this. [Assumed worker walkthrough](../examples/proven/assumed_worker/README.md)
 
 ## Register modules with Lake
 

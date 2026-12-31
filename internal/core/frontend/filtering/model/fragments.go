@@ -86,8 +86,8 @@ func LowerPackage(unused0 Context, path string, name string, width int, files le
 }
 
 //golean:export
-func LowerFunction(c Context, span lean.Option[build.SourceSpan], id uint, signature TypeFragment, receiver bool, contracts lean.List[TypeFragment], body Fragment) lean.Result[Fragment, build.Diagnostics] {
-	return liftNode(Function(c, span, id, typeFragment(signature), receiver, typeList(contracts), nodeFragment(body)))
+func LowerFunction(c Context, span lean.Option[build.SourceSpan], id uint, signature TypeFragment, receiver bool, body Fragment) lean.Result[Fragment, build.Diagnostics] {
+	return liftNode(Function(c, span, id, typeFragment(signature), receiver, nodeFragment(body)))
 }
 
 //golean:export

@@ -9,8 +9,10 @@ import (
 
 type Context struct{}
 
+//golean:export
 func Initialize(_ cg.Program) Context { return Context{} }
 
+//golean:opaque
 func Lower(_ Context, program cg.Program) lean.Result[lm.Workspace, build.Diagnostics] {
 	workspace, err := lower(program)
 	if err != nil {

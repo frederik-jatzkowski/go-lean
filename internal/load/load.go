@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"go/ast"
 	"go/token"
-	"go/types"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -136,14 +135,13 @@ func sourceError(p *packages.Package, pos token.Pos, message string, args ...any
 	return fmt.Sprintf("%s: %s", p.Fset.PositionFor(pos, false), fmt.Sprintf(message, args...))
 }
 
-func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, objectID func(types.Object) uint) loadedgo.FunctionMetadata {
+func readDirectives(p *packages.Package, decl *ast.FuncDecl) loadedgo.FunctionMetadata {
 	f := loadedgo.FunctionMetadata{Position: p.Fset.PositionFor(decl.Pos(), false).String()}
 	if decl.Doc == nil {
 		return f
 	}
 	var laws, assumptions []loadedgo.Proposition
 	var positions []string
-	var abstract []loadedgo.AbstractCallee
 	var previous *loadedgo.Proposition
 	var continuation string
 	for _, comment := range decl.Doc.List {
@@ -152,7 +150,7 @@ func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, obj
 			previous = nil
 			continue
 		}
-		if kind == "verify" || kind == "export" || strings.HasPrefix(kind, "verify") || kind == "abstract" {
+		if kind == "export" || kind == "opaque" || kind == "abstract" || strings.HasPrefix(kind, "assume") || strings.HasPrefix(kind, "verify") {
 			f.Selected = true
 		}
 		fail := func(format string, args ...any) {
@@ -175,21 +173,18 @@ func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, obj
 				fail("expected one bare golean:export")
 			}
 			f.Export = true
+		case "opaque":
+			if f.Opaque || value != "" {
+				fail("expected one bare golean:opaque")
+			}
+			f.Opaque = true
 		case "termination:by":
 			if value == "" || f.Termination != "" {
 				fail("expected one nonempty golean:termination:by measure")
 			}
 			f.Termination = value
 		case "abstract":
-			if value == "" || slices.ContainsFunc(abstract, func(target loadedgo.AbstractCallee) bool { return target.Name == value }) {
-				fail("expected a unique golean:abstract callee")
-			}
-			target := resolveCallee(p, file, value)
-			var id uint
-			if target != nil {
-				id = objectID(target)
-			}
-			abstract = append(abstract, loadedgo.AbstractCallee{Name: value, Object: id})
+			fail("golean:abstract was replaced: mark the called function with golean:opaque instead")
 		case "assume", "verify":
 			law, ok := proposition(value)
 			if !ok {
@@ -213,31 +208,25 @@ func readDirectives(p *packages.Package, file *ast.File, decl *ast.FuncDecl, obj
 			fail("unsupported golean:%s directive", kind)
 		}
 	}
+	if f.Opaque && f.Issue == "" {
+		other := ""
+		switch {
+		case f.Export:
+			other = "export"
+		case len(laws) != 0:
+			other = "verify"
+		case f.Termination != "":
+			other = "termination:by"
+		}
+		if other != "" {
+			f.Issue = sourceError(p, decl.Pos(), "golean:opaque cannot be combined with golean:%s", other)
+		}
+	}
+	if len(assumptions) != 0 && !f.Opaque && f.Issue == "" {
+		f.Issue = sourceError(p, decl.Pos(), "golean:assume needs golean:opaque on the same function")
+	}
 	f.Laws = toList(laws)
 	f.Assumptions = toList(assumptions)
 	f.LawPositions = mapList(positions, loadedgo.MakeText)
-	f.Abstract = toList(abstract)
 	return f
-}
-
-// resolveCallee resolves a local or file-import-qualified function name.
-func resolveCallee(p *packages.Package, file *ast.File, name string) *types.Func {
-	qualifier, member, qualified := strings.Cut(name, ".")
-	if !qualified {
-		fn, _ := p.Types.Scope().Lookup(name).(*types.Func)
-		return fn
-	}
-	for _, spec := range file.Imports {
-		var imported *types.PkgName
-		if spec.Name == nil {
-			imported, _ = p.TypesInfo.Implicits[spec].(*types.PkgName)
-		} else {
-			imported, _ = p.TypesInfo.Defs[spec.Name].(*types.PkgName)
-		}
-		if imported != nil && imported.Name() == qualifier {
-			fn, _ := imported.Imported().Scope().Lookup(member).(*types.Func)
-			return fn
-		}
-	}
-	return nil
 }

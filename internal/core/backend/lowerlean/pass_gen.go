@@ -23,7 +23,7 @@ func lowerProgram(input ast.Program, context dep3.Context) lean.Result[dep4.Work
 	return lean.Ok[dep4.Workspace, lean.List[build.Diagnostic]](step1)
 }
 
-//golean:assume abstractBoundary : ∀ program, Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/backend/lowerlean».Allows program (Run program)
+//golean:export
 func Run(program ast.Program) lean.Result[dep4.Workspace, lean.List[build.Diagnostic]] {
 	context := dep3.Initialize(program)
 	return lowerProgram(program, context)

@@ -20,6 +20,7 @@ func (c *checker) reject(code, message string, span lean.Option[build.SourceSpan
 	c.failures = append(c.failures, build.NewDiagnostic("declarationcheck", code, message, span))
 }
 
+//golean:opaque
 func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 	c := checker{index: sf.New(program)}
 	for _, pkg := range sf.Items(program.Packages) {
@@ -31,11 +32,11 @@ func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 		if pkg.Issue != "" {
 			c.reject("package_issue", pkg.Issue, span)
 		}
-		laws := map[string]bool{}
+		laws, assumptions := map[string]bool{}, map[string]bool{}
 		c.laws(laws, pkg.Laws, span)
 		for _, file := range sf.Items(pkg.Files) {
 			for _, declaration := range sf.Declarations(file, c.index) {
-				c.declaration(declaration, laws)
+				c.declaration(declaration, laws, assumptions)
 			}
 		}
 	}
@@ -54,7 +55,16 @@ func (c *checker) laws(names map[string]bool, laws lean.List[lg.Proposition], sp
 	}
 }
 
-func (c *checker) declaration(node lg.Node, laws map[string]bool) {
+func (c *checker) assumptions(names map[string]bool, assumptions lean.List[lg.Proposition], span lean.Option[build.SourceSpan]) {
+	for _, assumption := range sf.Items(assumptions) {
+		if names[assumption.Name] {
+			c.reject("duplicate_assumption", "duplicate package assumption "+assumption.Name, span)
+		}
+		names[assumption.Name] = true
+	}
+}
+
+func (c *checker) declaration(node lg.Node, laws, assumptions map[string]bool) {
 	switch d := node.Case().(type) {
 	case lg.FuncDecl:
 		object := c.index.Objects[d.Object]
@@ -72,7 +82,10 @@ func (c *checker) declaration(node lg.Node, laws map[string]bool) {
 		if !c.index.SupportsSignature(d.Type) {
 			c.reject("invalid_signature", "expected supported parameter and result types", d.Span)
 		}
-		c.contractUses(object, d)
+		if object.Function.Opaque {
+			c.assumptions(assumptions, object.Function.Assumptions, d.Span)
+			return
+		}
 		c.body(d.Body)
 		if !c.returns(d.Body) {
 			c.reject("missing_return", "function body must return a value on every path", d.Span)

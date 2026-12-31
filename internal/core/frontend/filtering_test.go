@@ -197,22 +197,22 @@ func ListUntil(items lean.List[int]) lean.FoldControl[int] { return lean.FoldLis
 		}
 		switch fold := stmt.Value.Case().(type) {
 		case tg.FoldN:
-			if fold.Step.Callee.Name != "step" {
+			if fold.Step.Name != "step" {
 				t.Fatalf("unexpected callback %+v", fold.Step)
 			}
 			count++
 		case tg.FoldNUntil:
-			if fold.Step.Callee.Name != "early" {
+			if fold.Step.Name != "early" {
 				t.Fatalf("unexpected callback %+v", fold.Step)
 			}
 			count++
 		case tg.FoldList:
-			if fold.Step.Callee.Name != "itemStep" {
+			if fold.Step.Name != "itemStep" {
 				t.Fatalf("unexpected callback %+v", fold.Step)
 			}
 			count++
 		case tg.FoldListUntil:
-			if fold.Step.Callee.Name != "itemEarly" {
+			if fold.Step.Name != "itemEarly" {
 				t.Fatalf("unexpected callback %+v", fold.Step)
 			}
 			count++
@@ -223,32 +223,27 @@ func ListUntil(items lean.List[int]) lean.FoldControl[int] { return lean.FoldLis
 	}
 }
 
-func TestRunLowersCallerLocalContract(t *testing.T) {
+func TestRunLowersOpaqueFunction(t *testing.T) {
 	input := loadFixture(t, `package model
+//golean:opaque
 //golean:assume identity : ∀ x, Runtime x = x
-func Runtime(x int) int { return x }
-//golean:abstract Runtime
-//golean:verify usesRuntime : True
+func Runtime(x int) int { for range 3 { x++ }; return x - 3 }
+//golean:export
 func Caller(x int) int { return Runtime(x) }
 `, false)
 	result := Run(input)
 	if !result.IsOk() {
 		t.Fatalf("lowering failed: %+v", sf.Items(result.Error().UnwrapOr(build.Diagnostics{})))
 	}
-	p := sf.Items(result.Value().UnwrapOr(tg.Program{}).Packages)[0]
-	for _, declaration := range sf.Items(p.Declarations) {
-		f, ok := declaration.Case().(tg.Function)
-		if !ok || f.Symbol.Name != "Caller" {
-			continue
-		}
-		contract := sf.Items(f.Contracts)[0]
-		call := sf.Items(f.Body)[0].Case().(tg.Return).Value.Case().(tg.CallContract)
-		if contract.Callee != call.Callee || call.Callee.Name != "Runtime" || sf.Items(contract.Assumptions)[0].Name != "identity" {
-			t.Fatalf("incorrect contract or call: %+v, %+v", contract, call)
-		}
-		return
+	declarations := sf.Items(sf.Items(result.Value().UnwrapOr(tg.Program{}).Packages)[0].Declarations)
+	if len(declarations) != 2 {
+		t.Fatalf("got %d declarations", len(declarations))
 	}
-	t.Fatal("missing caller")
+	opaque := declarations[0].Case().(tg.OpaqueFunction)
+	call := sf.Items(declarations[1].Case().(tg.Function).Body)[0].Case().(tg.Return).Value.Case().(tg.CallFunction)
+	if call.Function != opaque.Symbol || sf.Items(opaque.Assumptions)[0].Name != "identity" {
+		t.Fatalf("incorrect opaque function or call: %+v, %+v", opaque, call)
+	}
 }
 
 func TestRunLowersMachineWidthConstants(t *testing.T) {

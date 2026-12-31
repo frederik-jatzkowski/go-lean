@@ -116,14 +116,6 @@ func Callee(node lg.Node) uint {
 	return 0
 }
 
-func Abstract(object lg.Object) map[uint]bool {
-	result := map[uint]bool{}
-	for _, target := range Items(object.Function.Abstract) {
-		result[target.Object] = true
-	}
-	return result
-}
-
 func (index Index) TypeRefs(typ lg.GoType, visit func(uint)) {
 	switch t := typ.Case().(type) {
 	case lg.RecursiveType:

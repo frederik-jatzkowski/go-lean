@@ -41,6 +41,10 @@ func NewCommandDefinition(value Definition) Command {
 	return Command{payload: value}
 }
 
+func NewCommandOpaque(value Opaque) Command {
+	return Command{payload: value}
+}
+
 func NewCommandTheorem(value Theorem) Command {
 	return Command{payload: value}
 }
@@ -172,10 +176,6 @@ func NewTermArm(value Arm) Term {
 }
 
 func NewTermArrow(value Arrow) Term {
-	return Term{payload: value}
-}
-
-func NewTermForall(value Forall) Term {
 	return Term{payload: value}
 }
 

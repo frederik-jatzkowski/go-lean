@@ -52,18 +52,13 @@ func validateObject(input ast.Object, state lean.Option[lean.List[build.Diagnost
 
 func validateFunctionMetadata(input ast.FunctionMetadata, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
 	node := input
-	child6 := lean.FoldList(node.Laws, state, validateFunctionMetadataLawsStep)
-	child7 := lean.FoldList(node.Assumptions, child6, validateFunctionMetadataAssumptionsStep)
-	child8 := lean.FoldList(node.LawPositions, child7, validateFunctionMetadataLawPositionsStep)
-	child9 := lean.FoldList(node.Abstract, child8, validateFunctionMetadataAbstractStep)
+	child7 := lean.FoldList(node.Laws, state, validateFunctionMetadataLawsStep)
+	child8 := lean.FoldList(node.Assumptions, child7, validateFunctionMetadataAssumptionsStep)
+	child9 := lean.FoldList(node.LawPositions, child8, validateFunctionMetadataLawPositionsStep)
 	return child9
 }
 
 func validateProposition(input ast.Proposition, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
-	return state
-}
-
-func validateAbstractCallee(input ast.AbstractCallee, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
 	return state
 }
 
@@ -386,8 +381,7 @@ func validateNode(input ast.Node, state lean.Option[lean.List[build.Diagnostic]]
 		child4 := validateNode(node.TypeSyntax, child3)
 		child5 := validateNode(node.Body, child4)
 		child6 := validateGoType(node.Type, child5)
-		child7 := lean.FoldList(node.ContractTypes, child6, validateFuncDeclContractTypesStep)
-		check0 := collectFailure(child7, dep3.CheckSignature(node).Error())
+		check0 := collectFailure(child6, dep3.CheckSignature(node).Error())
 		check1 := collectFailure(check0, dep3.CheckReceiver(node).Error())
 		check2 := collectFailure(check1, dep3.CheckResult(node).Error())
 		return check2
@@ -435,9 +429,6 @@ func validateFunctionMetadataAssumptionsStep(value ast.Proposition, state lean.O
 }
 func validateFunctionMetadataLawPositionsStep(value ast.Text, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
 	return validateText(value, state)
-}
-func validateFunctionMetadataAbstractStep(value ast.AbstractCallee, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
-	return validateAbstractCallee(value, state)
 }
 
 //golean:termination:by 2 * sizeOf value + 1
@@ -551,9 +542,6 @@ func validateValueSpecValuesStep(value ast.Node, state lean.Option[lean.List[bui
 //golean:termination:by 2 * sizeOf value + 1
 func validateGenDeclSpecsStep(value ast.Node, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
 	return validateNode(value, state)
-}
-func validateFuncDeclContractTypesStep(value ast.GoType, state lean.Option[lean.List[build.Diagnostic]]) lean.Option[lean.List[build.Diagnostic]] {
-	return validateGoType(value, state)
 }
 
 //golean:termination:by 2 * sizeOf value + 1

@@ -25,28 +25,22 @@ func prependLowered2(value dep4.Declaration, acc lean.List[dep4.Declaration]) le
 func prependLowered3(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
 	return lean.Cons(value, acc)
 }
-func prependLowered4(value dep4.Type, acc lean.List[dep4.Type]) lean.List[dep4.Type] {
+func prependLowered4(value dep4.Field, acc lean.List[dep4.Field]) lean.List[dep4.Field] {
 	return lean.Cons(value, acc)
 }
-func prependLowered5(value dep4.Field, acc lean.List[dep4.Field]) lean.List[dep4.Field] {
+func prependLowered5(value dep4.Variant, acc lean.List[dep4.Variant]) lean.List[dep4.Variant] {
 	return lean.Cons(value, acc)
 }
-func prependLowered6(value dep4.Variant, acc lean.List[dep4.Variant]) lean.List[dep4.Variant] {
+func prependLowered6(value dep4.Parameter, acc lean.List[dep4.Parameter]) lean.List[dep4.Parameter] {
 	return lean.Cons(value, acc)
 }
-func prependLowered7(value dep4.Parameter, acc lean.List[dep4.Parameter]) lean.List[dep4.Parameter] {
+func prependLowered7(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
 	return lean.Cons(value, acc)
 }
-func prependLowered8(value dep4.Contract, acc lean.List[dep4.Contract]) lean.List[dep4.Contract] {
+func prependLowered8(value dep4.BindingInitializer, acc lean.List[dep4.BindingInitializer]) lean.List[dep4.BindingInitializer] {
 	return lean.Cons(value, acc)
 }
-func prependLowered9(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
-	return lean.Cons(value, acc)
-}
-func prependLowered10(value dep4.BindingInitializer, acc lean.List[dep4.BindingInitializer]) lean.List[dep4.BindingInitializer] {
-	return lean.Cons(value, acc)
-}
-func prependLowered11(value dep4.Expr, acc lean.List[dep4.Expr]) lean.List[dep4.Expr] {
+func prependLowered9(value dep4.Expr, acc lean.List[dep4.Expr]) lean.List[dep4.Expr] {
 	return lean.Cons(value, acc)
 }
 func lowerProgram(input ast.Program, context dep3.Context) lean.Result[dep4.Program, lean.List[build.Diagnostic]] {
@@ -112,16 +106,6 @@ func lowerVariantRef(input ast.VariantRef, context dep3.Context) lean.Result[dep
 	step2 := dep4.MakeVariantRef(step1, node.Name)
 	return lean.Ok[dep4.VariantRef, lean.List[build.Diagnostic]](step2)
 }
-func lowerFoldStep(input ast.FoldStep, context dep3.Context) lean.Result[dep4.FoldStep, lean.List[build.Diagnostic]] {
-	node := input
-	step0 := lowerSymbol(node.Callee, context)
-	if !step0.IsOk() {
-		return lean.Err[dep4.FoldStep](step0.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-	}
-	step1 := step0.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
-	step2 := dep4.MakeFoldStep(step1, node.Abstract)
-	return lean.Ok[dep4.FoldStep, lean.List[build.Diagnostic]](step2)
-}
 func lowerVariant(input ast.Variant, context dep3.Context) lean.Result[dep4.Variant, lean.List[build.Diagnostic]] {
 	node := input
 	step0 := lowerType(node.Payload, context)
@@ -150,31 +134,6 @@ func lowerProposition(input ast.Proposition, context dep3.Context) lean.Result[d
 	}
 	step1 := step0.Value().UnwrapOr(dep4.Proposition{Name: "", Lean: ""})
 	return lean.Ok[dep4.Proposition, lean.List[build.Diagnostic]](step1)
-}
-func lowerContract(input ast.Contract, context dep3.Context) lean.Result[dep4.Contract, lean.List[build.Diagnostic]] {
-	node := input
-	step0 := lowerSymbol(node.Callee, context)
-	if !step0.IsOk() {
-		return lean.Err[dep4.Contract](step0.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-	}
-	step1 := step0.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
-	step3 := lean.FoldListUntil(node.Parameters, lowerContractList2State{Values: lean.List[dep4.Type]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerContractList2Step).State
-	if step3.Failure.IsSome() {
-		return lean.Err[dep4.Contract](step3.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-	}
-	step4 := lean.FoldList(step3.Values, lean.List[dep4.Type]{}, lowerContractList2Prepend)
-	step5 := lowerType(node.Result, context)
-	if !step5.IsOk() {
-		return lean.Err[dep4.Contract](step5.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-	}
-	step6 := step5.Value().UnwrapOr(dep4.Type{})
-	step8 := lean.FoldListUntil(node.Assumptions, lowerContractList7State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerContractList7Step).State
-	if step8.Failure.IsSome() {
-		return lean.Err[dep4.Contract](step8.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-	}
-	step9 := lean.FoldList(step8.Values, lean.List[dep4.Proposition]{}, lowerContractList7Prepend)
-	step10 := dep4.MakeContract(step1, step4, step6, step9)
-	return lean.Ok[dep4.Contract, lean.List[build.Diagnostic]](step10)
 }
 func lowerBinder(input ast.Binder, context dep3.Context) lean.Result[dep4.Binder, lean.List[build.Diagnostic]] {
 	switch node := input.Case().(type) {
@@ -319,27 +278,22 @@ func lowerDeclaration(input ast.Declaration, context dep3.Context) lean.Result[d
 			return lean.Err[dep4.Declaration](step5.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step6 := step5.Value().UnwrapOr(dep4.Type{})
-		step8 := lean.FoldListUntil(node.Contracts, lowerFunctionList7State{Values: lean.List[dep4.Contract]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFunctionList7Step).State
+		step8 := lean.FoldListUntil(node.Laws, lowerFunctionList7State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFunctionList7Step).State
 		if step8.Failure.IsSome() {
 			return lean.Err[dep4.Declaration](step8.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step9 := lean.FoldList(step8.Values, lean.List[dep4.Contract]{}, lowerFunctionList7Prepend)
-		step11 := lean.FoldListUntil(node.Laws, lowerFunctionList10State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFunctionList10Step).State
+		step9 := lean.FoldList(step8.Values, lean.List[dep4.Proposition]{}, lowerFunctionList7Prepend)
+		step11 := lean.FoldListUntil(node.Body, lowerFunctionList10State{Values: lean.List[dep4.Term]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFunctionList10Step).State
 		if step11.Failure.IsSome() {
 			return lean.Err[dep4.Declaration](step11.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step12 := lean.FoldList(step11.Values, lean.List[dep4.Proposition]{}, lowerFunctionList10Prepend)
-		step14 := lean.FoldListUntil(node.Body, lowerFunctionList13State{Values: lean.List[dep4.Term]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerFunctionList13Step).State
-		if step14.Failure.IsSome() {
-			return lean.Err[dep4.Declaration](step14.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		step12 := lean.FoldList(step11.Values, lean.List[dep4.Term]{}, lowerFunctionList10Prepend)
+		step13 := dep3.Function(context, node.Span, step1, step4, step6, node.Export, node.Termination, step9, step12)
+		if !step13.IsOk() {
+			return lean.Err[dep4.Declaration](step13.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step15 := lean.FoldList(step14.Values, lean.List[dep4.Term]{}, lowerFunctionList13Prepend)
-		step16 := dep3.Function(context, node.Span, step1, step4, step6, node.Export, node.Termination, step9, step12, step15)
-		if !step16.IsOk() {
-			return lean.Err[dep4.Declaration](step16.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-		}
-		step17 := step16.Value().UnwrapOr(dep4.Declaration{})
-		return lean.Ok[dep4.Declaration, lean.List[build.Diagnostic]](step17)
+		step14 := step13.Value().UnwrapOr(dep4.Declaration{})
+		return lean.Ok[dep4.Declaration, lean.List[build.Diagnostic]](step14)
 	case ast.ValueMethod:
 		step0 := lowerSymbol(node.Symbol, context)
 		if !step0.IsOk() {
@@ -361,27 +315,45 @@ func lowerDeclaration(input ast.Declaration, context dep3.Context) lean.Result[d
 			return lean.Err[dep4.Declaration](step7.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step8 := step7.Value().UnwrapOr(dep4.Type{})
-		step10 := lean.FoldListUntil(node.Contracts, lowerValueMethodList9State{Values: lean.List[dep4.Contract]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerValueMethodList9Step).State
+		step10 := lean.FoldListUntil(node.Laws, lowerValueMethodList9State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerValueMethodList9Step).State
 		if step10.Failure.IsSome() {
 			return lean.Err[dep4.Declaration](step10.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step11 := lean.FoldList(step10.Values, lean.List[dep4.Contract]{}, lowerValueMethodList9Prepend)
-		step13 := lean.FoldListUntil(node.Laws, lowerValueMethodList12State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerValueMethodList12Step).State
+		step11 := lean.FoldList(step10.Values, lean.List[dep4.Proposition]{}, lowerValueMethodList9Prepend)
+		step13 := lean.FoldListUntil(node.Body, lowerValueMethodList12State{Values: lean.List[dep4.Term]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerValueMethodList12Step).State
 		if step13.Failure.IsSome() {
 			return lean.Err[dep4.Declaration](step13.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step14 := lean.FoldList(step13.Values, lean.List[dep4.Proposition]{}, lowerValueMethodList12Prepend)
-		step16 := lean.FoldListUntil(node.Body, lowerValueMethodList15State{Values: lean.List[dep4.Term]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerValueMethodList15Step).State
-		if step16.Failure.IsSome() {
-			return lean.Err[dep4.Declaration](step16.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		step14 := lean.FoldList(step13.Values, lean.List[dep4.Term]{}, lowerValueMethodList12Prepend)
+		step15 := dep3.Method(context, node.Span, step1, step3, step6, step8, node.Export, node.Termination, step11, step14)
+		if !step15.IsOk() {
+			return lean.Err[dep4.Declaration](step15.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step17 := lean.FoldList(step16.Values, lean.List[dep4.Term]{}, lowerValueMethodList15Prepend)
-		step18 := dep3.Method(context, node.Span, step1, step3, step6, step8, node.Export, node.Termination, step11, step14, step17)
-		if !step18.IsOk() {
-			return lean.Err[dep4.Declaration](step18.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		step16 := step15.Value().UnwrapOr(dep4.Declaration{})
+		return lean.Ok[dep4.Declaration, lean.List[build.Diagnostic]](step16)
+	case ast.OpaqueFunction:
+		step0 := lowerSymbol(node.Symbol, context)
+		if !step0.IsOk() {
+			return lean.Err[dep4.Declaration](step0.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step19 := step18.Value().UnwrapOr(dep4.Declaration{})
-		return lean.Ok[dep4.Declaration, lean.List[build.Diagnostic]](step19)
+		step1 := step0.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
+		step3 := lean.FoldListUntil(node.Parameters, lowerOpaqueFunctionList2State{Values: lean.List[dep4.Parameter]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerOpaqueFunctionList2Step).State
+		if step3.Failure.IsSome() {
+			return lean.Err[dep4.Declaration](step3.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		}
+		step4 := lean.FoldList(step3.Values, lean.List[dep4.Parameter]{}, lowerOpaqueFunctionList2Prepend)
+		step5 := lowerType(node.Result, context)
+		if !step5.IsOk() {
+			return lean.Err[dep4.Declaration](step5.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		}
+		step6 := step5.Value().UnwrapOr(dep4.Type{})
+		step8 := lean.FoldListUntil(node.Assumptions, lowerOpaqueFunctionList7State{Values: lean.List[dep4.Proposition]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerOpaqueFunctionList7Step).State
+		if step8.Failure.IsSome() {
+			return lean.Err[dep4.Declaration](step8.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
+		}
+		step9 := lean.FoldList(step8.Values, lean.List[dep4.Proposition]{}, lowerOpaqueFunctionList7Prepend)
+		step10 := dep4.MakeOpaqueFunction(node.Span, step1, step4, step6, step9)
+		return lean.Ok[dep4.Declaration, lean.List[build.Diagnostic]](step10)
 	}
 	return lean.Err[dep4.Declaration](failureDiagnostics("normalize", "unknown_variant", "unknown AST variant"))
 }
@@ -758,24 +730,6 @@ func lowerExpr(input ast.Expr, context dep3.Context) lean.Result[dep4.Expr, lean
 		}
 		step10 := step9.Value().UnwrapOr(dep4.Expr{})
 		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step10)
-	case ast.CallContract:
-		step0 := lowerType(node.Type, context)
-		if !step0.IsOk() {
-			return lean.Err[dep4.Expr](step0.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-		}
-		step1 := step0.Value().UnwrapOr(dep4.Type{})
-		step2 := lowerSymbol(node.Callee, context)
-		if !step2.IsOk() {
-			return lean.Err[dep4.Expr](step2.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-		}
-		step3 := step2.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
-		step5 := lean.FoldListUntil(node.Arguments, lowerCallContractList4State{Values: lean.List[dep4.Expr]{}, Context: context, Failure: lean.None[lean.List[build.Diagnostic]]()}, lowerCallContractList4Step).State
-		if step5.Failure.IsSome() {
-			return lean.Err[dep4.Expr](step5.Failure.UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
-		}
-		step6 := lean.FoldList(step5.Values, lean.List[dep4.Expr]{}, lowerCallContractList4Prepend)
-		step7 := dep4.MakeCallContract(step1, step3, step6)
-		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step7)
 	case ast.Add:
 		step0 := lowerType(node.Type, context)
 		if !step0.IsOk() {
@@ -1522,11 +1476,11 @@ func lowerExpr(input ast.Expr, context dep3.Context) lean.Result[dep4.Expr, lean
 			return lean.Err[dep4.Expr](step4.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step5 := step4.Value().UnwrapOr(dep4.Expr{})
-		step6 := lowerFoldStep(node.Step, context)
+		step6 := lowerSymbol(node.Step, context)
 		if !step6.IsOk() {
 			return lean.Err[dep4.Expr](step6.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step7 := step6.Value().UnwrapOr(dep4.FoldStep{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Abstract: false})
+		step7 := step6.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
 		step8 := dep4.MakeFoldN(step1, step3, step5, step7)
 		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step8)
 	case ast.FoldNUntil:
@@ -1545,11 +1499,11 @@ func lowerExpr(input ast.Expr, context dep3.Context) lean.Result[dep4.Expr, lean
 			return lean.Err[dep4.Expr](step4.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step5 := step4.Value().UnwrapOr(dep4.Expr{})
-		step6 := lowerFoldStep(node.Step, context)
+		step6 := lowerSymbol(node.Step, context)
 		if !step6.IsOk() {
 			return lean.Err[dep4.Expr](step6.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step7 := step6.Value().UnwrapOr(dep4.FoldStep{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Abstract: false})
+		step7 := step6.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
 		step8 := dep4.MakeFoldNUntil(step1, step3, step5, step7)
 		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step8)
 	case ast.FoldList:
@@ -1568,11 +1522,11 @@ func lowerExpr(input ast.Expr, context dep3.Context) lean.Result[dep4.Expr, lean
 			return lean.Err[dep4.Expr](step4.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step5 := step4.Value().UnwrapOr(dep4.Expr{})
-		step6 := lowerFoldStep(node.Step, context)
+		step6 := lowerSymbol(node.Step, context)
 		if !step6.IsOk() {
 			return lean.Err[dep4.Expr](step6.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step7 := step6.Value().UnwrapOr(dep4.FoldStep{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Abstract: false})
+		step7 := step6.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
 		step8 := dep4.MakeFoldList(step1, step3, step5, step7)
 		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step8)
 	case ast.FoldListUntil:
@@ -1591,11 +1545,11 @@ func lowerExpr(input ast.Expr, context dep3.Context) lean.Result[dep4.Expr, lean
 			return lean.Err[dep4.Expr](step4.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
 		step5 := step4.Value().UnwrapOr(dep4.Expr{})
-		step6 := lowerFoldStep(node.Step, context)
+		step6 := lowerSymbol(node.Step, context)
 		if !step6.IsOk() {
 			return lean.Err[dep4.Expr](step6.Error().UnwrapOr(failureDiagnostics("normalize", "missing_failure", "missing lowering failure")))
 		}
-		step7 := step6.Value().UnwrapOr(dep4.FoldStep{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Abstract: false})
+		step7 := step6.Value().UnwrapOr(dep4.Symbol{Package: "", Name: "", Receiver: ""})
 		step8 := dep4.MakeFoldListUntil(step1, step3, step5, step7)
 		return lean.Ok[dep4.Expr, lean.List[build.Diagnostic]](step8)
 	}
@@ -1697,44 +1651,6 @@ func lowerPackageList9Prepend(value dep4.Proposition, acc lean.List[dep4.Proposi
 	return lean.Cons(value, acc)
 }
 
-type lowerContractList2State struct {
-	Values  lean.List[dep4.Type]
-	Context dep3.Context
-	Failure lean.Option[lean.List[build.Diagnostic]]
-}
-
-func lowerContractList2Step(value ast.Type, acc lowerContractList2State) lean.FoldControl[lowerContractList2State] {
-	next := lowerType(value, acc.Context)
-	if !next.IsOk() {
-		return lean.FoldControl[lowerContractList2State]{State: lowerContractList2State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
-	}
-	item := next.Value().UnwrapOr(dep4.Type{})
-	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerContractList2State]{State: lowerContractList2State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
-}
-func lowerContractList2Prepend(value dep4.Type, acc lean.List[dep4.Type]) lean.List[dep4.Type] {
-	return lean.Cons(value, acc)
-}
-
-type lowerContractList7State struct {
-	Values  lean.List[dep4.Proposition]
-	Context dep3.Context
-	Failure lean.Option[lean.List[build.Diagnostic]]
-}
-
-func lowerContractList7Step(value ast.Proposition, acc lowerContractList7State) lean.FoldControl[lowerContractList7State] {
-	next := lowerProposition(value, acc.Context)
-	if !next.IsOk() {
-		return lean.FoldControl[lowerContractList7State]{State: lowerContractList7State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
-	}
-	item := next.Value().UnwrapOr(dep4.Proposition{Name: "", Lean: ""})
-	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerContractList7State]{State: lowerContractList7State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
-}
-func lowerContractList7Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
-	return lean.Cons(value, acc)
-}
-
 type lowerRecordList2State struct {
 	Values  lean.List[dep4.Field]
 	Context dep3.Context
@@ -1793,59 +1709,40 @@ func lowerFunctionList2Prepend(value dep4.Parameter, acc lean.List[dep4.Paramete
 }
 
 type lowerFunctionList7State struct {
-	Values  lean.List[dep4.Contract]
-	Context dep3.Context
-	Failure lean.Option[lean.List[build.Diagnostic]]
-}
-
-func lowerFunctionList7Step(value ast.Contract, acc lowerFunctionList7State) lean.FoldControl[lowerFunctionList7State] {
-	next := lowerContract(value, acc.Context)
-	if !next.IsOk() {
-		return lean.FoldControl[lowerFunctionList7State]{State: lowerFunctionList7State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
-	}
-	item := next.Value().UnwrapOr(dep4.Contract{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Parameters: lean.List[dep4.Type]{}, Result: dep4.Type{}, Assumptions: lean.List[dep4.Proposition]{}})
-	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerFunctionList7State]{State: lowerFunctionList7State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
-}
-func lowerFunctionList7Prepend(value dep4.Contract, acc lean.List[dep4.Contract]) lean.List[dep4.Contract] {
-	return lean.Cons(value, acc)
-}
-
-type lowerFunctionList10State struct {
 	Values  lean.List[dep4.Proposition]
 	Context dep3.Context
 	Failure lean.Option[lean.List[build.Diagnostic]]
 }
 
-func lowerFunctionList10Step(value ast.Proposition, acc lowerFunctionList10State) lean.FoldControl[lowerFunctionList10State] {
+func lowerFunctionList7Step(value ast.Proposition, acc lowerFunctionList7State) lean.FoldControl[lowerFunctionList7State] {
 	next := lowerProposition(value, acc.Context)
 	if !next.IsOk() {
-		return lean.FoldControl[lowerFunctionList10State]{State: lowerFunctionList10State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+		return lean.FoldControl[lowerFunctionList7State]{State: lowerFunctionList7State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
 	}
 	item := next.Value().UnwrapOr(dep4.Proposition{Name: "", Lean: ""})
 	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerFunctionList10State]{State: lowerFunctionList10State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+	return lean.FoldControl[lowerFunctionList7State]{State: lowerFunctionList7State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
-func lowerFunctionList10Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
+func lowerFunctionList7Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
 	return lean.Cons(value, acc)
 }
 
-type lowerFunctionList13State struct {
+type lowerFunctionList10State struct {
 	Values  lean.List[dep4.Term]
 	Context dep3.Context
 	Failure lean.Option[lean.List[build.Diagnostic]]
 }
 
-func lowerFunctionList13Step(value ast.Statement, acc lowerFunctionList13State) lean.FoldControl[lowerFunctionList13State] {
+func lowerFunctionList10Step(value ast.Statement, acc lowerFunctionList10State) lean.FoldControl[lowerFunctionList10State] {
 	next := lowerStatement(value, acc.Context)
 	if !next.IsOk() {
-		return lean.FoldControl[lowerFunctionList13State]{State: lowerFunctionList13State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+		return lean.FoldControl[lowerFunctionList10State]{State: lowerFunctionList10State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
 	}
 	item := next.Value().UnwrapOr(dep4.Term{})
 	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerFunctionList13State]{State: lowerFunctionList13State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+	return lean.FoldControl[lowerFunctionList10State]{State: lowerFunctionList10State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
-func lowerFunctionList13Prepend(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
+func lowerFunctionList10Prepend(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
 	return lean.Cons(value, acc)
 }
 
@@ -1869,59 +1766,78 @@ func lowerValueMethodList4Prepend(value dep4.Parameter, acc lean.List[dep4.Param
 }
 
 type lowerValueMethodList9State struct {
-	Values  lean.List[dep4.Contract]
-	Context dep3.Context
-	Failure lean.Option[lean.List[build.Diagnostic]]
-}
-
-func lowerValueMethodList9Step(value ast.Contract, acc lowerValueMethodList9State) lean.FoldControl[lowerValueMethodList9State] {
-	next := lowerContract(value, acc.Context)
-	if !next.IsOk() {
-		return lean.FoldControl[lowerValueMethodList9State]{State: lowerValueMethodList9State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
-	}
-	item := next.Value().UnwrapOr(dep4.Contract{Callee: dep4.Symbol{Package: "", Name: "", Receiver: ""}, Parameters: lean.List[dep4.Type]{}, Result: dep4.Type{}, Assumptions: lean.List[dep4.Proposition]{}})
-	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerValueMethodList9State]{State: lowerValueMethodList9State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
-}
-func lowerValueMethodList9Prepend(value dep4.Contract, acc lean.List[dep4.Contract]) lean.List[dep4.Contract] {
-	return lean.Cons(value, acc)
-}
-
-type lowerValueMethodList12State struct {
 	Values  lean.List[dep4.Proposition]
 	Context dep3.Context
 	Failure lean.Option[lean.List[build.Diagnostic]]
 }
 
-func lowerValueMethodList12Step(value ast.Proposition, acc lowerValueMethodList12State) lean.FoldControl[lowerValueMethodList12State] {
+func lowerValueMethodList9Step(value ast.Proposition, acc lowerValueMethodList9State) lean.FoldControl[lowerValueMethodList9State] {
 	next := lowerProposition(value, acc.Context)
 	if !next.IsOk() {
-		return lean.FoldControl[lowerValueMethodList12State]{State: lowerValueMethodList12State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+		return lean.FoldControl[lowerValueMethodList9State]{State: lowerValueMethodList9State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
 	}
 	item := next.Value().UnwrapOr(dep4.Proposition{Name: "", Lean: ""})
 	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerValueMethodList12State]{State: lowerValueMethodList12State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+	return lean.FoldControl[lowerValueMethodList9State]{State: lowerValueMethodList9State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
-func lowerValueMethodList12Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
+func lowerValueMethodList9Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
 	return lean.Cons(value, acc)
 }
 
-type lowerValueMethodList15State struct {
+type lowerValueMethodList12State struct {
 	Values  lean.List[dep4.Term]
 	Context dep3.Context
 	Failure lean.Option[lean.List[build.Diagnostic]]
 }
 
-func lowerValueMethodList15Step(value ast.Statement, acc lowerValueMethodList15State) lean.FoldControl[lowerValueMethodList15State] {
+func lowerValueMethodList12Step(value ast.Statement, acc lowerValueMethodList12State) lean.FoldControl[lowerValueMethodList12State] {
 	next := lowerStatement(value, acc.Context)
 	if !next.IsOk() {
-		return lean.FoldControl[lowerValueMethodList15State]{State: lowerValueMethodList15State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+		return lean.FoldControl[lowerValueMethodList12State]{State: lowerValueMethodList12State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
 	}
 	item := next.Value().UnwrapOr(dep4.Term{})
 	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerValueMethodList15State]{State: lowerValueMethodList15State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+	return lean.FoldControl[lowerValueMethodList12State]{State: lowerValueMethodList12State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
-func lowerValueMethodList15Prepend(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
+func lowerValueMethodList12Prepend(value dep4.Term, acc lean.List[dep4.Term]) lean.List[dep4.Term] {
+	return lean.Cons(value, acc)
+}
+
+type lowerOpaqueFunctionList2State struct {
+	Values  lean.List[dep4.Parameter]
+	Context dep3.Context
+	Failure lean.Option[lean.List[build.Diagnostic]]
+}
+
+func lowerOpaqueFunctionList2Step(value ast.Parameter, acc lowerOpaqueFunctionList2State) lean.FoldControl[lowerOpaqueFunctionList2State] {
+	next := lowerParameter(value, acc.Context)
+	if !next.IsOk() {
+		return lean.FoldControl[lowerOpaqueFunctionList2State]{State: lowerOpaqueFunctionList2State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+	}
+	item := next.Value().UnwrapOr(dep4.Parameter{Binder: dep4.Binder{}, Type: dep4.Type{}})
+	values := lean.Cons(item, acc.Values)
+	return lean.FoldControl[lowerOpaqueFunctionList2State]{State: lowerOpaqueFunctionList2State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+}
+func lowerOpaqueFunctionList2Prepend(value dep4.Parameter, acc lean.List[dep4.Parameter]) lean.List[dep4.Parameter] {
+	return lean.Cons(value, acc)
+}
+
+type lowerOpaqueFunctionList7State struct {
+	Values  lean.List[dep4.Proposition]
+	Context dep3.Context
+	Failure lean.Option[lean.List[build.Diagnostic]]
+}
+
+func lowerOpaqueFunctionList7Step(value ast.Proposition, acc lowerOpaqueFunctionList7State) lean.FoldControl[lowerOpaqueFunctionList7State] {
+	next := lowerProposition(value, acc.Context)
+	if !next.IsOk() {
+		return lean.FoldControl[lowerOpaqueFunctionList7State]{State: lowerOpaqueFunctionList7State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
+	}
+	item := next.Value().UnwrapOr(dep4.Proposition{Name: "", Lean: ""})
+	values := lean.Cons(item, acc.Values)
+	return lean.FoldControl[lowerOpaqueFunctionList7State]{State: lowerOpaqueFunctionList7State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
+}
+func lowerOpaqueFunctionList7Prepend(value dep4.Proposition, acc lean.List[dep4.Proposition]) lean.List[dep4.Proposition] {
 	return lean.Cons(value, acc)
 }
 
@@ -2081,26 +1997,6 @@ func lowerCallMethodList6Step(value ast.Expr, acc lowerCallMethodList6State) lea
 	return lean.FoldControl[lowerCallMethodList6State]{State: lowerCallMethodList6State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
 }
 func lowerCallMethodList6Prepend(value dep4.Expr, acc lean.List[dep4.Expr]) lean.List[dep4.Expr] {
-	return lean.Cons(value, acc)
-}
-
-type lowerCallContractList4State struct {
-	Values  lean.List[dep4.Expr]
-	Context dep3.Context
-	Failure lean.Option[lean.List[build.Diagnostic]]
-}
-
-//golean:termination:by 2 * sizeOf value + 1
-func lowerCallContractList4Step(value ast.Expr, acc lowerCallContractList4State) lean.FoldControl[lowerCallContractList4State] {
-	next := lowerExpr(value, acc.Context)
-	if !next.IsOk() {
-		return lean.FoldControl[lowerCallContractList4State]{State: lowerCallContractList4State{Values: acc.Values, Context: acc.Context, Failure: next.Error()}, Stop: true}
-	}
-	item := next.Value().UnwrapOr(dep4.Expr{})
-	values := lean.Cons(item, acc.Values)
-	return lean.FoldControl[lowerCallContractList4State]{State: lowerCallContractList4State{Values: values, Context: acc.Context, Failure: lean.None[lean.List[build.Diagnostic]]()}, Stop: false}
-}
-func lowerCallContractList4Prepend(value dep4.Expr, acc lean.List[dep4.Expr]) lean.List[dep4.Expr] {
 	return lean.Cons(value, acc)
 }
 

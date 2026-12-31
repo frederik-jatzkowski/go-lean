@@ -18,15 +18,15 @@ marked packages in the same Go module. It runs syntax, declaration, and
 dependency checks on the selected packages before constructing filtered Go.
 The loader supplies resolved Go syntax and types.
 
-Syntax checking and filtering have generated Lean models. Package selection,
-declaration checking, dependency checking, and the composed frontend use
-generated Go drivers and abstract Lean models.
+All stages have generated Go drivers and Lean models. The helpers for package
+selection, declaration checking, dependency checking and the whole-program Lean
+lowering are opaque functions, so Lean knows their types but not their bodies.
+Everything else is modeled in full, including syntax checking, filtering and
+normalization.
 
-The generated translation pipeline runs normalization and then the whole-program
-Lean lowering. The lowering uses a Gosetta `Compute` rule with Go callbacks for
-declaration scheduling and building the Lean AST. Its driver and the enclosing
-pipeline are generated for Go and have abstract Lean models. Normalization and
-the IR schemas also have Lean models.
+The generated translation pipeline runs normalization and then the lowering. The
+lowering uses a Gosetta `Compute` rule with a Go helper for declaration scheduling
+and building the Lean AST.
 
 ```sh
 go tool task setup

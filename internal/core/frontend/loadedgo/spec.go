@@ -21,7 +21,7 @@ func Spec() *gosetta.IRSpec {
 
 	pkg, object := f.Sort("Package"), f.Sort("Object")
 	function := f.Sort("FunctionMetadata")
-	proposition, abstract := f.Sort("Proposition"), f.Sort("AbstractCallee")
+	proposition := f.Sort("Proposition")
 	text, identity := f.Sort("Text"), f.Sort("Identity")
 	return f.Spec(program,
 		f.Record(text, f.Field[string]("Value")),
@@ -40,12 +40,11 @@ func Spec() *gosetta.IRSpec {
 			f.Field[bool]("HasEnum"), f.ListField("EnumPayloads", identity), f.Field[string]("EnumDefault"),
 			f.Field[uint]("EnumConstructorOwner"), f.Field[string]("EnumConstructorVariant"), f.Field[uint]("EnumCase")),
 		f.Record(function,
-			f.Field[bool]("HasBody"), f.Field[bool]("Export"), f.Field[bool]("Selected"),
+			f.Field[bool]("HasBody"), f.Field[bool]("Export"), f.Field[bool]("Opaque"), f.Field[bool]("Selected"),
 			f.Field[string]("Position"), f.Field[string]("Termination"), f.Field[string]("Issue"),
 			f.ListField("Laws", proposition), f.ListField("Assumptions", proposition),
-			f.ListField("LawPositions", text), f.ListField("Abstract", abstract)),
+			f.ListField("LawPositions", text)),
 		f.Record(proposition, f.Field[string]("Name"), f.Field[string]("Lean")),
-		f.Record(abstract, f.Field[string]("Name"), f.Field[uint]("Object")),
 		f.Record(constant, f.Field[bool]("Present"), f.Field[bool]("Integer"), f.Field[bool]("Negative"),
 			f.Field[int]("MagnitudeBits"), f.Field[int]("SignedBits"), f.Field[string]("Value"),
 			f.Field[bool]("FitsSigned"), f.Field[int64]("Signed"), f.Field[bool]("FitsUnsigned"), f.Field[uint64]("Unsigned")),
@@ -439,7 +438,6 @@ func Spec() *gosetta.IRSpec {
 				f.SortField("TypeSyntax", node),
 				f.SortField("Body", node),
 				f.SortField("Type", goType),
-				f.ListField("ContractTypes", goType),
 				f.Field[uint]("Object"),
 				f.Field[bool]("Generic"),
 				f.Field[bool]("Variadic"),

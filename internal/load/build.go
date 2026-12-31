@@ -122,7 +122,7 @@ func build(roots []*packages.Package) (loadedgo.Program, error) {
 				if !ok {
 					continue
 				}
-				meta := readDirectives(p, file, d, objectID)
+				meta := readDirectives(p, d)
 				if meta.Selected || !meta.Assumptions.IsEmpty() || meta.Issue != "" {
 					id := objectID(fn)
 					objects[id].Function, objects[id].HasFunction = meta, true
@@ -236,7 +236,7 @@ func readDeclarationMetadata(p *packages.Package, files []*ast.File, generated *
 				id := objectID(fn)
 				meta := (*objects)[id].Function
 				if !(*objects)[id].HasFunction {
-					meta = readDirectives(p, file, d, objectID)
+					meta = readDirectives(p, d)
 				}
 				meta.HasBody = d.Body != nil
 				(*objects)[id].Function, (*objects)[id].HasFunction = meta, true

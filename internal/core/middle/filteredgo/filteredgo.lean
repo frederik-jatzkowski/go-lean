@@ -52,22 +52,6 @@ set_option linter.unusedVariables false in
 def «MakeVariantRef» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:1» : (_root_.List _root_.UInt8)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«VariantRef» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«VariantRef».mk «local:0» «local:1»)
 
-structure «FoldStep» where
-  «field:Callee» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
-  «field:Abstract» : _root_.Bool
-
-set_option linter.unusedVariables false in
-def «FoldStep$UseCallee» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
-  («local:0»).«field:Callee»
-
-set_option linter.unusedVariables false in
-def «FoldStep$UseAbstract» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.Bool :=
-  («local:0»).«field:Abstract»
-
-set_option linter.unusedVariables false in
-def «MakeFoldStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:1» : _root_.Bool) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
-  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep».mk «local:0» «local:1»)
-
 structure «Proposition» where
   «field:Name» : (_root_.List _root_.UInt8)
   «field:Lean» : (_root_.List _root_.UInt8)
@@ -320,32 +304,6 @@ def «Field$UseType» («local:0» : _root_.GoLean.«github.com/frederik-jatzkow
 set_option linter.unusedVariables false in
 def «MakeField» («local:0» : (_root_.List _root_.UInt8)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Field» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Field».mk «local:0» «local:1»)
-
-structure «Contract» where
-  «field:Callee» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
-  «field:Parameters» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type»)
-  «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type»
-  «field:Assumptions» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
-
-set_option linter.unusedVariables false in
-def «Contract$UseCallee» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
-  («local:0»).«field:Callee»
-
-set_option linter.unusedVariables false in
-def «Contract$UseParameters» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») :=
-  («local:0»).«field:Parameters»
-
-set_option linter.unusedVariables false in
-def «Contract$UseResult» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
-  («local:0»).«field:Result»
-
-set_option linter.unusedVariables false in
-def «Contract$UseAssumptions» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition») :=
-  («local:0»).«field:Assumptions»
-
-set_option linter.unusedVariables false in
-def «MakeContract» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:1» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type»)) («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract» :=
-  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract».mk «local:0» «local:1» «local:2» «local:3»)
 
 structure «Alias» where
   «field:Symbol» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
@@ -648,9 +606,6 @@ inductive «CallFunction» where
 inductive «CallMethod» where
   | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → «Expr» → (_root_.List «Expr») → «CallMethod»)
 
-inductive «CallContract» where
-  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → (_root_.List «Expr») → «CallContract»)
-
 inductive «Add» where
   | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → «Add»)
 
@@ -796,16 +751,16 @@ inductive «MakeFoldControl» where
   | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → «MakeFoldControl»)
 
 inductive «FoldN» where
-  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» → «FoldN»)
+  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → «FoldN»)
 
 inductive «FoldNUntil» where
-  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» → «FoldNUntil»)
+  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → «FoldNUntil»)
 
 inductive «FoldList» where
-  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» → «FoldList»)
+  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → «FoldList»)
 
 inductive «FoldListUntil» where
-  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» → «FoldListUntil»)
+  | mk : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» → «Expr» → «Expr» → _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» → «FoldListUntil»)
 
 inductive «Expr» where
   | «BooleanLiteral» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«BooleanLiteral» → «Expr»)
@@ -820,7 +775,6 @@ inductive «Expr» where
   | «ConstructVariant» : («ConstructVariant» → «Expr»)
   | «CallFunction» : («CallFunction» → «Expr»)
   | «CallMethod» : («CallMethod» → «Expr»)
-  | «CallContract» : («CallContract» → «Expr»)
   | «Add» : («Add» → «Expr»)
   | «Subtract» : («Subtract» → «Expr»)
   | «Equal» : («Equal» → «Expr»)
@@ -990,29 +944,6 @@ theorem «CallMethod».«field_size:Arguments» (node : «CallMethod») :
     sizeOf node.«field:Arguments» < sizeOf node := by
   cases node <;> simp [«CallMethod».«field:Arguments»] <;> omega
 grind_pattern «CallMethod».«field_size:Arguments» => node.«field:Arguments»
-
-set_option linter.unusedVariables false in
-def «CallContract».«field:Type» (node : «CallContract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
-  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk value _ _ => value)
-
-@[simp] theorem «CallContract».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»)) : ((«CallContract».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk arg0 arg1 arg2)) = arg0) := rfl
-
-set_option linter.unusedVariables false in
-def «CallContract».«field:Callee» (node : «CallContract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
-  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk _ value _ => value)
-
-@[simp] theorem «CallContract».«field_mk:Callee» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»)) : ((«CallContract».«field:Callee» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk arg0 arg1 arg2)) = arg1) := rfl
-
-set_option linter.unusedVariables false in
-def «CallContract».«field:Arguments» (node : «CallContract») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») :=
-  (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk _ _ value => value)
-
-@[simp] theorem «CallContract».«field_mk:Arguments» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») (arg2 : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»)) : ((«CallContract».«field:Arguments» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk arg0 arg1 arg2)) = arg2) := rfl
-
-theorem «CallContract».«field_size:Arguments» (node : «CallContract») :
-    sizeOf node.«field:Arguments» < sizeOf node := by
-  cases node <;> simp [«CallContract».«field:Arguments»] <;> omega
-grind_pattern «CallContract».«field_size:Arguments» => node.«field:Arguments»
 
 set_option linter.unusedVariables false in
 def «Add».«field:Type» (node : «Add») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
@@ -2117,13 +2048,13 @@ set_option linter.unusedVariables false in
 def «FoldN».«field:Type» (node : «FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk value _ _ _ => value)
 
-@[simp] theorem «FoldN».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldN».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
+@[simp] theorem «FoldN».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldN».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldN».«field:Count» (node : «FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk _ value _ _ => value)
 
-@[simp] theorem «FoldN».«field_mk:Count» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldN».«field:Count» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
+@[simp] theorem «FoldN».«field_mk:Count» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldN».«field:Count» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
 
 theorem «FoldN».«field_size:Count» (node : «FoldN») :
     sizeOf node.«field:Count» < sizeOf node := by
@@ -2134,7 +2065,7 @@ set_option linter.unusedVariables false in
 def «FoldN».«field:Initial» (node : «FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk _ _ value _ => value)
 
-@[simp] theorem «FoldN».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldN».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+@[simp] theorem «FoldN».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldN».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
 
 theorem «FoldN».«field_size:Initial» (node : «FoldN») :
     sizeOf node.«field:Initial» < sizeOf node := by
@@ -2142,22 +2073,22 @@ theorem «FoldN».«field_size:Initial» (node : «FoldN») :
 grind_pattern «FoldN».«field_size:Initial» => node.«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldN».«field:Step» (node : «FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldN».«field:Step» (node : «FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk _ _ _ value => value)
 
-@[simp] theorem «FoldN».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldN».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
+@[simp] theorem «FoldN».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldN».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldNUntil».«field:Type» (node : «FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk value _ _ _ => value)
 
-@[simp] theorem «FoldNUntil».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldNUntil».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
+@[simp] theorem «FoldNUntil».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldNUntil».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldNUntil».«field:Count» (node : «FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk _ value _ _ => value)
 
-@[simp] theorem «FoldNUntil».«field_mk:Count» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldNUntil».«field:Count» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
+@[simp] theorem «FoldNUntil».«field_mk:Count» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldNUntil».«field:Count» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
 
 theorem «FoldNUntil».«field_size:Count» (node : «FoldNUntil») :
     sizeOf node.«field:Count» < sizeOf node := by
@@ -2168,7 +2099,7 @@ set_option linter.unusedVariables false in
 def «FoldNUntil».«field:Initial» (node : «FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk _ _ value _ => value)
 
-@[simp] theorem «FoldNUntil».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldNUntil».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+@[simp] theorem «FoldNUntil».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldNUntil».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
 
 theorem «FoldNUntil».«field_size:Initial» (node : «FoldNUntil») :
     sizeOf node.«field:Initial» < sizeOf node := by
@@ -2176,22 +2107,22 @@ theorem «FoldNUntil».«field_size:Initial» (node : «FoldNUntil») :
 grind_pattern «FoldNUntil».«field_size:Initial» => node.«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldNUntil».«field:Step» (node : «FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldNUntil».«field:Step» (node : «FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk _ _ _ value => value)
 
-@[simp] theorem «FoldNUntil».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldNUntil».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
+@[simp] theorem «FoldNUntil».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldNUntil».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldList».«field:Type» (node : «FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk value _ _ _ => value)
 
-@[simp] theorem «FoldList».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldList».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
+@[simp] theorem «FoldList».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldList».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldList».«field:Items» (node : «FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk _ value _ _ => value)
 
-@[simp] theorem «FoldList».«field_mk:Items» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldList».«field:Items» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
+@[simp] theorem «FoldList».«field_mk:Items» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldList».«field:Items» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
 
 theorem «FoldList».«field_size:Items» (node : «FoldList») :
     sizeOf node.«field:Items» < sizeOf node := by
@@ -2202,7 +2133,7 @@ set_option linter.unusedVariables false in
 def «FoldList».«field:Initial» (node : «FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk _ _ value _ => value)
 
-@[simp] theorem «FoldList».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldList».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+@[simp] theorem «FoldList».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldList».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
 
 theorem «FoldList».«field_size:Initial» (node : «FoldList») :
     sizeOf node.«field:Initial» < sizeOf node := by
@@ -2210,22 +2141,22 @@ theorem «FoldList».«field_size:Initial» (node : «FoldList») :
 grind_pattern «FoldList».«field_size:Initial» => node.«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldList».«field:Step» (node : «FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldList».«field:Step» (node : «FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk _ _ _ value => value)
 
-@[simp] theorem «FoldList».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldList».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
+@[simp] theorem «FoldList».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldList».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldListUntil».«field:Type» (node : «FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk value _ _ _ => value)
 
-@[simp] theorem «FoldListUntil».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldListUntil».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
+@[simp] theorem «FoldListUntil».«field_mk:Type» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldListUntil».«field:Type» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg0) := rfl
 
 set_option linter.unusedVariables false in
 def «FoldListUntil».«field:Items» (node : «FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk _ value _ _ => value)
 
-@[simp] theorem «FoldListUntil».«field_mk:Items» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldListUntil».«field:Items» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
+@[simp] theorem «FoldListUntil».«field_mk:Items» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldListUntil».«field:Items» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg1) := rfl
 
 theorem «FoldListUntil».«field_size:Items» (node : «FoldListUntil») :
     sizeOf node.«field:Items» < sizeOf node := by
@@ -2236,7 +2167,7 @@ set_option linter.unusedVariables false in
 def «FoldListUntil».«field:Initial» (node : «FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk _ _ value _ => value)
 
-@[simp] theorem «FoldListUntil».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldListUntil».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
+@[simp] theorem «FoldListUntil».«field_mk:Initial» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldListUntil».«field:Initial» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg2) := rfl
 
 theorem «FoldListUntil».«field_size:Initial» (node : «FoldListUntil») :
     sizeOf node.«field:Initial» < sizeOf node := by
@@ -2244,10 +2175,10 @@ theorem «FoldListUntil».«field_size:Initial» (node : «FoldListUntil») :
 grind_pattern «FoldListUntil».«field_size:Initial» => node.«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldListUntil».«field:Step» (node : «FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldListUntil».«field:Step» (node : «FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   (match node with | _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk _ _ _ value => value)
 
-@[simp] theorem «FoldListUntil».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : ((«FoldListUntil».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
+@[simp] theorem «FoldListUntil».«field_mk:Step» (arg0 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») (arg1 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg2 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») (arg3 : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : ((«FoldListUntil».«field:Step» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk arg0 arg1 arg2 arg3)) = arg3) := rfl
 
 structure «Return» where
   «field:Value» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»
@@ -2359,22 +2290,6 @@ def «CallMethod$UseArguments» («local:0» : _root_.GoLean.«github.com/freder
 set_option linter.unusedVariables false in
 def «MakeCallMethod» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«CallMethod» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallMethod».mk «local:0» «local:1» «local:2» «local:3»))
-
-set_option linter.unusedVariables false in
-def «CallContract$UseType» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
-  («local:0»).«field:Type»
-
-set_option linter.unusedVariables false in
-def «CallContract$UseCallee» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
-  («local:0»).«field:Callee»
-
-set_option linter.unusedVariables false in
-def «CallContract$UseArguments» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») :=
-  («local:0»).«field:Arguments»
-
-set_option linter.unusedVariables false in
-def «MakeCallContract» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
-  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«CallContract» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«CallContract».mk «local:0» «local:1» «local:2»))
 
 set_option linter.unusedVariables false in
 def «Add$UseType» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Add») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
@@ -3049,11 +2964,11 @@ def «FoldN$UseInitial» («local:0» : _root_.GoLean.«github.com/frederik-jatz
   («local:0»).«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldN$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldN$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   («local:0»).«field:Step»
 
 set_option linter.unusedVariables false in
-def «MakeFoldN» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
+def «MakeFoldN» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«FoldN» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldN».mk «local:0» «local:1» «local:2» «local:3»))
 
 set_option linter.unusedVariables false in
@@ -3069,11 +2984,11 @@ def «FoldNUntil$UseInitial» («local:0» : _root_.GoLean.«github.com/frederik
   («local:0»).«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldNUntil$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldNUntil$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   («local:0»).«field:Step»
 
 set_option linter.unusedVariables false in
-def «MakeFoldNUntil» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
+def «MakeFoldNUntil» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«FoldNUntil» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldNUntil».mk «local:0» «local:1» «local:2» «local:3»))
 
 set_option linter.unusedVariables false in
@@ -3089,11 +3004,11 @@ def «FoldList$UseInitial» («local:0» : _root_.GoLean.«github.com/frederik-j
   («local:0»).«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldList$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldList$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   («local:0»).«field:Step»
 
 set_option linter.unusedVariables false in
-def «MakeFoldList» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
+def «MakeFoldList» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«FoldList» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldList».mk «local:0» «local:1» «local:2» «local:3»))
 
 set_option linter.unusedVariables false in
@@ -3109,11 +3024,11 @@ def «FoldListUntil$UseInitial» («local:0» : _root_.GoLean.«github.com/frede
   («local:0»).«field:Initial»
 
 set_option linter.unusedVariables false in
-def «FoldListUntil$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep» :=
+def «FoldListUntil$UseStep» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
   («local:0»).«field:Step»
 
 set_option linter.unusedVariables false in
-def «MakeFoldListUntil» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldStep») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
+def «MakeFoldListUntil» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr».«FoldListUntil» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«FoldListUntil».mk «local:0» «local:1» «local:2» «local:3»))
 
 inductive «Binder» where
@@ -3164,6 +3079,33 @@ def «BindingInitializer$UseValue» («local:0» : _root_.GoLean.«github.com/fr
 set_option linter.unusedVariables false in
 def «MakeBindingInitializer» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Binder») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Expr») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«BindingInitializer» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«BindingInitializer».mk «local:0» «local:1» «local:2»)
+
+structure «OpaqueFunction» where
+  «field:Span» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)
+  «field:Symbol» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
+  «field:Parameters» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)
+  «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type»
+  «field:Assumptions» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
+
+set_option linter.unusedVariables false in
+def «OpaqueFunction$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») :=
+  («local:0»).«field:Span»
+
+set_option linter.unusedVariables false in
+def «OpaqueFunction$UseSymbol» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol» :=
+  («local:0»).«field:Symbol»
+
+set_option linter.unusedVariables false in
+def «OpaqueFunction$UseParameters» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter») :=
+  («local:0»).«field:Parameters»
+
+set_option linter.unusedVariables false in
+def «OpaqueFunction$UseResult» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type» :=
+  («local:0»).«field:Result»
+
+set_option linter.unusedVariables false in
+def «OpaqueFunction$UseAssumptions» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition») :=
+  («local:0»).«field:Assumptions»
 
 structure «Bind» where
   «field:Initializers» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«BindingInitializer»)
@@ -3267,7 +3209,6 @@ structure «Function» where
   «field:Body» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)
   «field:Export» : _root_.Bool
   «field:Termination» : (_root_.List _root_.UInt8)
-  «field:Contracts» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)
   «field:Laws» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
 
 set_option linter.unusedVariables false in
@@ -3299,10 +3240,6 @@ def «Function$UseTermination» («local:0» : _root_.GoLean.«github.com/freder
   («local:0»).«field:Termination»
 
 set_option linter.unusedVariables false in
-def «Function$UseContracts» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») :=
-  («local:0»).«field:Contracts»
-
-set_option linter.unusedVariables false in
 def «Function$UseLaws» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition») :=
   («local:0»).«field:Laws»
 
@@ -3315,7 +3252,6 @@ structure «ValueMethod» where
   «field:Body» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)
   «field:Export» : _root_.Bool
   «field:Termination» : (_root_.List _root_.UInt8)
-  «field:Contracts» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)
   «field:Laws» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
 
 set_option linter.unusedVariables false in
@@ -3349,10 +3285,6 @@ def «ValueMethod$UseExport» («local:0» : _root_.GoLean.«github.com/frederik
 set_option linter.unusedVariables false in
 def «ValueMethod$UseTermination» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod») : (_root_.List _root_.UInt8) :=
   («local:0»).«field:Termination»
-
-set_option linter.unusedVariables false in
-def «ValueMethod$UseContracts» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract») :=
-  («local:0»).«field:Contracts»
 
 set_option linter.unusedVariables false in
 def «ValueMethod$UseLaws» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod») : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition») :=
@@ -3457,6 +3389,7 @@ inductive «Declaration» where
   | «Constant» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Constant» → «Declaration»)
   | «Function» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function» → «Declaration»)
   | «ValueMethod» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod» → «Declaration»)
+  | «OpaqueFunction» : (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction» → «Declaration»)
 
 structure «Package» where
   «field:Path» : (_root_.List _root_.UInt8)
@@ -3531,11 +3464,15 @@ def «MakeConstant» («local:0» : _root_.GoLean.«github.com/frederik-jatzkows
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«Constant» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Constant».mk «local:0» «local:1» «local:2»))
 
 set_option linter.unusedVariables false in
-def «MakeFunction» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:4» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
-  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«Function» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8»))
+def «MakeFunction» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:4» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
+  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«Function» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7»))
 
 set_option linter.unusedVariables false in
-def «MakeValueMethod» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:5» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:6» : _root_.Bool) («local:7» : (_root_.List _root_.UInt8)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:9» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
-  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«ValueMethod» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8» «local:9»))
+def «MakeValueMethod» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:5» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:6» : _root_.Bool) («local:7» : (_root_.List _root_.UInt8)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
+  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«ValueMethod» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8»))
+
+set_option linter.unusedVariables false in
+def «MakeOpaqueFunction» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:4» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
+  (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«OpaqueFunction» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«OpaqueFunction».mk «local:0» «local:1» «local:2» «local:3» «local:4»))
 
 end GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo»

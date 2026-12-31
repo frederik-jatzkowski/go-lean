@@ -12,6 +12,7 @@ roots = [
   'assumed_worker.assumed_worker',
   'assumed_worker.assumed_worker_proofs',
   'assumed_worker.assumed_worker_verify',
+  'assumed_worker.worker.worker',
   'bowling.model.bowling',
   'bowling.model.bowling_proofs',
   'bowling.model.bowling_verify',
@@ -116,21 +117,25 @@ name = "CoreIR"
 srcDir = "."
 roots = [
   # BEGIN gosetta managed roots
-  'internal.core.backend.lowerlean.pass_gen',
-  'internal.core.frontend.declarationcheck.pass_gen',
-  'internal.core.frontend.dependencycheck.pass_gen',
   'internal.core.frontend.pass_gen',
-  'internal.core.frontend.selection.pass_gen',
   'internal.core.translate.pass_gen',
   # END gosetta managed roots
   # BEGIN go-lean managed roots
   'internal.core.backend.leanmodel.leanmodel',
+  'internal.core.backend.lowerlean.lowerlean',
+  'internal.core.backend.lowerlean.model.lowerleanmodel',
   'internal.core.build.build',
+  'internal.core.frontend.declarationcheck.declarationcheck',
+  'internal.core.frontend.declarationcheck.model.declarationcheckmodel',
+  'internal.core.frontend.dependencycheck.dependencycheck',
+  'internal.core.frontend.dependencycheck.model.dependencycheckmodel',
   'internal.core.frontend.filtering.filtering',
   'internal.core.frontend.filtering.model.filteringmodel',
   'internal.core.frontend.filtering.model.filteringmodel_proofs',
   'internal.core.frontend.filtering.model.filteringmodel_verify',
   'internal.core.frontend.loadedgo.loadedgo',
+  'internal.core.frontend.selection.model.selectionmodel',
+  'internal.core.frontend.selection.selection',
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel',
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_proofs',
   'internal.core.frontend.syntaxcheck.model.syntaxcheckmodel_verify',

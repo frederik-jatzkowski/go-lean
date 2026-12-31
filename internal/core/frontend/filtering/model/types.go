@@ -302,5 +302,5 @@ func emptyConstant() lg.Constant {
 	return lg.MakeConstant(false, false, false, 0, 0, "", false, 0, false, 0)
 }
 func emptyFunction() lg.FunctionMetadata {
-	return lg.MakeFunctionMetadata(false, false, false, "", "", "", lean.List[lg.Proposition]{}, lean.List[lg.Proposition]{}, lean.List[lg.Text]{}, lean.List[lg.AbstractCallee]{})
+	return lg.MakeFunctionMetadata(false, false, false, false, "", "", "", lean.List[lg.Proposition]{}, lean.List[lg.Proposition]{}, lean.List[lg.Text]{})
 }

@@ -28,7 +28,7 @@ go mod tidy
 go tool task gosetta:test
 ```
 
-The `CoreIR` build includes generated IRs, stages, pipelines, concrete models for syntax checking, filtering and normalization, and abstract models for the remaining stages. The checked laws cover local syntax validation and object lookup. [Syntax proofs](../internal/core/frontend/syntaxcheck/model/syntaxcheckmodel_proofs.lean) and [filtering proofs](../internal/core/frontend/filtering/model/filteringmodel_proofs.lean)
+The `CoreIR` build includes the generated IRs, stages and pipelines. Syntax checking, filtering and normalization are modeled in full. The helpers of the other stages are opaque functions, so Lean only knows their types. The checked laws cover local syntax validation and object lookup. [Syntax proofs](../internal/core/frontend/syntaxcheck/model/syntaxcheckmodel_proofs.lean) and [filtering proofs](../internal/core/frontend/filtering/model/filteringmodel_proofs.lean)
 
 ## Navigate from diagnostics
 

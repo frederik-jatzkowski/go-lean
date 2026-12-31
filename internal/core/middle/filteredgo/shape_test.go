@@ -101,28 +101,27 @@ func TestCallsAndFolds(t *testing.T) {
 			Body: treeList(MakeReturn(seed)),
 		}),
 		NewDeclarationFunction(Function{
-			Result:    number,
-			Contracts: treeList(MakeContract(external, treeList(number), number, treeList(MakeProposition("law", "True")))),
-			Body:      treeList(MakeReturn(MakeCallContract(number, external, treeList(MakeCallMethod(number, method, MakeZero(receiverType), lean.Nil[Expr]()))))),
+			Result: number,
+			Body:   treeList(MakeReturn(MakeCallFunction(number, external, treeList(MakeCallMethod(number, method, MakeZero(receiverType), lean.Nil[Expr]()))))),
 		}),
 	)
 	d := elements(declarations)
-	call := elements(d[1].Case().(Function).Body)[0].Case().(Return).Value.Case().(CallContract)
-	if call.Callee != external || elements(call.Arguments)[0].Case().(CallMethod).Method != d[0].Case().(ValueMethod).Symbol {
+	call := elements(d[1].Case().(Function).Body)[0].Case().(Return).Value.Case().(CallFunction)
+	if call.Function != external || elements(call.Arguments)[0].Case().(CallMethod).Method != d[0].Case().(ValueMethod).Symbol {
 		t.Fatal("lost a resolved call target")
 	}
 	folds := []Expr{
-		MakeFoldN(number, seed, seed, MakeFoldStep(countedStep, false)),
-		MakeFoldNUntil(MakeFoldControlType(number), seed, seed, MakeFoldStep(countedUntilStep, false)),
-		MakeFoldList(number, items, seed, MakeFoldStep(listStep, false)),
-		MakeFoldListUntil(MakeFoldControlType(number), items, seed, MakeFoldStep(listUntilStep, true)),
+		MakeFoldN(number, seed, seed, countedStep),
+		MakeFoldNUntil(MakeFoldControlType(number), seed, seed, countedUntilStep),
+		MakeFoldList(number, items, seed, listStep),
+		MakeFoldListUntil(MakeFoldControlType(number), items, seed, listUntilStep),
 	}
-	steps := []FoldStep{
-		MakeFoldStep(countedStep, false), MakeFoldStep(countedUntilStep, false),
-		MakeFoldStep(listStep, false), MakeFoldStep(listUntilStep, true),
+	steps := []Symbol{
+		countedStep, countedUntilStep,
+		listStep, listUntilStep,
 	}
 	for i, fold := range folds {
-		actual := fold.Case().(interface{ UseStep() FoldStep }).UseStep()
+		actual := fold.Case().(interface{ UseStep() Symbol }).UseStep()
 		if actual != steps[i] {
 			t.Errorf("fold %d step = %+v, want %+v", i, actual, steps[i])
 		}

@@ -85,13 +85,13 @@ func Arm(_ Context, variant cg.VariantRef, payload cg.Binder, body lean.List[cg.
 }
 
 //golean:export
-func Function(_ Context, span lean.Option[build.SourceSpan], symbol cg.Symbol, params lean.List[cg.Parameter], result cg.Type, exported bool, termination string, contracts lean.List[cg.Contract], laws lean.List[cg.Proposition], body lean.List[cg.Term]) lean.Result[cg.Declaration, build.Diagnostics] {
-	return lean.Ok[cg.Declaration, build.Diagnostics](cg.MakeFunction(span, symbol, params, result, sequence(body), exported, termination, contracts, laws))
+func Function(_ Context, span lean.Option[build.SourceSpan], symbol cg.Symbol, params lean.List[cg.Parameter], result cg.Type, exported bool, termination string, laws lean.List[cg.Proposition], body lean.List[cg.Term]) lean.Result[cg.Declaration, build.Diagnostics] {
+	return lean.Ok[cg.Declaration, build.Diagnostics](cg.MakeFunction(span, symbol, params, result, sequence(body), exported, termination, laws))
 }
 
 //golean:export
-func Method(c Context, span lean.Option[build.SourceSpan], symbol cg.Symbol, receiver cg.Parameter, params lean.List[cg.Parameter], result cg.Type, exported bool, termination string, contracts lean.List[cg.Contract], laws lean.List[cg.Proposition], body lean.List[cg.Term]) lean.Result[cg.Declaration, build.Diagnostics] {
-	return Function(c, span, symbol, lean.Cons(receiver, params), result, exported, termination, contracts, laws, body)
+func Method(c Context, span lean.Option[build.SourceSpan], symbol cg.Symbol, receiver cg.Parameter, params lean.List[cg.Parameter], result cg.Type, exported bool, termination string, laws lean.List[cg.Proposition], body lean.List[cg.Term]) lean.Result[cg.Declaration, build.Diagnostics] {
+	return Function(c, span, symbol, lean.Cons(receiver, params), result, exported, termination, laws, body)
 }
 
 //golean:export

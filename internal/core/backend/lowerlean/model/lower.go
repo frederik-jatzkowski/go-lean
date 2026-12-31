@@ -2,6 +2,7 @@ package lowerleanmodel
 
 import (
 	"fmt"
+	"slices"
 
 	lm "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
@@ -75,7 +76,7 @@ func (c *context) modules() ([]lm.Module, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", c.pkg.Path, err)
 	}
-	var commands, laws, proofs, checks []lm.Command
+	var commands, assumptions, laws, proofs, checks []lm.Command
 	for _, group := range groups {
 		if functions, ok := functionGroup(decls, group); ok {
 			c.group = make(map[cg.Symbol]bool, len(group))
@@ -87,7 +88,7 @@ func (c *context) modules() ([]lm.Module, error) {
 			}
 			var definitions []lm.Command
 			for _, fn := range functions {
-				definitions = append(definitions, c.function(fn)...)
+				definitions = append(definitions, c.function(fn))
 			}
 			commands = append(commands, lm.MakeMutual(seq(definitions...)))
 			c.group = nil
@@ -145,30 +146,25 @@ func (c *context) modules() ([]lm.Module, error) {
 		c.recursive, c.group = nil, nil
 	}
 
-	addLaw := func(proposition cg.Proposition, fn *cg.Function) {
+	addLaw := func(proposition cg.Proposition) {
 		key := proposition.Name
-		source := lm.MakeUserFragment(proposition.Lean)
-		if fn != nil {
-			var params []lm.Term
-			for i, contract := range list(fn.Contracts) {
-				params = append(params, lm.MakeBinder(bare(fmt.Sprintf("dependency%d", i)), lm.MakeReference(contractName(fn.Symbol, contract.Callee))))
-			}
-			if len(params) != 0 {
-				source = lm.MakeForall(seq(params...), source)
-			}
-		}
 		law, proof := lawName(c.pkg.Path, "Laws", key), lawName(c.pkg.Path, "Proofs", key)
-		laws = append(laws, lm.MakeDefinition(local(key), seq[lm.Term](), bare("Prop"), source, lm.MakeAbsent()))
+		laws = append(laws, propositionDefinition(proposition))
 		proofs = append(proofs, lm.MakeTheorem(local(key), seq[lm.Term](), lm.MakeReference(law), lm.MakeProofHole()))
 		checks = append(checks, lm.MakeAuditProof(proof, law), lm.MakeTheorem(lawName(c.pkg.Path, "Checked", key), seq[lm.Term](), lm.MakeReference(law), lm.MakeReference(proof)))
 	}
 	for _, prop := range list(c.pkg.Laws) {
-		addLaw(prop, nil)
+		addLaw(prop)
 	}
 	for _, decl := range decls {
 		if fn, ok := decl.Case().(cg.Function); ok {
 			for _, prop := range list(fn.Laws) {
-				addLaw(prop, &fn)
+				addLaw(prop)
+			}
+		}
+		if fn, ok := decl.Case().(cg.OpaqueFunction); ok {
+			for _, prop := range list(fn.Assumptions) {
+				assumptions = append(assumptions, propositionDefinition(prop))
 			}
 		}
 	}
@@ -177,11 +173,23 @@ func (c *context) modules() ([]lm.Module, error) {
 	for _, dependency := range dependencies {
 		imports = append(imports, lm.MakeModelImport(dependency))
 	}
+	if len(assumptions) != 0 {
+		// Assumptions replace hidden bodies, so they can mention what those use.
+		for _, imported := range list(c.pkg.Imports) {
+			if !slices.Contains(dependencies, imported.Value) {
+				imports = append(imports, lm.MakeModelImport(imported.Value))
+			}
+		}
+	}
 	for _, extra := range list(c.pkg.LeanImports) {
 		imports = append(imports, lm.MakeExternalImport(extra.Value))
 	}
 	commands = append(c.helperDefinitions(), commands...)
 	model := []lm.Command{lm.MakeNamespace(namespace(c.pkg.Path), seq(commands...))}
+	if len(assumptions) != 0 {
+		assumptionCommands := append([]lm.Command{lm.MakeDisableAutoImplicit()}, assumptions...)
+		model = append(model, lm.MakeNamespace(namespace(c.pkg.Path, literal("Assumptions")), seq(assumptionCommands...)))
+	}
 	if len(laws) != 0 {
 		lawCommands := append([]lm.Command{lm.MakeDisableAutoImplicit()}, laws...)
 		model = append(model, lm.MakeNamespace(namespace(c.pkg.Path, literal("Laws")), seq(lawCommands...)))
@@ -195,8 +203,8 @@ func (c *context) modules() ([]lm.Module, error) {
 	return modules, c.err
 }
 
-func contractName(caller cg.Symbol, callee cg.Symbol) lm.Name {
-	return local("contract:" + symbolName(caller) + ":" + callee.Package + "." + callee.Name)
+func propositionDefinition(proposition cg.Proposition) lm.Command {
+	return lm.MakeDefinition(local(proposition.Name), seq[lm.Term](), bare("Prop"), lm.MakeUserFragment(proposition.Lean), lm.MakeAbsent())
 }
 
 func (c *context) declaration(decl cg.Declaration) []lm.Command {
@@ -228,35 +236,32 @@ func (c *context) declaration(decl cg.Declaration) []lm.Command {
 		}
 		return []lm.Command{lm.MakeInductive(local(d.Symbol.Name), seq(constructors...))}
 	case cg.Function:
-		return c.function(d)
+		return []lm.Command{c.function(d)}
+	case cg.OpaqueFunction:
+		return []lm.Command{c.opaqueFunction(d)}
 	}
 	panic("unknown declaration")
 }
 
-func (c *context) function(fn cg.Function) []lm.Command {
+// opaqueFunction declares a function whose placeholder value Lean hides.
+func (c *context) opaqueFunction(fn cg.OpaqueFunction) lm.Command {
+	c.span = fn.Span
+	c.bindings = make(map[uint]uint)
+	defer func() { c.span = lean.None[build.SourceSpan]() }()
+	var params []lm.Term
+	for _, p := range list(fn.Parameters) {
+		params = append(params, parameter(p, c))
+	}
+	return lm.MakeOpaque(local(symbolName(fn.Symbol)), seq(params...), c.typ(fn.Result), c.zero(fn.Result, map[cg.Symbol]bool{}))
+}
+
+func (c *context) function(fn cg.Function) lm.Command {
 	c.measured = fn.Termination != ""
 	c.span = fn.Span
 	c.bindings = make(map[uint]uint)
 	c.continuations = 0
 	defer func() { c.span = lean.None[build.SourceSpan]() }()
 	var params []lm.Term
-	var defs []lm.Command
-	for _, contract := range list(fn.Contracts) {
-		target := contract.Callee
-		var operationParams []lm.Term
-		for _, p := range list(contract.Parameters) {
-			operationParams = append(operationParams, c.typ(p))
-		}
-		operation := bare("operation")
-		fields := []lm.Term{lm.MakeBinder(operation, arrow(c.typ(contract.Result), operationParams...))}
-		for _, assumption := range list(contract.Assumptions) {
-			law := lm.MakeLet(ident(target.Name), operation, lm.MakeUserFragment(assumption.Lean))
-			fields = append(fields, lm.MakeBinder(ident(assumption.Name), law))
-		}
-		name := contractName(fn.Symbol, target)
-		defs = append(defs, lm.MakeStructure(name, seq(fields...)))
-		params = append(params, lm.MakeBinder(ident("dependency:"+target.Package+"."+target.Name), lm.MakeReference(name)))
-	}
 	for _, p := range list(fn.Parameters) {
 		params = append(params, parameter(p, c))
 	}
@@ -269,8 +274,7 @@ func (c *context) function(fn cg.Function) []lm.Command {
 			}
 		}
 	}
-	def := lm.MakeDefinition(local(symbolName(fn.Symbol)), seq(params...), c.typ(fn.Result), c.body(fn.UseBody()), measure)
-	return append(defs, def)
+	return lm.MakeDefinition(local(symbolName(fn.Symbol)), seq(params...), c.typ(fn.Result), c.body(fn.UseBody()), measure)
 }
 
 // functionGroup selects the members of a mutually recursive function group.

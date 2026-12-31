@@ -48,7 +48,7 @@ Empty curated Go literals have empty Lean models. Updates preserve prior version
 
 A counted fold visits indices in `[0,n)` in order with a `uint` index. A list fold visits the head first and runs in linear time. An early-stop step returns `lean.FoldControl[S]{State: next, Stop: stop}`. The helper returns the stopping step's state and flag, including when it stops on the last visit. Exhaustion returns the final state with a false flag. Empty inputs return the initial state with no step calls.
 
-Pass a directly named, non-generic function. Put extra inputs in an immutable state record. Closures, method values, and stored callbacks are unsupported. The step participates in the same export, contract, and recursion checks as direct calls. A modeled function can call several folds, and a named step can call another fold. A step of `FoldList` or `FoldListUntil` can also call back into the function that folds, see [Traverse recursive types](#traverse-recursive-types).
+Pass a directly named, non-generic function. Put extra inputs in an immutable state record. Closures, method values, and stored callbacks are unsupported. The step participates in the same export and recursion checks as direct calls. A modeled function can call several folds, and a named step can call another fold. A step of `FoldList` or `FoldListUntil` can also call back into the function that folds, see [Traverse recursive types](#traverse-recursive-types).
 
 For arrays and byte arrays, fold over `Size()` and read with `Get(index)`. For a bounded state machine, use `FoldNUntil` with explicit fuel. Extract a pure step from an ordinary Go driver, move reassigned locals into its result state, and call the modeled fold driver from the runtime entry point. Keep I/O and raw representation conversions at the boundary.
 
@@ -75,10 +75,26 @@ Use directives in function or package doc comments with the exact `//golean:` pr
 | `//golean:export` | Make the package modeled and permit concrete calls to the annotated function or method from other packages. |
 | `//golean:verify name : proposition` | Declare a Lean proposition with a name unique within the package. On a function, method, or package, make the package modeled. Continue it on consecutive `//golean:verify+` lines. |
 | `//golean:verify:import Lean.Module` | In a package doc comment, import a Lean module into the generated model and law file. Use one dot-separated module name per directive. |
-| `//golean:assume name : proposition` | Declare an explicit law about a function with a modeled signature. Refer to the operation by its unqualified Go name. Continue it with `//golean:assume+`. |
-| `//golean:abstract alias.Function` | In a verified root, replace an explicitly named direct call with a contract parameter. Use the Go import alias or an unqualified local function name. |
+| `//golean:opaque` | Give Lean the type of a function but hide its body, which can then use any Go. Also permits calls from other packages. |
+| `//golean:assume name : proposition` | State a law about an opaque function, using its unqualified Go name. Continue it with `//golean:assume+`. |
 
-An abstract root takes the generated contracts before its ordinary arguments. In its laws, use `dependency0`, `dependency1`, and so on in directive order. Its checked claims are conditional on the runtime callees satisfying those laws. Keep the assumption narrow and state independently what runtime behavior warrants it. Signature types use the same checks and automatic Lean imports as concrete exports. Use `//golean:verify:import` for Lean modules referenced only in proposition text. See [assumed_worker](../../../examples/proven/assumed_worker/assumed_worker.go).
+Use an opaque function for Go outside the subset, such as `strconv`, loops, maps, or I/O. Its signature must still be modelable. Functions, variables, and types that only opaque functions use are not modeled and need no directive. `opaque` can't be combined with `export`, `verify`, or `termination:by`. Modeled functions and fold steps can call it at any depth.
+
+```go
+//golean:opaque
+//golean:assume preservesInput : ∀ x : Int64, Mirror x = x
+func Mirror(x int64) int64 { /* any Go */ }
+```
+
+An assumed law becomes a proposition in `GoLean.«<import path>».Assumptions`, not an axiom. A law that needs it names it as a condition:
+
+```go
+//golean:verify matchesInput : GoLean.«example.com/project/worker».Assumptions.preservesInput →
+//golean:verify+   ∀ x : Int64, MatchesInput x = true
+func MatchesInput(x int64) bool { return worker.Mirror(x) == x }
+```
+
+Nothing checks that the Go function satisfies its assumed laws. Keep them narrow, and state separately why the runtime behavior meets them. Use `//golean:verify:import` for Lean modules referenced only in proposition text. See [assumed_worker](../../../examples/proven/assumed_worker/assumed_worker.go).
 
 Concrete cross-package calls use the dependency's generated model. Export each called function and import the dependency's verification module from a handwritten proof to reuse its `Checked` theorems. See [clamp_import](../../../examples/proven/clamp_import/clamp_import_proofs.lean).
 

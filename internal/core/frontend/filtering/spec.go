@@ -146,7 +146,7 @@ func Spec() *gosetta.LowerSpec {
 		fromTypeSpec.Call(model.LowerDeclareType, fromTypeSpec.Child[model.Fragment](lg.TypeSpec.UseName)),
 		fromBadDecl.Compute(model.LowerRejectBadDecl),
 		fromGenDecl.Call(model.LowerGroup, fromGenDecl.Child[lean.List[model.Fragment]](lg.GenDecl.UseSpecs)),
-		fromFuncDecl.Call(model.LowerFunction, fromFuncDecl.Field(lg.FuncDecl.UseSpan), fromFuncDecl.Field(lg.FuncDecl.UseObject), fromFuncDecl.Child[model.TypeFragment](lg.FuncDecl.UseType), fromFuncDecl.Field(lg.FuncDecl.UseHasReceiver), fromFuncDecl.Child[lean.List[model.TypeFragment]](lg.FuncDecl.UseContractTypes), fromFuncDecl.WithContext(fromFuncDecl.Child[model.Fragment](lg.FuncDecl.UseBody), model.InFunction)),
+		fromFuncDecl.Call(model.LowerFunction, fromFuncDecl.Field(lg.FuncDecl.UseSpan), fromFuncDecl.Field(lg.FuncDecl.UseObject), fromFuncDecl.Child[model.TypeFragment](lg.FuncDecl.UseType), fromFuncDecl.Field(lg.FuncDecl.UseHasReceiver), fromFuncDecl.WithContext(fromFuncDecl.Child[model.Fragment](lg.FuncDecl.UseBody), model.InFunction)),
 		fromFile.Call(model.LowerGroup, fromFile.Child[lean.List[model.Fragment]](lg.File.UseDecls)),
 		fromDirective.Compute(model.LowerSkipDirective),
 		fromUnsupportedSyntax.Compute(model.LowerRejectUnsupportedSyntax),

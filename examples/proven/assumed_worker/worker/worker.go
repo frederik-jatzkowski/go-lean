@@ -1,5 +1,6 @@
 package worker
 
+//golean:opaque
 //golean:assume preservesInput : ∀ x : Int64,
 //golean:assume+ Mirror x = x
 //golean:assume preservesZero : Mirror 0 = 0

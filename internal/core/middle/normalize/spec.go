@@ -17,11 +17,9 @@ func Spec() *gosetta.LowerSpec {
 	fromText := f.For[fg.Text]()
 	fromSymbol := f.For[fg.Symbol]()
 	fromVariantRef := f.For[fg.VariantRef]()
-	fromFoldStep := f.For[fg.FoldStep]()
 	fromVariant := f.For[fg.Variant]()
 	fromField := f.For[fg.Field]()
 	fromProposition := f.For[fg.Proposition]()
-	fromContract := f.For[fg.Contract]()
 	fromDiscard := f.For[fg.Discard]()
 	fromLocalBinder := f.For[fg.LocalBinder]()
 	fromParameter := f.For[fg.Parameter]()
@@ -32,6 +30,7 @@ func Spec() *gosetta.LowerSpec {
 	fromEnum := f.For[fg.Enum]()
 	fromConstant := f.For[fg.Constant]()
 	fromFunction := f.For[fg.Function]()
+	fromOpaqueFunction := f.For[fg.OpaqueFunction]()
 	fromValueMethod := f.For[fg.ValueMethod]()
 	fromBoolType := f.For[fg.BoolType]()
 	fromStringType := f.For[fg.StringType]()
@@ -75,7 +74,6 @@ func Spec() *gosetta.LowerSpec {
 	fromConstructVariant := f.For[fg.ConstructVariant]()
 	fromCallFunction := f.For[fg.CallFunction]()
 	fromCallMethod := f.For[fg.CallMethod]()
-	fromCallContract := f.For[fg.CallContract]()
 	fromAdd := f.For[fg.Add]()
 	fromSubtract := f.For[fg.Subtract]()
 	fromEqual := f.For[fg.Equal]()
@@ -136,11 +134,9 @@ func Spec() *gosetta.LowerSpec {
 		fromText.Compute(model.Text),
 		fromSymbol.Compute(model.Symbol),
 		fromVariantRef.Build(cg.MakeVariantRef, fromVariantRef.Child[cg.Symbol](fg.VariantRef.UseEnum), fromVariantRef.Field(fg.VariantRef.UseName)),
-		fromFoldStep.Build(cg.MakeFoldStep, fromFoldStep.Child[cg.Symbol](fg.FoldStep.UseCallee), fromFoldStep.Field(fg.FoldStep.UseAbstract)),
 		fromVariant.Build(cg.MakeVariant, fromVariant.Field(fg.Variant.UseName), fromVariant.Child[cg.Type](fg.Variant.UsePayload)),
 		fromField.Build(cg.MakeField, fromField.Field(fg.Field.UseName), fromField.Child[cg.Type](fg.Field.UseType)),
 		fromProposition.Compute(model.Proposition),
-		fromContract.Build(cg.MakeContract, fromContract.Child[cg.Symbol](fg.Contract.UseCallee), fromContract.Child[lean.List[cg.Type]](fg.Contract.UseParameters), fromContract.Child[cg.Type](fg.Contract.UseResult), fromContract.Child[lean.List[cg.Proposition]](fg.Contract.UseAssumptions)),
 		fromDiscard.Compute(model.Discard),
 		fromLocalBinder.Build(cg.MakeLocalBinder, fromLocalBinder.Field(fg.LocalBinder.UseID), fromLocalBinder.Field(fg.LocalBinder.UseName)),
 		fromParameter.Build(cg.MakeParameter, fromParameter.Child[cg.Binder](fg.Parameter.UseBinder), fromParameter.Child[cg.Type](fg.Parameter.UseType)),
@@ -150,8 +146,9 @@ func Spec() *gosetta.LowerSpec {
 		fromRecord.Build(cg.MakeRecord, fromRecord.Child[cg.Symbol](fg.Record.UseSymbol), fromRecord.Child[lean.List[cg.Field]](fg.Record.UseFields)),
 		fromEnum.Build(cg.MakeEnum, fromEnum.Child[cg.Symbol](fg.Enum.UseSymbol), fromEnum.Child[lean.List[cg.Variant]](fg.Enum.UseVariants), fromEnum.Child[cg.VariantRef](fg.Enum.UseDefault)),
 		fromConstant.Build(cg.MakeConstant, fromConstant.Child[cg.Symbol](fg.Constant.UseSymbol), fromConstant.Child[cg.ScalarValue](fg.Constant.UseValue), fromConstant.Child[cg.Type](fg.Constant.UseType)),
-		fromFunction.Call(model.Function, fromFunction.Field(fg.Function.UseSpan), fromFunction.Child[cg.Symbol](fg.Function.UseSymbol), fromFunction.Child[lean.List[cg.Parameter]](fg.Function.UseParameters), fromFunction.Child[cg.Type](fg.Function.UseResult), fromFunction.Field(fg.Function.UseExport), fromFunction.Field(fg.Function.UseTermination), fromFunction.Child[lean.List[cg.Contract]](fg.Function.UseContracts), fromFunction.Child[lean.List[cg.Proposition]](fg.Function.UseLaws), fromFunction.Child[lean.List[cg.Term]](fg.Function.UseBody)),
-		fromValueMethod.Call(model.Method, fromValueMethod.Field(fg.ValueMethod.UseSpan), fromValueMethod.Child[cg.Symbol](fg.ValueMethod.UseSymbol), fromValueMethod.Child[cg.Parameter](fg.ValueMethod.UseReceiver), fromValueMethod.Child[lean.List[cg.Parameter]](fg.ValueMethod.UseParameters), fromValueMethod.Child[cg.Type](fg.ValueMethod.UseResult), fromValueMethod.Field(fg.ValueMethod.UseExport), fromValueMethod.Field(fg.ValueMethod.UseTermination), fromValueMethod.Child[lean.List[cg.Contract]](fg.ValueMethod.UseContracts), fromValueMethod.Child[lean.List[cg.Proposition]](fg.ValueMethod.UseLaws), fromValueMethod.Child[lean.List[cg.Term]](fg.ValueMethod.UseBody)),
+		fromFunction.Call(model.Function, fromFunction.Field(fg.Function.UseSpan), fromFunction.Child[cg.Symbol](fg.Function.UseSymbol), fromFunction.Child[lean.List[cg.Parameter]](fg.Function.UseParameters), fromFunction.Child[cg.Type](fg.Function.UseResult), fromFunction.Field(fg.Function.UseExport), fromFunction.Field(fg.Function.UseTermination), fromFunction.Child[lean.List[cg.Proposition]](fg.Function.UseLaws), fromFunction.Child[lean.List[cg.Term]](fg.Function.UseBody)),
+		fromValueMethod.Call(model.Method, fromValueMethod.Field(fg.ValueMethod.UseSpan), fromValueMethod.Child[cg.Symbol](fg.ValueMethod.UseSymbol), fromValueMethod.Child[cg.Parameter](fg.ValueMethod.UseReceiver), fromValueMethod.Child[lean.List[cg.Parameter]](fg.ValueMethod.UseParameters), fromValueMethod.Child[cg.Type](fg.ValueMethod.UseResult), fromValueMethod.Field(fg.ValueMethod.UseExport), fromValueMethod.Field(fg.ValueMethod.UseTermination), fromValueMethod.Child[lean.List[cg.Proposition]](fg.ValueMethod.UseLaws), fromValueMethod.Child[lean.List[cg.Term]](fg.ValueMethod.UseBody)),
+		fromOpaqueFunction.Build(cg.MakeOpaqueFunction, fromOpaqueFunction.Field(fg.OpaqueFunction.UseSpan), fromOpaqueFunction.Child[cg.Symbol](fg.OpaqueFunction.UseSymbol), fromOpaqueFunction.Child[lean.List[cg.Parameter]](fg.OpaqueFunction.UseParameters), fromOpaqueFunction.Child[cg.Type](fg.OpaqueFunction.UseResult), fromOpaqueFunction.Child[lean.List[cg.Proposition]](fg.OpaqueFunction.UseAssumptions)),
 		fromBoolType.Build(cg.MakeBoolType),
 		fromStringType.Build(cg.MakeStringType),
 		fromInt8Type.Build(cg.MakeInt8Type),
@@ -194,7 +191,6 @@ func Spec() *gosetta.LowerSpec {
 		fromConstructVariant.Build(cg.MakeConstructVariant, fromConstructVariant.Child[cg.VariantRef](fg.ConstructVariant.UseVariant), fromConstructVariant.Child[cg.Expr](fg.ConstructVariant.UsePayload)),
 		fromCallFunction.Build(cg.MakeCallFunction, fromCallFunction.Child[cg.Type](fg.CallFunction.UseType), fromCallFunction.Child[cg.Symbol](fg.CallFunction.UseFunction), fromCallFunction.Child[lean.List[cg.Expr]](fg.CallFunction.UseArguments)),
 		fromCallMethod.Call(model.CallMethod, fromCallMethod.Child[cg.Type](fg.CallMethod.UseType), fromCallMethod.Child[cg.Symbol](fg.CallMethod.UseMethod), fromCallMethod.Child[cg.Expr](fg.CallMethod.UseReceiver), fromCallMethod.Child[lean.List[cg.Expr]](fg.CallMethod.UseArguments)),
-		fromCallContract.Build(cg.MakeCallContract, fromCallContract.Child[cg.Type](fg.CallContract.UseType), fromCallContract.Child[cg.Symbol](fg.CallContract.UseCallee), fromCallContract.Child[lean.List[cg.Expr]](fg.CallContract.UseArguments)),
 		fromAdd.Build(cg.MakeAdd, fromAdd.Child[cg.Type](fg.Add.UseType), fromAdd.Child[cg.Expr](fg.Add.UseLeft), fromAdd.Child[cg.Expr](fg.Add.UseRight)),
 		fromSubtract.Build(cg.MakeSubtract, fromSubtract.Child[cg.Type](fg.Subtract.UseType), fromSubtract.Child[cg.Expr](fg.Subtract.UseLeft), fromSubtract.Child[cg.Expr](fg.Subtract.UseRight)),
 		fromEqual.Build(cg.MakeEqual, fromEqual.Child[cg.Expr](fg.Equal.UseLeft), fromEqual.Child[cg.Expr](fg.Equal.UseRight)),
@@ -245,9 +241,9 @@ func Spec() *gosetta.LowerSpec {
 		fromResultValue.Build(cg.MakeResultValue, fromResultValue.Child[cg.Type](fg.ResultValue.UseType), fromResultValue.Child[cg.Expr](fg.ResultValue.UseResult)),
 		fromResultError.Build(cg.MakeResultError, fromResultError.Child[cg.Type](fg.ResultError.UseType), fromResultError.Child[cg.Expr](fg.ResultError.UseResult)),
 		fromMakeFoldControl.Build(cg.MakeMakeFoldControl, fromMakeFoldControl.Child[cg.Type](fg.MakeFoldControl.UseType), fromMakeFoldControl.Child[cg.Expr](fg.MakeFoldControl.UseState), fromMakeFoldControl.Child[cg.Expr](fg.MakeFoldControl.UseStop)),
-		fromFoldN.Build(cg.MakeFoldN, fromFoldN.Child[cg.Type](fg.FoldN.UseType), fromFoldN.Child[cg.Expr](fg.FoldN.UseCount), fromFoldN.Child[cg.Expr](fg.FoldN.UseInitial), fromFoldN.Child[cg.FoldStep](fg.FoldN.UseStep)),
-		fromFoldNUntil.Build(cg.MakeFoldNUntil, fromFoldNUntil.Child[cg.Type](fg.FoldNUntil.UseType), fromFoldNUntil.Child[cg.Expr](fg.FoldNUntil.UseCount), fromFoldNUntil.Child[cg.Expr](fg.FoldNUntil.UseInitial), fromFoldNUntil.Child[cg.FoldStep](fg.FoldNUntil.UseStep)),
-		fromFoldList.Build(cg.MakeFoldList, fromFoldList.Child[cg.Type](fg.FoldList.UseType), fromFoldList.Child[cg.Expr](fg.FoldList.UseItems), fromFoldList.Child[cg.Expr](fg.FoldList.UseInitial), fromFoldList.Child[cg.FoldStep](fg.FoldList.UseStep)),
-		fromFoldListUntil.Build(cg.MakeFoldListUntil, fromFoldListUntil.Child[cg.Type](fg.FoldListUntil.UseType), fromFoldListUntil.Child[cg.Expr](fg.FoldListUntil.UseItems), fromFoldListUntil.Child[cg.Expr](fg.FoldListUntil.UseInitial), fromFoldListUntil.Child[cg.FoldStep](fg.FoldListUntil.UseStep)),
+		fromFoldN.Build(cg.MakeFoldN, fromFoldN.Child[cg.Type](fg.FoldN.UseType), fromFoldN.Child[cg.Expr](fg.FoldN.UseCount), fromFoldN.Child[cg.Expr](fg.FoldN.UseInitial), fromFoldN.Child[cg.Symbol](fg.FoldN.UseStep)),
+		fromFoldNUntil.Build(cg.MakeFoldNUntil, fromFoldNUntil.Child[cg.Type](fg.FoldNUntil.UseType), fromFoldNUntil.Child[cg.Expr](fg.FoldNUntil.UseCount), fromFoldNUntil.Child[cg.Expr](fg.FoldNUntil.UseInitial), fromFoldNUntil.Child[cg.Symbol](fg.FoldNUntil.UseStep)),
+		fromFoldList.Build(cg.MakeFoldList, fromFoldList.Child[cg.Type](fg.FoldList.UseType), fromFoldList.Child[cg.Expr](fg.FoldList.UseItems), fromFoldList.Child[cg.Expr](fg.FoldList.UseInitial), fromFoldList.Child[cg.Symbol](fg.FoldList.UseStep)),
+		fromFoldListUntil.Build(cg.MakeFoldListUntil, fromFoldListUntil.Child[cg.Type](fg.FoldListUntil.UseType), fromFoldListUntil.Child[cg.Expr](fg.FoldListUntil.UseItems), fromFoldListUntil.Child[cg.Expr](fg.FoldListUntil.UseInitial), fromFoldListUntil.Child[cg.Symbol](fg.FoldListUntil.UseStep)),
 	)
 }

@@ -29,13 +29,22 @@ func Package(_ Context, path string, name string, width int, files lean.List[Nod
 	return lean.Ok[tg.Package, build.Diagnostics](tg.MakePackage(path, name, width, lean.FoldList(lean.FoldList(modelImports, lean.List[lg.Text]{}, reverseText), lean.List[tg.Text]{}, convertText), leanImports, declarations, laws(propositions)))
 }
 
-func Function(c Context, span lean.Option[build.SourceSpan], id uint, signature TypePart, receiver bool, signatures lean.List[TypePart], body Node) lean.Result[Node, build.Diagnostics] {
+func Function(c Context, span lean.Option[build.SourceSpan], id uint, signature TypePart, receiver bool, body Node) lean.Result[Node, build.Diagnostics] {
 	f := object(c, id).Function
-	contracts := functionContracts(c, f.Abstract, signatures)
-	if receiver {
-		return accepted(declaration(tg.MakeValueMethod(span, methodSymbol(c, id), signature.Receiver, signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, contracts, laws(f.Laws))))
+	if f.Opaque {
+		return accepted(opaqueFunction(c, span, id, signature, receiver, laws(f.Assumptions)))
 	}
-	return accepted(declaration(tg.MakeFunction(span, symbol(c, id), signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, contracts, laws(f.Laws))))
+	if receiver {
+		return accepted(declaration(tg.MakeValueMethod(span, methodSymbol(c, id), signature.Receiver, signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, laws(f.Laws))))
+	}
+	return accepted(declaration(tg.MakeFunction(span, symbol(c, id), signature.Parameters, signature.Result, body.Stmts, f.Export, f.Termination, laws(f.Laws))))
+}
+
+func opaqueFunction(c Context, span lean.Option[build.SourceSpan], id uint, signature TypePart, receiver bool, assumptions lean.List[tg.Proposition]) Node {
+	if receiver {
+		return declaration(tg.MakeOpaqueFunction(span, methodSymbol(c, id), lean.Cons(signature.Receiver, signature.Parameters), signature.Result, assumptions))
+	}
+	return declaration(tg.MakeOpaqueFunction(span, symbol(c, id), signature.Parameters, signature.Result, assumptions))
 }
 
 type variantsState struct {

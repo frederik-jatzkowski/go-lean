@@ -21,18 +21,14 @@ func (c *context) reference(s cg.Symbol) lm.Term {
 	return qualified(s)
 }
 
-func (c *context) fold(name string, step cg.FoldStep, input lm.Term, initial cg.Expr, counted bool) lm.Term {
-	if c.group[step.Callee] && !counted {
-		return c.memberFold(name, step.Callee, input, initial)
+func (c *context) fold(name string, step cg.Symbol, input lm.Term, initial cg.Expr, counted bool) lm.Term {
+	if c.group[step] && !counted {
+		return c.memberFold(name, step, input, initial)
 	}
 	c.folds[name] = true
-	fn := c.reference(step.Callee)
-	if step.Abstract {
-		fn = project(ident("dependency:"+step.Callee.Package+"."+step.Callee.Name), "operation")
-	}
 	nameRef := namespace(c.pkg.Path, part("fold"), literal(name))
 	nameRef.Root = true
-	args := []lm.Term{fn, input}
+	args := []lm.Term{c.reference(step), input}
 	if counted {
 		args = append(args, number(0))
 	}
@@ -106,8 +102,6 @@ func (c *context) expr(e cg.Expr) lm.Term {
 		return app(qualified(v.Variant.Enum, part(v.Variant.Name)), c.expr(v.Payload))
 	case cg.CallFunction:
 		return app(c.reference(v.Function), c.exprs(v.Arguments)...)
-	case cg.CallContract:
-		return app(project(ident("dependency:"+v.Callee.Package+"."+v.Callee.Name), "operation"), c.exprs(v.Arguments)...)
 	case cg.Add:
 		op := "+"
 		if _, ok := c.underlying(v.Type).Case().(cg.StringType); ok {
@@ -257,8 +251,6 @@ func exprType(x cg.Expr) cg.Type {
 	case cg.RecordLiteral:
 		return v.Type
 	case cg.CallFunction:
-		return v.Type
-	case cg.CallContract:
 		return v.Type
 	case cg.Add:
 		return v.Type

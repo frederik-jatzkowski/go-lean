@@ -21,6 +21,8 @@ func symbol(d cg.Declaration) cg.Symbol {
 		return v.Symbol
 	case cg.Function:
 		return v.Symbol
+	case cg.OpaqueFunction:
+		return v.Symbol
 	}
 	panic("unknown declaration")
 }
@@ -46,13 +48,12 @@ func references(d cg.Declaration, visit func(cg.Symbol)) {
 		for _, p := range list(v.Parameters) {
 			typeReferences(p.Type, visit)
 		}
-		for _, contract := range list(v.Contracts) {
-			typeReferences(contract.Result, visit)
-			for _, p := range list(contract.Parameters) {
-				typeReferences(p, visit)
-			}
-		}
 		termReferences(v.UseBody(), visit)
+	case cg.OpaqueFunction:
+		typeReferences(v.Result, visit)
+		for _, p := range list(v.Parameters) {
+			typeReferences(p.Type, visit)
+		}
 	}
 }
 
@@ -255,11 +256,6 @@ func exprReferences(x cg.Expr, visit func(cg.Symbol)) {
 		for _, item := range list(v.Arguments) {
 			exprReferences(item, visit)
 		}
-	case cg.CallContract:
-		typeReferences(v.Type, visit)
-		for _, item := range list(v.Arguments) {
-			exprReferences(item, visit)
-		}
 	case cg.Add:
 		typeReferences(v.Type, visit)
 		exprReferences(v.UseLeft(), visit)
@@ -430,29 +426,21 @@ func exprReferences(x cg.Expr, visit func(cg.Symbol)) {
 		typeReferences(v.Type, visit)
 		exprReferences(v.UseCount(), visit)
 		exprReferences(v.UseInitial(), visit)
-		if !v.Step.Abstract {
-			visit(v.Step.Callee)
-		}
+		visit(v.Step)
 	case cg.FoldNUntil:
 		typeReferences(v.Type, visit)
 		exprReferences(v.UseCount(), visit)
 		exprReferences(v.UseInitial(), visit)
-		if !v.Step.Abstract {
-			visit(v.Step.Callee)
-		}
+		visit(v.Step)
 	case cg.FoldList:
 		typeReferences(v.Type, visit)
 		exprReferences(v.UseItems(), visit)
 		exprReferences(v.UseInitial(), visit)
-		if !v.Step.Abstract {
-			visit(v.Step.Callee)
-		}
+		visit(v.Step)
 	case cg.FoldListUntil:
 		typeReferences(v.Type, visit)
 		exprReferences(v.UseItems(), visit)
 		exprReferences(v.UseInitial(), visit)
-		if !v.Step.Abstract {
-			visit(v.Step.Callee)
-		}
+		visit(v.Step)
 	}
 }

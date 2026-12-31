@@ -10,5 +10,5 @@ import (
 
 func Spec() *gosetta.ValidationSpec {
 	f := gosetta.Passes().ValidationFactory(loadedgo.WholeProgramSpec())
-	return f.CollectingPass(f.Check(model.Check)).Abstract()
+	return f.CollectingPass(f.Check(model.Check))
 }

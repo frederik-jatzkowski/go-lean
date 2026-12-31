@@ -192,6 +192,7 @@ func MakeObject(arg0 uint, arg1 string, arg2 bool, arg3 string, arg4 string, arg
 type FunctionMetadata struct {
 	HasBody      bool
 	Export       bool
+	Opaque       bool
 	Selected     bool
 	Position     string
 	Termination  string
@@ -199,7 +200,6 @@ type FunctionMetadata struct {
 	Laws         lean.List[Proposition]
 	Assumptions  lean.List[Proposition]
 	LawPositions lean.List[Text]
-	Abstract     lean.List[AbstractCallee]
 }
 
 //golean:export
@@ -207,6 +207,9 @@ func (node FunctionMetadata) UseHasBody() bool { return node.HasBody }
 
 //golean:export
 func (node FunctionMetadata) UseExport() bool { return node.Export }
+
+//golean:export
+func (node FunctionMetadata) UseOpaque() bool { return node.Opaque }
 
 //golean:export
 func (node FunctionMetadata) UseSelected() bool { return node.Selected }
@@ -230,11 +233,8 @@ func (node FunctionMetadata) UseAssumptions() lean.List[Proposition] { return no
 func (node FunctionMetadata) UseLawPositions() lean.List[Text] { return node.LawPositions }
 
 //golean:export
-func (node FunctionMetadata) UseAbstract() lean.List[AbstractCallee] { return node.Abstract }
-
-//golean:export
-func MakeFunctionMetadata(arg0 bool, arg1 bool, arg2 bool, arg3 string, arg4 string, arg5 string, arg6 lean.List[Proposition], arg7 lean.List[Proposition], arg8 lean.List[Text], arg9 lean.List[AbstractCallee]) FunctionMetadata {
-	return FunctionMetadata{HasBody: arg0, Export: arg1, Selected: arg2, Position: arg3, Termination: arg4, Issue: arg5, Laws: arg6, Assumptions: arg7, LawPositions: arg8, Abstract: arg9}
+func MakeFunctionMetadata(arg0 bool, arg1 bool, arg2 bool, arg3 bool, arg4 string, arg5 string, arg6 string, arg7 lean.List[Proposition], arg8 lean.List[Proposition], arg9 lean.List[Text]) FunctionMetadata {
+	return FunctionMetadata{HasBody: arg0, Export: arg1, Opaque: arg2, Selected: arg3, Position: arg4, Termination: arg5, Issue: arg6, Laws: arg7, Assumptions: arg8, LawPositions: arg9}
 }
 
 type Proposition struct {
@@ -251,22 +251,6 @@ func (node Proposition) UseLean() string { return node.Lean }
 //golean:export
 func MakeProposition(arg0 string, arg1 string) Proposition {
 	return Proposition{Name: arg0, Lean: arg1}
-}
-
-type AbstractCallee struct {
-	Name   string
-	Object uint
-}
-
-//golean:export
-func (node AbstractCallee) UseName() string { return node.Name }
-
-//golean:export
-func (node AbstractCallee) UseObject() uint { return node.Object }
-
-//golean:export
-func MakeAbstractCallee(arg0 string, arg1 uint) AbstractCallee {
-	return AbstractCallee{Name: arg0, Object: arg1}
 }
 
 type Constant struct {
@@ -2179,7 +2163,6 @@ type FuncDecl struct {
 	TypeSyntax    Node
 	Body          Node
 	Type          GoType
-	ContractTypes lean.List[GoType]
 	Object        uint
 	Generic       bool
 	Variadic      bool
@@ -2212,9 +2195,6 @@ func (node FuncDecl) UseBody() Node { return node.Body }
 func (node FuncDecl) UseType() GoType { return node.Type }
 
 //golean:export
-func (node FuncDecl) UseContractTypes() lean.List[GoType] { return node.ContractTypes }
-
-//golean:export
 func (node FuncDecl) UseObject() uint { return node.Object }
 
 //golean:export
@@ -2239,8 +2219,8 @@ func (node FuncDecl) UseResultCount() uint { return node.ResultCount }
 func (node FuncDecl) UseNamedResult() bool { return node.NamedResult }
 
 //golean:export
-func MakeFuncDecl(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 lean.List[GoType], arg8 uint, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 bool, arg14 uint, arg15 bool) Node {
-	return NewNodeFuncDecl(FuncDecl{Span: arg0, Doc: arg1, Recv: arg2, Name: arg3, TypeSyntax: arg4, Body: arg5, Type: arg6, ContractTypes: arg7, Object: arg8, Generic: arg9, Variadic: arg10, HasBody: arg11, HasReceiver: arg12, ValueReceiver: arg13, ResultCount: arg14, NamedResult: arg15})
+func MakeFuncDecl(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 uint, arg8 bool, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 uint, arg14 bool) Node {
+	return NewNodeFuncDecl(FuncDecl{Span: arg0, Doc: arg1, Recv: arg2, Name: arg3, TypeSyntax: arg4, Body: arg5, Type: arg6, Object: arg7, Generic: arg8, Variadic: arg9, HasBody: arg10, HasReceiver: arg11, ValueReceiver: arg12, ResultCount: arg13, NamedResult: arg14})
 }
 
 type File struct {

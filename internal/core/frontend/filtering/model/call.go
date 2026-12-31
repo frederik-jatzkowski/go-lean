@@ -54,12 +54,6 @@ func resolvedObject(value lg.GoType) uint {
 	return 0
 }
 
-type AbstractLookup struct{ ID uint }
-
-func findContract(dep lg.AbstractCallee, state AbstractLookup) lean.FoldControl[AbstractLookup] {
-	return lean.FoldControl[AbstractLookup]{State: state, Stop: dep.Object == state.ID}
-}
-
 func gatherMethodArg(n Node, state MethodArgs) MethodArgs {
 	if !state.HaveReceiver {
 		return MethodArgs{HaveReceiver: true, Receiver: n.Expr, Arguments: lean.List[Node]{}}
@@ -100,9 +94,6 @@ func Call(c Context, t TypePart, constant lg.Constant, target Node, nodes lean.L
 		return accepted(expression(tg.MakeCallMethod(t.Value, methodSymbol(c, target.Object), args.Receiver, values)))
 	}
 	callee := symbol(c, target.Object)
-	if lean.FoldListUntil(object(c, c.Function).Function.Abstract, AbstractLookup{ID: target.Object}, findContract).Stop {
-		return accepted(expression(tg.MakeCallContract(t.Value, callee, expressions(nodes))))
-	}
 	return accepted(expression(tg.MakeCallFunction(t.Value, callee, expressions(nodes))))
 }
 
@@ -110,9 +101,7 @@ func primitive(c Context, t tg.Type, name string, receiver string, base tg.Expr,
 	args := lean.FoldList(nodes, lean.Array[Node]{}, nodeStep)
 	x := args.Get(0).UnwrapOr(Empty()).Expr
 	y := args.Get(1).UnwrapOr(Empty()).Expr
-	stepID := args.Get(2).UnwrapOr(Empty()).Object
-	abstract := lean.FoldListUntil(object(c, c.Function).Function.Abstract, AbstractLookup{ID: stepID}, findContract).Stop
-	step := tg.MakeFoldStep(symbol(c, stepID), abstract)
+	step := symbol(c, args.Get(2).UnwrapOr(Empty()).Object)
 	if name == "FoldN" {
 		return accepted(expression(tg.MakeFoldN(t, x, y, step)))
 	}

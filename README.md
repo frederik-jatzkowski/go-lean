@@ -33,7 +33,7 @@ Follow the [quickstart](docs/quickstart.md) to declare a law, generate Lean, wri
 | [Grid game](examples/proven/grid_game/README.md) | Finite step checks and induction over arbitrary move histories |
 | [Nine Men’s Morris](examples/proven/nine_mens_morris/README.md) | Value methods, board scans, and agreement with game rules |
 | [Clamp with an imported package](examples/proven/clamp_import/README.md) | Concrete cross-package translation and theorem reuse |
-| [Assumed worker](examples/proven/assumed_worker/README.md) | Abstract calls and proofs conditional on a dependency contract |
+| [Assumed worker](examples/proven/assumed_worker/README.md) | An opaque function and a proof conditional on an assumed law |
 
 ## Documentation
 

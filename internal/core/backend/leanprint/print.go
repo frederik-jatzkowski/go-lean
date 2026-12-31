@@ -129,8 +129,6 @@ func term(t lm.Term) string {
 			return term(v.UseResult())
 		}
 		return "(" + params + " → " + term(v.UseResult()) + ")"
-	case lm.Forall:
-		return "(∀ " + terms(v.Parameters, " ") + ", " + term(v.UseBody()) + ")"
 	case lm.Lambda:
 		return "(fun " + terms(v.Parameters, " ") + " => " + term(v.UseBody()) + ")"
 	case lm.Projection:
@@ -186,6 +184,10 @@ func (p printer) command(out *strings.Builder, command lm.Command) {
 		_, absent := v.Termination.Case().(lm.Absent)
 		definitionOptions(out, !absent)
 		definition(out, v)
+	case lm.Opaque:
+		fmt.Fprintln(out)
+		definitionOptions(out, false)
+		fmt.Fprintf(out, "opaque %s%s : %s :=\n  %s\n", name(v.Name), parameters(v.Parameters), term(v.Type), term(v.Value))
 	case lm.Theorem:
 		fmt.Fprintf(out, "\ntheorem %s%s : %s := %s\n", name(v.Name), parameters(v.Parameters), term(v.Type), term(v.Proof))
 	case lm.SimpTheorem:

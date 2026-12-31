@@ -57,6 +57,10 @@ func NewDeclarationValueMethod(value ValueMethod) Declaration {
 	return Declaration{payload: value}
 }
 
+func NewDeclarationOpaqueFunction(value OpaqueFunction) Declaration {
+	return Declaration{payload: value}
+}
+
 func (value Declaration) Case() interface{} {
 	var empty interface{}
 	if value.payload == empty {
@@ -278,10 +282,6 @@ func NewExprCallFunction(value CallFunction) Expr {
 }
 
 func NewExprCallMethod(value CallMethod) Expr {
-	return Expr{payload: value}
-}
-
-func NewExprCallContract(value CallContract) Expr {
 	return Expr{payload: value}
 }
 

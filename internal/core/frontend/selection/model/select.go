@@ -12,8 +12,10 @@ import (
 
 type Context struct{}
 
+//golean:export
 func Initialize(lg.Program) Context { return Context{} }
 
+//golean:opaque
 func Select(_ Context, input lg.Program) lean.Result[lg.Program, build.Diagnostics] {
 	available := map[string]lg.Package{}
 	selected := map[string]lg.Package{}
@@ -63,7 +65,7 @@ func Select(_ Context, input lg.Program) lean.Result[lg.Program, build.Diagnosti
 			}
 			files = append(files, node)
 		}
-		pkg.Files = sf.List(files)
+		pkg.Files = sf.List(hideOpaque(files, objects))
 		pkg.ModelImports = sf.List(imports[pkg.Path])
 		packages = append(packages, pkg)
 	}
@@ -104,12 +106,6 @@ func prepare(file lg.File, objects map[uint]lg.Object) lg.File {
 			if file.Generated {
 				continue
 			}
-			var signatures []lg.GoType
-			for _, target := range sf.Items(objects[d.Object].Function.Abstract) {
-				signatures = append(signatures, objects[target.Object].Type)
-			}
-			d.ContractTypes = sf.List(signatures)
-			node = lg.NewNodeFuncDecl(d)
 		case lg.GenDecl:
 			var specs []lg.Node
 			for _, spec := range sf.Items(d.Specs) {

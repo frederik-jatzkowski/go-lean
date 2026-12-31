@@ -1,6 +1,8 @@
 package dependencycheckmodel
 
 import (
+	"strings"
+
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
 	sf "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/sourcefacts"
@@ -22,6 +24,7 @@ func (c *checker) reject(code, message string, span lean.Option[build.SourceSpan
 	c.failures = append(c.failures, build.NewDiagnostic("dependencycheck", code, message, span))
 }
 
+//golean:opaque
 func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 	c := checker{index: sf.New(program), calls: map[uint][]call{}}
 	var functions, types []uint
@@ -76,9 +79,6 @@ func (c *checker) typesIn(declaration lg.Node, pkg lg.Package) {
 		} else {
 			c.index.TypeRefs(object.Type, check)
 		}
-		for _, dep := range sf.Items(object.Function.Abstract) {
-			c.index.TypeRefs(c.index.Objects[dep.Object].Type, check)
-		}
 	}
 	if function, ok := declaration.Case().(lg.FuncDecl); ok {
 		sf.Walk(function.Body, func(node lg.Node) bool {
@@ -89,33 +89,26 @@ func (c *checker) typesIn(declaration lg.Node, pkg lg.Package) {
 }
 
 func (c *checker) function(d lg.FuncDecl, pkg lg.Package) {
-	caller := c.index.Objects[d.Object]
-	abstract := sf.Abstract(caller)
-	for _, ref := range sf.Items(caller.Function.Abstract) {
-		target := c.index.Objects[ref.Object]
-		if target.Function.Assumptions.IsEmpty() {
-			c.reject("contract_assumption", "missing assumptions for "+ref.Name, d.Span)
-		}
-	}
 	sf.Walk(d.Body, func(node lg.Node) bool {
 		n, ok := node.Case().(lg.CallExpr)
 		if !ok {
 			return true
 		}
 		id := c.index.ConcreteCallTarget(n)
-		if id == 0 || abstract[id] {
+		if id == 0 {
 			return true
 		}
 		target := c.index.Objects[id]
-		if !target.Function.Abstract.IsEmpty() {
-			c.reject("caller_local_contract", "a function with abstract dependencies cannot be called directly", n.Span)
-		}
 		if target.Package != pkg.Path {
 			other, exists := c.index.Packages[target.Package]
+			unmarked := !target.Function.Export && !target.Function.Opaque
+			if exists && pkg.Module != "" && pkg.Module == other.Module && unmarked ||
+				!exists && pkg.Module != "" && strings.HasPrefix(target.Package+"/", pkg.Module+"/") {
+				c.reject("unexported_call", "dependency is not exported for modeling: "+target.FullName+"; mark it with golean:export or golean:opaque", n.Span)
+				return true
+			}
 			if !exists || pkg.Module == "" || pkg.Module != other.Module {
 				c.reject("external_dependency", "unsupported external dependency "+target.FullName, n.Span)
-			} else if !target.Function.Export {
-				c.reject("unexported_call", "dependency is not exported for modeling: "+target.FullName, n.Span)
 			}
 		}
 		if _, exists := c.index.Declarations[id]; !exists {
@@ -159,11 +152,8 @@ func (c *checker) checkRecursion(id uint, group map[uint]bool) {
 			c.reject("missing_termination", "recursive call requires a termination directive", edge.span)
 		}
 	}
-	declaration := c.index.Declarations[id]
-	if recursive && !function.Abstract.IsEmpty() {
-		c.reject("recursive_contract_root", "recursive functions cannot declare abstract dependencies", sf.Span(declaration))
-	} else if !recursive && function.Termination != "" {
-		c.reject("unused_termination", "termination directive requires a recursive call", sf.Span(declaration))
+	if !recursive && function.Termination != "" {
+		c.reject("unused_termination", "termination directive requires a recursive call", sf.Span(c.index.Declarations[id]))
 	}
 }
 

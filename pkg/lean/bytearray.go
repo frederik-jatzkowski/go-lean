@@ -1,7 +1,5 @@
 package lean
 
-import "slices"
-
 // ByteArray models Lean's ByteArray. The zero value is empty.
 type ByteArray struct {
 	array Array[byte]
@@ -9,7 +7,7 @@ type ByteArray struct {
 
 // ByteArrayFromBytes copies bytes into a ByteArray at a Go boundary.
 func ByteArrayFromBytes(bytes []byte) ByteArray {
-	return ByteArray{array: Array[byte]{items: slices.Clone(bytes)}}
+	return ByteArray{array: ArrayFromSlice(bytes)}
 }
 
 // Get returns the byte at index, or None if index is out of bounds.
@@ -34,12 +32,17 @@ func (a ByteArray) Size() uint {
 
 // Extract returns bytes in [start, end), with end clamped to Size.
 // The result is empty if start is at or beyond the clamped end.
+// It copies the bytes, so the time depends on the length of the result.
 func (a ByteArray) Extract(start, end uint) ByteArray {
 	end = min(end, a.Size())
 	if start >= end {
 		return ByteArray{}
 	}
-	return ByteArray{array: Array[byte]{items: a.array.items[start:end]}}
+	bytes := make([]byte, 0, end-start)
+	for index := start; index < end; index++ {
+		bytes = append(bytes, a.Get(index).Get())
+	}
+	return ByteArrayFromBytes(bytes)
 }
 
 // ToBytes copies the bytes at the Go boundary.

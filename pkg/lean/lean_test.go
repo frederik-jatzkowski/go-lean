@@ -93,9 +93,9 @@ func TestOrderedCollections(t *testing.T) {
 	m := empty.Insert(2, "two").Insert(-1, "").Insert(1, "one").Insert(3, "three")
 	check(t, empty.Contains(2), false)
 	check(t, m.Find(-1), Some(""))
-	for i, want := range []key{-1, 1, 2, 3} {
-		check(t, m.entries[i].key, want)
-	}
+	var keys []key
+	m.root.each(func(key key, _ string) { keys = append(keys, key) })
+	check(t, slices.Equal(keys, []key{-1, 1, 2, 3}), true)
 	replaced := m.Insert(2, "new")
 	erased := replaced.Erase(1).Erase(99)
 	check(t, m.Find(2), Some("two"))
@@ -103,12 +103,12 @@ func TestOrderedCollections(t *testing.T) {
 	check(t, replaced.Contains(1), true)
 	check(t, erased.Find(1), None[string]())
 	check(t, erased.Find(3), Some("three"))
-	check(t, len(erased.entries), 3)
+	check(t, len(erased.ToMap()), 3)
 
 	var emptySet OrderedSet[string]
 	s := emptySet.Insert("b").Insert("a").Insert("b")
 	check(t, emptySet.Contains("b"), false)
-	check(t, len(s.keys.entries), 2)
+	check(t, len(s.ToSlice()), 2)
 	removed := s.Erase("b").Erase("absent")
 	check(t, s.Contains("b"), true)
 	check(t, removed.Contains("b"), false)

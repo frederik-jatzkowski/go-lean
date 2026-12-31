@@ -122,11 +122,8 @@ func generatePackage(pkg *packages.Package, write bool) error {
 	}
 	paths := append([]string(nil), pkg.GoFiles...)
 	sort.Strings(paths)
-	var specs []Spec
-	names := make(map[string]bool)
-	defined := make(map[string]bool)
 	fset := token.NewFileSet()
-	output := filepath.Join(filepath.Dir(paths[0]), File)
+	var files []*ast.File
 	for _, path := range paths {
 		if filepath.Base(path) == File {
 			continue
@@ -135,9 +132,56 @@ func generatePackage(pkg *packages.Package, write bool) error {
 		if err != nil {
 			return err
 		}
+		files = append(files, file)
+	}
+	data, err := Generate(fset, files)
+	if err != nil {
+		return err
+	}
+	output := filepath.Join(filepath.Dir(paths[0]), File)
+	old, err := os.ReadFile(output)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if data == nil {
+		if !Owns(old) {
+			return nil
+		}
+		if !write {
+			return Stale(output)
+		}
+		return os.Remove(output)
+	}
+	if old != nil && !Owns(old) {
+		return fmt.Errorf("%s is reserved for go-lean generated code in this package", output)
+	}
+	if Matches(old, data) {
+		return nil
+	}
+	if !write {
+		return Stale(output)
+	}
+	return genfile.WriteChanged(output, string(data))
+}
+
+// Generate renders the enums that the files of one package declare. It returns
+// nil if there are none. An existing generated enum file is ignored.
+func Generate(fset *token.FileSet, files []*ast.File) ([]byte, error) {
+	var specs []Spec
+	var output, pkg string
+	names := make(map[string]bool)
+	defined := make(map[string]bool)
+	for _, file := range files {
+		path := fset.PositionFor(file.Package, false).Filename
+		if filepath.Base(path) == File {
+			continue
+		}
+		if output == "" {
+			output, pkg = filepath.Join(filepath.Dir(path), File), file.Name.Name
+		}
 		found, err := Read(file.Doc, fset)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		specs = append(specs, found...)
 		for _, decl := range file.Decls {
@@ -161,49 +205,26 @@ func generatePackage(pkg *packages.Package, write bool) error {
 			}
 		}
 	}
-	old, err := os.ReadFile(output)
-	if err != nil && !os.IsNotExist(err) {
-		return err
-	}
 	if len(specs) == 0 {
-		if !Owns(old) {
-			return nil
-		}
-		if !write {
-			return Stale(output)
-		}
-		return os.Remove(output)
-	}
-	if old != nil && !Owns(old) {
-		return fmt.Errorf("%s is reserved for go-lean generated code in this package", output)
+		return nil, nil
 	}
 	// Validate payloads before reserving generated names.
 	for _, spec := range specs {
 		for _, name := range spec.Cases {
 			if !defined[name] {
-				return fmt.Errorf("%s: %s requires a package-local defined payload type %s", output, spec.Name, name)
+				return nil, fmt.Errorf("%s: %s requires a package-local defined payload type %s", output, spec.Name, name)
 			}
 		}
 	}
 	for _, spec := range specs {
 		for _, name := range append([]string{spec.Name}, constructorNames(spec)...) {
 			if names[name] {
-				return fmt.Errorf("%s: generated enum declaration %s collides with another declaration", output, name)
+				return nil, fmt.Errorf("%s: generated enum declaration %s collides with another declaration", output, name)
 			}
 			names[name] = true
 		}
 	}
-	data, err := Render(pkg.Name, specs)
-	if err != nil {
-		return err
-	}
-	if Matches(old, data) {
-		return nil
-	}
-	if !write {
-		return Stale(output)
-	}
-	return genfile.WriteChanged(output, string(data))
+	return Render(pkg, specs)
 }
 
 func constructorNames(spec Spec) []string {

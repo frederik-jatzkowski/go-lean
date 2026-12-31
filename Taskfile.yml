@@ -26,7 +26,7 @@ tasks:
   gosetta:
     desc: Regenerate the compiler with Gosetta
     cmds:
-      - task: gosetta:stages
+      - '{{.GO}} tool gosetta generate ./internal/core/...'
       - '{{.GO}} run ./cmd/go-lean transpile ./internal/core/...'
 
   gosetta:check:
@@ -41,27 +41,6 @@ tasks:
       - task: gosetta
       - 'git diff --exit-code -- {{.ARTIFACTS}}'
       - 'test -z "$(git ls-files --others --exclude-standard -- {{.ARTIFACTS}})"'
-
-  gosetta:stages:
-    internal: true
-    vars:
-      FRONTEND: [selection, syntaxcheck, declarationcheck, dependencycheck]
-      PIPELINES: [frontend, normalize, lowerlean, translate]
-    cmds:
-      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/loadedgo.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/loadedgo'
-      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/filteredgo.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/middle/filteredgo'
-      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/corego.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/middle/corego'
-      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/leanmodel.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/backend/leanmodel'
-      - for: { var: FRONTEND }
-        cmd: '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/{{.ITEM}}.go'
-      - '{{.GO}} run ./tools/gosettagen/enums.go ./internal/core/frontend/filtering/model'
-      - '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/filtering.go'
-      - for: { var: PIPELINES }
-        cmd: '{{.GO}} run -tags gosetta,gosettagen ./tools/gosettagen/{{.ITEM}}.go'
 
   gosetta:test:
     desc: Run compiler tests with the Gosetta specs enabled

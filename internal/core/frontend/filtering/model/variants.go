@@ -6,31 +6,6 @@ import (
 	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-// Context and source-field arguments consume these metadata sorts directly.
-func MetadataObject(_ Context, _ lg.Object) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataFunctionMetadata(_ Context, _ lg.FunctionMetadata) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataProposition(_ Context, _ lg.Proposition) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataAbstractCallee(_ Context, _ lg.AbstractCallee) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataText(_ Context, _ lg.Text) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataIdentity(_ Context, _ lg.Identity) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataConstant(_ Context, _ lg.Constant) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
-func MetadataSelection(_ Context, _ lg.Selection) lean.Result[bool, build.Diagnostics] {
-	return lean.Ok[bool, build.Diagnostics](true)
-}
 func SkipMissing(_ Context, _ lg.Missing) lean.Result[Node, build.Diagnostics] {
 	return accepted(Empty())
 }

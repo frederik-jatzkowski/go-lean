@@ -16,15 +16,15 @@ type checker struct {
 	wordBits int
 }
 
-func (c *checker) reject(code, message string, span build.SourceSpan) {
-	c.failures = append(c.failures, build.NewDiagnostic("declarationcheck", code, message, lean.Some(span)))
+func (c *checker) reject(code, message string, span lean.Option[build.SourceSpan]) {
+	c.failures = append(c.failures, build.NewDiagnostic("declarationcheck", code, message, span))
 }
 
 func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 	c := checker{index: sf.New(program)}
 	for _, pkg := range sf.Items(program.Packages) {
 		c.wordBits = pkg.WordBits
-		var span build.SourceSpan
+		var span lean.Option[build.SourceSpan]
 		if files := sf.Items(pkg.Files); len(files) > 0 {
 			span = sf.Span(files[0])
 		}
@@ -45,7 +45,7 @@ func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {
 	return lean.Ok[bool, build.Diagnostics](true)
 }
 
-func (c *checker) laws(names map[string]bool, laws lean.List[lg.Proposition], span build.SourceSpan) {
+func (c *checker) laws(names map[string]bool, laws lean.List[lg.Proposition], span lean.Option[build.SourceSpan]) {
 	for _, law := range sf.Items(laws) {
 		if names[law.Name] {
 			c.reject("duplicate_law", "duplicate package law "+law.Name, span)
@@ -102,7 +102,7 @@ func (c *checker) declaration(node lg.Node, laws map[string]bool) {
 	}
 }
 
-func (c *checker) constant(value lg.Constant, typ lg.GoType, span build.SourceSpan) {
+func (c *checker) constant(value lg.Constant, typ lg.GoType, span lean.Option[build.SourceSpan]) {
 	if !value.Integer {
 		return
 	}
@@ -133,9 +133,9 @@ func (c *checker) constant(value lg.Constant, typ lg.GoType, span build.SourceSp
 }
 
 func (c *checker) body(node lg.Node) {
-	switchAssertions := map[build.SourceSpan]bool{}
-	switchAssignments := map[build.SourceSpan]bool{}
-	switchCalls := map[build.SourceSpan]bool{}
+	switchAssertions := map[lean.Option[build.SourceSpan]]bool{}
+	switchAssignments := map[lean.Option[build.SourceSpan]]bool{}
+	switchCalls := map[lean.Option[build.SourceSpan]]bool{}
 	sf.Walk(node, func(node lg.Node) bool {
 		if match, ok := node.Case().(lg.TypeSwitchStmt); ok {
 			if span, call, valid := sf.EnumSwitchParts(match.Assign); valid {
@@ -241,7 +241,7 @@ func (c *checker) body(node lg.Node) {
 	})
 }
 
-func (c *checker) expressionConstant(value lg.Constant, typ lg.GoType, span build.SourceSpan) {
+func (c *checker) expressionConstant(value lg.Constant, typ lg.GoType, span lean.Option[build.SourceSpan]) {
 	// An untyped intermediate can exceed machine width before its enclosing
 	// expression produces a representable value.
 	if !strings.HasPrefix(sf.Basic(typ), "untyped ") {

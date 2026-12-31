@@ -15,11 +15,11 @@ type checker struct {
 
 type call struct {
 	target uint
-	span   build.SourceSpan
+	span   lean.Option[build.SourceSpan]
 }
 
-func (c *checker) reject(code, message string, span build.SourceSpan) {
-	c.failures = append(c.failures, build.NewDiagnostic("dependencycheck", code, message, lean.Some(span)))
+func (c *checker) reject(code, message string, span lean.Option[build.SourceSpan]) {
+	c.failures = append(c.failures, build.NewDiagnostic("dependencycheck", code, message, span))
 }
 
 func Check(program lg.Program) lean.Result[bool, build.Diagnostics] {

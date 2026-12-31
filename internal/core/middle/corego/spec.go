@@ -55,7 +55,7 @@ func Spec() *gosetta.IRSpec {
 			f.Variant("Enum", f.SortField("Symbol", symbol), f.ListField("Variants", payload), f.SortField("Default", variant)),
 			f.Variant("Constant", f.SortField("Symbol", symbol), f.SortField("Value", scalar), f.SortField("Type", typ)),
 			f.Variant("Function",
-				f.Field[build.SourceSpan]("Span"),
+				f.Span(),
 				f.SortField("Symbol", symbol), f.ListField("Parameters", parameter), f.SortField("Result", typ),
 				f.SortField("Body", term), f.Field[bool]("Export"), f.Field[string]("Termination"),
 				f.ListField("Contracts", contract), f.ListField("Laws", proposition)),

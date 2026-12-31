@@ -9,7 +9,7 @@
 package filteredgo
 
 import (
-	dep1 "github.com/frederik-jatzkowski/go-lean/internal/core/build"
+	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -330,7 +330,7 @@ func MakeConstant(arg0 Symbol, arg1 ScalarValue, arg2 Type) Declaration {
 }
 
 type Function struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	Symbol      Symbol
 	Parameters  lean.List[Parameter]
 	Result      Type
@@ -342,7 +342,7 @@ type Function struct {
 }
 
 //golean:export
-func (node Function) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Function) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Function) UseSymbol() Symbol { return node.Symbol }
@@ -369,12 +369,12 @@ func (node Function) UseContracts() lean.List[Contract] { return node.Contracts 
 func (node Function) UseLaws() lean.List[Proposition] { return node.Laws }
 
 //golean:export
-func MakeFunction(arg0 dep1.SourceSpan, arg1 Symbol, arg2 lean.List[Parameter], arg3 Type, arg4 lean.List[Statement], arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
+func MakeFunction(arg0 lean.Option[build.SourceSpan], arg1 Symbol, arg2 lean.List[Parameter], arg3 Type, arg4 lean.List[Statement], arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
 	return NewDeclarationFunction(Function{Span: arg0, Symbol: arg1, Parameters: arg2, Result: arg3, Body: arg4, Export: arg5, Termination: arg6, Contracts: arg7, Laws: arg8})
 }
 
 type ValueMethod struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	Symbol      Symbol
 	Receiver    Parameter
 	Parameters  lean.List[Parameter]
@@ -387,7 +387,7 @@ type ValueMethod struct {
 }
 
 //golean:export
-func (node ValueMethod) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ValueMethod) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ValueMethod) UseSymbol() Symbol { return node.Symbol }
@@ -417,7 +417,7 @@ func (node ValueMethod) UseContracts() lean.List[Contract] { return node.Contrac
 func (node ValueMethod) UseLaws() lean.List[Proposition] { return node.Laws }
 
 //golean:export
-func MakeValueMethod(arg0 dep1.SourceSpan, arg1 Symbol, arg2 Parameter, arg3 lean.List[Parameter], arg4 Type, arg5 lean.List[Statement], arg6 bool, arg7 string, arg8 lean.List[Contract], arg9 lean.List[Proposition]) Declaration {
+func MakeValueMethod(arg0 lean.Option[build.SourceSpan], arg1 Symbol, arg2 Parameter, arg3 lean.List[Parameter], arg4 Type, arg5 lean.List[Statement], arg6 bool, arg7 string, arg8 lean.List[Contract], arg9 lean.List[Proposition]) Declaration {
 	return NewDeclarationValueMethod(ValueMethod{Span: arg0, Symbol: arg1, Receiver: arg2, Parameters: arg3, Result: arg4, Body: arg5, Export: arg6, Termination: arg7, Contracts: arg8, Laws: arg9})
 }
 

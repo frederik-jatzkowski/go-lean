@@ -31,7 +31,7 @@ func TestDiagnosticSourceLocations(t *testing.T) {
 }
 
 func TestUnknownSyntaxCollectsDescendantFindings(t *testing.T) {
-	span := build.SourceSpan{Path: "/work/source.go", Line: 2, Column: 1}
+	span := lean.Some(build.SourceSpan{Path: "/work/source.go", Line: 2, Column: 1})
 	child := loadedgo.NewNodeForStmt(loadedgo.ForStmt{Span: span})
 	children := lean.Cons(child, lean.List[loadedgo.Node]{})
 	unknown := loadedgo.MakeUnsupportedSyntax(span, "*ast.FutureNode", children)

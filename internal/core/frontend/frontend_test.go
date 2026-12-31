@@ -9,7 +9,7 @@ import (
 )
 
 func TestPipelineStopsAtSyntaxFailure(t *testing.T) {
-	loop := loadedgo.NewNodeForStmt(loadedgo.ForStmt{Span: build.SourceSpan{Path: "model.go", Line: 1, Column: 1}})
+	loop := loadedgo.NewNodeForStmt(loadedgo.ForStmt{Span: lean.Some(build.SourceSpan{Path: "model.go", Line: 1, Column: 1})})
 	source := loadedgo.Program{
 		Packages: lean.Cons(loadedgo.Package{Path: "example.test/model", Selected: true, Modeled: true, Files: lean.Cons(loadedgo.NewNodeFile(loadedgo.File{Decls: lean.Cons(loop, lean.Nil[loadedgo.Node]())}), lean.Nil[loadedgo.Node]())}, lean.Nil[loadedgo.Package]()),
 	}

@@ -6,19 +6,8 @@ import «internal».«core».«build».«build»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering»
 
+set_option linter.unusedVariables false in
 mutual
-def lowerText (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Text» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Text» := .mk field0
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataText» context node
-    pure step0
-
-def lowerIdentity (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Identity» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Identity» := .mk field0
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataIdentity» context node
-    pure step0
-
 def lowerProgram (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Program» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Program»
   | (.mk field0 _) => do
     let step0 ← lowerPackageList context field0
@@ -32,42 +21,6 @@ def lowerPackage (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-le
     let step1 ← lowerNodeList step0 field8
     let step2 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«LowerPackage» context field0 field1 field4 step1 field9 field10 field11
     pure step2
-
-def lowerObject (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Object» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14 field15 field16 field17 field18 field19) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Object» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9 field10 field11 field12 field13 field14 field15 field16 field17 field18 field19
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataObject» context node
-    pure step0
-
-def lowerFunctionMetadata (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FunctionMetadata» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«FunctionMetadata» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataFunctionMetadata» context node
-    pure step0
-
-def lowerProposition (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Proposition» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Proposition» := .mk field0 field1
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataProposition» context node
-    pure step0
-
-def lowerAbstractCallee (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AbstractCallee» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«AbstractCallee» := .mk field0 field1
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataAbstractCallee» context node
-    pure step0
-
-def lowerConstant (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Constant» := .mk field0 field1 field2 field3 field4 field5 field6 field7 field8 field9
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataConstant» context node
-    pure step0
-
-def lowerSelection (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Selection» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») Bool
-  | (.mk field0 field1 field2 field3) => do
-    let node : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«Selection» := .mk field0 field1 field2 field3
-    let step0 ← _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«MetadataSelection» context node
-    pure step0
 
 def lowerGoType (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo».«GoType» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/frontend/filtering/model».«TypeFragment»
   | .«MissingType» (.mk) => do

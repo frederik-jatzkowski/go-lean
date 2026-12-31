@@ -3,13 +3,16 @@ package sourcefacts
 import (
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lg "github.com/frederik-jatzkowski/go-lean/internal/core/frontend/loadedgo"
+	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
-func Span(node lg.Node) build.SourceSpan {
-	if n, ok := node.Case().(interface{ UseSpan() build.SourceSpan }); ok {
+func Span(node lg.Node) lean.Option[build.SourceSpan] {
+	if n, ok := node.Case().(interface {
+		UseSpan() lean.Option[build.SourceSpan]
+	}); ok {
 		return n.UseSpan()
 	}
-	return build.SourceSpan{}
+	return lean.None[build.SourceSpan]()
 }
 
 func TypeOf(node lg.Node) lg.GoType {
@@ -55,7 +58,7 @@ func EnumSwitchCall(node lg.Node) (lg.CallExpr, bool) {
 	return call, ok
 }
 
-func EnumSwitchParts(node lg.Node) (build.SourceSpan, lg.CallExpr, bool) {
+func EnumSwitchParts(node lg.Node) (lean.Option[build.SourceSpan], lg.CallExpr, bool) {
 	var expression lg.Node
 	switch n := node.Case().(type) {
 	case lg.ExprStmt:
@@ -63,13 +66,13 @@ func EnumSwitchParts(node lg.Node) (build.SourceSpan, lg.CallExpr, bool) {
 	case lg.AssignStmt:
 		args := Items(n.Rhs)
 		if len(args) != 1 {
-			return build.SourceSpan{}, lg.CallExpr{}, false
+			return lean.None[build.SourceSpan](), lg.CallExpr{}, false
 		}
 		expression = args[0]
 	}
 	assertion, ok := expression.Case().(lg.TypeAssertExpr)
 	if !ok {
-		return build.SourceSpan{}, lg.CallExpr{}, false
+		return lean.None[build.SourceSpan](), lg.CallExpr{}, false
 	}
 	call, ok := assertion.Operand.Case().(lg.CallExpr)
 	return assertion.Span, call, ok

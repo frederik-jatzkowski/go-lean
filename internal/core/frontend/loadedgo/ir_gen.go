@@ -5,7 +5,7 @@
 package loadedgo
 
 import (
-	dep1 "github.com/frederik-jatzkowski/go-lean/internal/core/build"
+	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -496,13 +496,13 @@ type Missing struct {
 func MakeMissing() Node { return NewNodeMissing(Missing{}) }
 
 type Comment struct {
-	Span  dep1.SourceSpan
+	Span  lean.Option[build.SourceSpan]
 	Slash uint
 	Text  string
 }
 
 //golean:export
-func (node Comment) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Comment) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Comment) UseSlash() uint { return node.Slash }
@@ -511,28 +511,28 @@ func (node Comment) UseSlash() uint { return node.Slash }
 func (node Comment) UseText() string { return node.Text }
 
 //golean:export
-func MakeComment(arg0 dep1.SourceSpan, arg1 uint, arg2 string) Node {
+func MakeComment(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 string) Node {
 	return NewNodeComment(Comment{Span: arg0, Slash: arg1, Text: arg2})
 }
 
 type CommentGroup struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	List lean.List[Node]
 }
 
 //golean:export
-func (node CommentGroup) UseSpan() dep1.SourceSpan { return node.Span }
+func (node CommentGroup) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node CommentGroup) UseList() lean.List[Node] { return node.List }
 
 //golean:export
-func MakeCommentGroup(arg0 dep1.SourceSpan, arg1 lean.List[Node]) Node {
+func MakeCommentGroup(arg0 lean.Option[build.SourceSpan], arg1 lean.List[Node]) Node {
 	return NewNodeCommentGroup(CommentGroup{Span: arg0, List: arg1})
 }
 
 type Field struct {
-	Span           dep1.SourceSpan
+	Span           lean.Option[build.SourceSpan]
 	Doc            Node
 	Names          lean.List[Node]
 	TypeSyntax     Node
@@ -542,7 +542,7 @@ type Field struct {
 }
 
 //golean:export
-func (node Field) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Field) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Field) UseDoc() Node { return node.Doc }
@@ -563,19 +563,19 @@ func (node Field) UseComment() Node { return node.Comment }
 func (node Field) UseImplicitObject() uint { return node.ImplicitObject }
 
 //golean:export
-func MakeField(arg0 dep1.SourceSpan, arg1 Node, arg2 lean.List[Node], arg3 Node, arg4 Node, arg5 Node, arg6 uint) Node {
+func MakeField(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 lean.List[Node], arg3 Node, arg4 Node, arg5 Node, arg6 uint) Node {
 	return NewNodeField(Field{Span: arg0, Doc: arg1, Names: arg2, TypeSyntax: arg3, Tag: arg4, Comment: arg5, ImplicitObject: arg6})
 }
 
 type FieldList struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	Opening uint
 	List    lean.List[Node]
 	Closing uint
 }
 
 //golean:export
-func (node FieldList) UseSpan() dep1.SourceSpan { return node.Span }
+func (node FieldList) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node FieldList) UseOpening() uint { return node.Opening }
@@ -587,12 +587,12 @@ func (node FieldList) UseList() lean.List[Node] { return node.List }
 func (node FieldList) UseClosing() uint { return node.Closing }
 
 //golean:export
-func MakeFieldList(arg0 dep1.SourceSpan, arg1 uint, arg2 lean.List[Node], arg3 uint) Node {
+func MakeFieldList(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 lean.List[Node], arg3 uint) Node {
 	return NewNodeFieldList(FieldList{Span: arg0, Opening: arg1, List: arg2, Closing: arg3})
 }
 
 type BadExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	From     uint
 	To       uint
 	Type     GoType
@@ -601,7 +601,7 @@ type BadExpr struct {
 }
 
 //golean:export
-func (node BadExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BadExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BadExpr) UseFrom() uint { return node.From }
@@ -619,12 +619,12 @@ func (node BadExpr) UseConstant() Constant { return node.Constant }
 func (node BadExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeBadExpr(arg0 dep1.SourceSpan, arg1 uint, arg2 uint, arg3 GoType, arg4 Constant, arg5 bool) Node {
+func MakeBadExpr(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 uint, arg3 GoType, arg4 Constant, arg5 bool) Node {
 	return NewNodeBadExpr(BadExpr{Span: arg0, From: arg1, To: arg2, Type: arg3, Constant: arg4, IsType: arg5})
 }
 
 type Ident struct {
-	Span             dep1.SourceSpan
+	Span             lean.Option[build.SourceSpan]
 	NamePos          uint
 	Name             string
 	Type             GoType
@@ -637,7 +637,7 @@ type Ident struct {
 }
 
 //golean:export
-func (node Ident) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Ident) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Ident) UseNamePos() uint { return node.NamePos }
@@ -667,12 +667,12 @@ func (node Ident) UseTypeArguments() lean.List[GoType] { return node.TypeArgumen
 func (node Ident) UseInstantiatedType() GoType { return node.InstantiatedType }
 
 //golean:export
-func MakeIdent(arg0 dep1.SourceSpan, arg1 uint, arg2 string, arg3 GoType, arg4 Constant, arg5 bool, arg6 uint, arg7 bool, arg8 lean.List[GoType], arg9 GoType) Node {
+func MakeIdent(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 string, arg3 GoType, arg4 Constant, arg5 bool, arg6 uint, arg7 bool, arg8 lean.List[GoType], arg9 GoType) Node {
 	return NewNodeIdent(Ident{Span: arg0, NamePos: arg1, Name: arg2, Type: arg3, Constant: arg4, IsType: arg5, Object: arg6, Definition: arg7, TypeArguments: arg8, InstantiatedType: arg9})
 }
 
 type Ellipsis struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	EllipsisPos uint
 	Elt         Node
 	Type        GoType
@@ -681,7 +681,7 @@ type Ellipsis struct {
 }
 
 //golean:export
-func (node Ellipsis) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Ellipsis) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Ellipsis) UseEllipsisPos() uint { return node.EllipsisPos }
@@ -699,12 +699,12 @@ func (node Ellipsis) UseConstant() Constant { return node.Constant }
 func (node Ellipsis) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeEllipsis(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
+func MakeEllipsis(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
 	return NewNodeEllipsis(Ellipsis{Span: arg0, EllipsisPos: arg1, Elt: arg2, Type: arg3, Constant: arg4, IsType: arg5})
 }
 
 type BasicLit struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	ValuePos uint
 	ValueEnd uint
 	Kind     string
@@ -715,7 +715,7 @@ type BasicLit struct {
 }
 
 //golean:export
-func (node BasicLit) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BasicLit) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BasicLit) UseValuePos() uint { return node.ValuePos }
@@ -739,12 +739,12 @@ func (node BasicLit) UseConstant() Constant { return node.Constant }
 func (node BasicLit) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeBasicLit(arg0 dep1.SourceSpan, arg1 uint, arg2 uint, arg3 string, arg4 string, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeBasicLit(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 uint, arg3 string, arg4 string, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeBasicLit(BasicLit{Span: arg0, ValuePos: arg1, ValueEnd: arg2, Kind: arg3, Text: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type FuncLit struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	TypeSyntax Node
 	Body       Node
 	Type       GoType
@@ -753,7 +753,7 @@ type FuncLit struct {
 }
 
 //golean:export
-func (node FuncLit) UseSpan() dep1.SourceSpan { return node.Span }
+func (node FuncLit) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node FuncLit) UseTypeSyntax() Node { return node.TypeSyntax }
@@ -771,12 +771,12 @@ func (node FuncLit) UseConstant() Constant { return node.Constant }
 func (node FuncLit) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeFuncLit(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
+func MakeFuncLit(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
 	return NewNodeFuncLit(FuncLit{Span: arg0, TypeSyntax: arg1, Body: arg2, Type: arg3, Constant: arg4, IsType: arg5})
 }
 
 type CompositeLit struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	TypeSyntax Node
 	Lbrace     uint
 	Elts       lean.List[Node]
@@ -787,7 +787,7 @@ type CompositeLit struct {
 }
 
 //golean:export
-func (node CompositeLit) UseSpan() dep1.SourceSpan { return node.Span }
+func (node CompositeLit) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node CompositeLit) UseTypeSyntax() Node { return node.TypeSyntax }
@@ -811,12 +811,12 @@ func (node CompositeLit) UseConstant() Constant { return node.Constant }
 func (node CompositeLit) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeCompositeLit(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeCompositeLit(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeCompositeLit(CompositeLit{Span: arg0, TypeSyntax: arg1, Lbrace: arg2, Elts: arg3, Rbrace: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type ParenExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Lparen   uint
 	Operand  Node
 	Rparen   uint
@@ -826,7 +826,7 @@ type ParenExpr struct {
 }
 
 //golean:export
-func (node ParenExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ParenExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ParenExpr) UseLparen() uint { return node.Lparen }
@@ -847,12 +847,12 @@ func (node ParenExpr) UseConstant() Constant { return node.Constant }
 func (node ParenExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeParenExpr(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 uint, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeParenExpr(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 uint, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeParenExpr(ParenExpr{Span: arg0, Lparen: arg1, Operand: arg2, Rparen: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type SelectorExpr struct {
-	Span      dep1.SourceSpan
+	Span      lean.Option[build.SourceSpan]
 	Base      Node
 	Selector  Node
 	Type      GoType
@@ -863,7 +863,7 @@ type SelectorExpr struct {
 }
 
 //golean:export
-func (node SelectorExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node SelectorExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node SelectorExpr) UseBase() Node { return node.Base }
@@ -887,12 +887,12 @@ func (node SelectorExpr) UseObject() uint { return node.Object }
 func (node SelectorExpr) UseSelection() Selection { return node.Selection }
 
 //golean:export
-func MakeSelectorExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool, arg6 uint, arg7 Selection) Node {
+func MakeSelectorExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool, arg6 uint, arg7 Selection) Node {
 	return NewNodeSelectorExpr(SelectorExpr{Span: arg0, Base: arg1, Selector: arg2, Type: arg3, Constant: arg4, IsType: arg5, Object: arg6, Selection: arg7})
 }
 
 type IndexExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Operand  Node
 	Lbrack   uint
 	Index    Node
@@ -903,7 +903,7 @@ type IndexExpr struct {
 }
 
 //golean:export
-func (node IndexExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node IndexExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node IndexExpr) UseOperand() Node { return node.Operand }
@@ -927,12 +927,12 @@ func (node IndexExpr) UseConstant() Constant { return node.Constant }
 func (node IndexExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeIndexExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node, arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeIndexExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node, arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeIndexExpr(IndexExpr{Span: arg0, Operand: arg1, Lbrack: arg2, Index: arg3, Rbrack: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type IndexListExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Operand  Node
 	Lbrack   uint
 	Indices  lean.List[Node]
@@ -943,7 +943,7 @@ type IndexListExpr struct {
 }
 
 //golean:export
-func (node IndexListExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node IndexListExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node IndexListExpr) UseOperand() Node { return node.Operand }
@@ -967,12 +967,12 @@ func (node IndexListExpr) UseConstant() Constant { return node.Constant }
 func (node IndexListExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeIndexListExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeIndexListExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeIndexListExpr(IndexListExpr{Span: arg0, Operand: arg1, Lbrack: arg2, Indices: arg3, Rbrack: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type SliceExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Operand  Node
 	Lbrack   uint
 	Low      Node
@@ -986,7 +986,7 @@ type SliceExpr struct {
 }
 
 //golean:export
-func (node SliceExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node SliceExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node SliceExpr) UseOperand() Node { return node.Operand }
@@ -1019,12 +1019,12 @@ func (node SliceExpr) UseConstant() Constant { return node.Constant }
 func (node SliceExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeSliceExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node, arg4 Node, arg5 Node, arg6 bool, arg7 uint, arg8 GoType, arg9 Constant, arg10 bool) Node {
+func MakeSliceExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node, arg4 Node, arg5 Node, arg6 bool, arg7 uint, arg8 GoType, arg9 Constant, arg10 bool) Node {
 	return NewNodeSliceExpr(SliceExpr{Span: arg0, Operand: arg1, Lbrack: arg2, Low: arg3, High: arg4, Max: arg5, Slice3: arg6, Rbrack: arg7, Type: arg8, Constant: arg9, IsType: arg10})
 }
 
 type TypeAssertExpr struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Operand    Node
 	Lparen     uint
 	TypeSyntax Node
@@ -1035,7 +1035,7 @@ type TypeAssertExpr struct {
 }
 
 //golean:export
-func (node TypeAssertExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node TypeAssertExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node TypeAssertExpr) UseOperand() Node { return node.Operand }
@@ -1059,12 +1059,12 @@ func (node TypeAssertExpr) UseConstant() Constant { return node.Constant }
 func (node TypeAssertExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeTypeAssertExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node, arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeTypeAssertExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node, arg4 uint, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeTypeAssertExpr(TypeAssertExpr{Span: arg0, Operand: arg1, Lparen: arg2, TypeSyntax: arg3, Rparen: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type CallExpr struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	Fun         Node
 	Lparen      uint
 	Args        lean.List[Node]
@@ -1076,7 +1076,7 @@ type CallExpr struct {
 }
 
 //golean:export
-func (node CallExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node CallExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node CallExpr) UseFun() Node { return node.Fun }
@@ -1103,12 +1103,12 @@ func (node CallExpr) UseConstant() Constant { return node.Constant }
 func (node CallExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeCallExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 uint, arg6 GoType, arg7 Constant, arg8 bool) Node {
+func MakeCallExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 lean.List[Node], arg4 uint, arg5 uint, arg6 GoType, arg7 Constant, arg8 bool) Node {
 	return NewNodeCallExpr(CallExpr{Span: arg0, Fun: arg1, Lparen: arg2, Args: arg3, EllipsisPos: arg4, Rparen: arg5, Type: arg6, Constant: arg7, IsType: arg8})
 }
 
 type StarExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Star     uint
 	Operand  Node
 	Type     GoType
@@ -1117,7 +1117,7 @@ type StarExpr struct {
 }
 
 //golean:export
-func (node StarExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node StarExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node StarExpr) UseStar() uint { return node.Star }
@@ -1135,12 +1135,12 @@ func (node StarExpr) UseConstant() Constant { return node.Constant }
 func (node StarExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeStarExpr(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
+func MakeStarExpr(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 GoType, arg4 Constant, arg5 bool) Node {
 	return NewNodeStarExpr(StarExpr{Span: arg0, Star: arg1, Operand: arg2, Type: arg3, Constant: arg4, IsType: arg5})
 }
 
 type UnaryExpr struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	OperatorPos uint
 	Operator    string
 	Operand     Node
@@ -1150,7 +1150,7 @@ type UnaryExpr struct {
 }
 
 //golean:export
-func (node UnaryExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node UnaryExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node UnaryExpr) UseOperatorPos() uint { return node.OperatorPos }
@@ -1171,12 +1171,12 @@ func (node UnaryExpr) UseConstant() Constant { return node.Constant }
 func (node UnaryExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeUnaryExpr(arg0 dep1.SourceSpan, arg1 uint, arg2 string, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeUnaryExpr(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 string, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeUnaryExpr(UnaryExpr{Span: arg0, OperatorPos: arg1, Operator: arg2, Operand: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type BinaryExpr struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	Left        Node
 	OperatorPos uint
 	Operator    string
@@ -1187,7 +1187,7 @@ type BinaryExpr struct {
 }
 
 //golean:export
-func (node BinaryExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BinaryExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BinaryExpr) UseLeft() Node { return node.Left }
@@ -1211,12 +1211,12 @@ func (node BinaryExpr) UseConstant() Constant { return node.Constant }
 func (node BinaryExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeBinaryExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 string, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeBinaryExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 string, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeBinaryExpr(BinaryExpr{Span: arg0, Left: arg1, OperatorPos: arg2, Operator: arg3, Right: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type KeyValueExpr struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Key      Node
 	Colon    uint
 	Value    Node
@@ -1226,7 +1226,7 @@ type KeyValueExpr struct {
 }
 
 //golean:export
-func (node KeyValueExpr) UseSpan() dep1.SourceSpan { return node.Span }
+func (node KeyValueExpr) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node KeyValueExpr) UseKey() Node { return node.Key }
@@ -1247,12 +1247,12 @@ func (node KeyValueExpr) UseConstant() Constant { return node.Constant }
 func (node KeyValueExpr) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeKeyValueExpr(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeKeyValueExpr(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeKeyValueExpr(KeyValueExpr{Span: arg0, Key: arg1, Colon: arg2, Value: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type ArrayType struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Lbrack   uint
 	Len      Node
 	Elt      Node
@@ -1262,7 +1262,7 @@ type ArrayType struct {
 }
 
 //golean:export
-func (node ArrayType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ArrayType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ArrayType) UseLbrack() uint { return node.Lbrack }
@@ -1283,12 +1283,12 @@ func (node ArrayType) UseConstant() Constant { return node.Constant }
 func (node ArrayType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeArrayType(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeArrayType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeArrayType(ArrayType{Span: arg0, Lbrack: arg1, Len: arg2, Elt: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type StructType struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Struct     uint
 	Fields     Node
 	Incomplete bool
@@ -1298,7 +1298,7 @@ type StructType struct {
 }
 
 //golean:export
-func (node StructType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node StructType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node StructType) UseStruct() uint { return node.Struct }
@@ -1319,12 +1319,12 @@ func (node StructType) UseConstant() Constant { return node.Constant }
 func (node StructType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeStructType(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 bool, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeStructType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 bool, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeStructType(StructType{Span: arg0, Struct: arg1, Fields: arg2, Incomplete: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type FuncType struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Func       uint
 	TypeParams Node
 	Params     Node
@@ -1335,7 +1335,7 @@ type FuncType struct {
 }
 
 //golean:export
-func (node FuncType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node FuncType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node FuncType) UseFunc() uint { return node.Func }
@@ -1359,12 +1359,12 @@ func (node FuncType) UseConstant() Constant { return node.Constant }
 func (node FuncType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeFuncType(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeFuncType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeFuncType(FuncType{Span: arg0, Func: arg1, TypeParams: arg2, Params: arg3, Results: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type InterfaceType struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Interface  uint
 	Methods    Node
 	Incomplete bool
@@ -1374,7 +1374,7 @@ type InterfaceType struct {
 }
 
 //golean:export
-func (node InterfaceType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node InterfaceType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node InterfaceType) UseInterface() uint { return node.Interface }
@@ -1395,12 +1395,12 @@ func (node InterfaceType) UseConstant() Constant { return node.Constant }
 func (node InterfaceType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeInterfaceType(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 bool, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeInterfaceType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 bool, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeInterfaceType(InterfaceType{Span: arg0, Interface: arg1, Methods: arg2, Incomplete: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type MapType struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Map      uint
 	Key      Node
 	Value    Node
@@ -1410,7 +1410,7 @@ type MapType struct {
 }
 
 //golean:export
-func (node MapType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node MapType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node MapType) UseMap() uint { return node.Map }
@@ -1431,12 +1431,12 @@ func (node MapType) UseConstant() Constant { return node.Constant }
 func (node MapType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeMapType(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
+func MakeMapType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 GoType, arg5 Constant, arg6 bool) Node {
 	return NewNodeMapType(MapType{Span: arg0, Map: arg1, Key: arg2, Value: arg3, Type: arg4, Constant: arg5, IsType: arg6})
 }
 
 type ChanType struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Begin    uint
 	Arrow    uint
 	Dir      uint
@@ -1447,7 +1447,7 @@ type ChanType struct {
 }
 
 //golean:export
-func (node ChanType) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ChanType) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ChanType) UseBegin() uint { return node.Begin }
@@ -1471,18 +1471,18 @@ func (node ChanType) UseConstant() Constant { return node.Constant }
 func (node ChanType) UseIsType() bool { return node.IsType }
 
 //golean:export
-func MakeChanType(arg0 dep1.SourceSpan, arg1 uint, arg2 uint, arg3 uint, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
+func MakeChanType(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 uint, arg3 uint, arg4 Node, arg5 GoType, arg6 Constant, arg7 bool) Node {
 	return NewNodeChanType(ChanType{Span: arg0, Begin: arg1, Arrow: arg2, Dir: arg3, Value: arg4, Type: arg5, Constant: arg6, IsType: arg7})
 }
 
 type BadStmt struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	From uint
 	To   uint
 }
 
 //golean:export
-func (node BadStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BadStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BadStmt) UseFrom() uint { return node.From }
@@ -1491,34 +1491,34 @@ func (node BadStmt) UseFrom() uint { return node.From }
 func (node BadStmt) UseTo() uint { return node.To }
 
 //golean:export
-func MakeBadStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 uint) Node {
+func MakeBadStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 uint) Node {
 	return NewNodeBadStmt(BadStmt{Span: arg0, From: arg1, To: arg2})
 }
 
 type DeclStmt struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	Decl Node
 }
 
 //golean:export
-func (node DeclStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node DeclStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node DeclStmt) UseDecl() Node { return node.Decl }
 
 //golean:export
-func MakeDeclStmt(arg0 dep1.SourceSpan, arg1 Node) Node {
+func MakeDeclStmt(arg0 lean.Option[build.SourceSpan], arg1 Node) Node {
 	return NewNodeDeclStmt(DeclStmt{Span: arg0, Decl: arg1})
 }
 
 type EmptyStmt struct {
-	Span      dep1.SourceSpan
+	Span      lean.Option[build.SourceSpan]
 	Semicolon uint
 	Implicit  bool
 }
 
 //golean:export
-func (node EmptyStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node EmptyStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node EmptyStmt) UseSemicolon() uint { return node.Semicolon }
@@ -1527,19 +1527,19 @@ func (node EmptyStmt) UseSemicolon() uint { return node.Semicolon }
 func (node EmptyStmt) UseImplicit() bool { return node.Implicit }
 
 //golean:export
-func MakeEmptyStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 bool) Node {
+func MakeEmptyStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 bool) Node {
 	return NewNodeEmptyStmt(EmptyStmt{Span: arg0, Semicolon: arg1, Implicit: arg2})
 }
 
 type LabeledStmt struct {
-	Span  dep1.SourceSpan
+	Span  lean.Option[build.SourceSpan]
 	Label Node
 	Colon uint
 	Stmt  Node
 }
 
 //golean:export
-func (node LabeledStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node LabeledStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node LabeledStmt) UseLabel() Node { return node.Label }
@@ -1551,35 +1551,35 @@ func (node LabeledStmt) UseColon() uint { return node.Colon }
 func (node LabeledStmt) UseStmt() Node { return node.Stmt }
 
 //golean:export
-func MakeLabeledStmt(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node) Node {
+func MakeLabeledStmt(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node) Node {
 	return NewNodeLabeledStmt(LabeledStmt{Span: arg0, Label: arg1, Colon: arg2, Stmt: arg3})
 }
 
 type ExprStmt struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	Operand Node
 }
 
 //golean:export
-func (node ExprStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ExprStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ExprStmt) UseOperand() Node { return node.Operand }
 
 //golean:export
-func MakeExprStmt(arg0 dep1.SourceSpan, arg1 Node) Node {
+func MakeExprStmt(arg0 lean.Option[build.SourceSpan], arg1 Node) Node {
 	return NewNodeExprStmt(ExprStmt{Span: arg0, Operand: arg1})
 }
 
 type SendStmt struct {
-	Span  dep1.SourceSpan
+	Span  lean.Option[build.SourceSpan]
 	Chan  Node
 	Arrow uint
 	Value Node
 }
 
 //golean:export
-func (node SendStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node SendStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node SendStmt) UseChan() Node { return node.Chan }
@@ -1591,19 +1591,19 @@ func (node SendStmt) UseArrow() uint { return node.Arrow }
 func (node SendStmt) UseValue() Node { return node.Value }
 
 //golean:export
-func MakeSendStmt(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node) Node {
+func MakeSendStmt(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node) Node {
 	return NewNodeSendStmt(SendStmt{Span: arg0, Chan: arg1, Arrow: arg2, Value: arg3})
 }
 
 type IncDecStmt struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	Operand Node
 	TokPos  uint
 	Tok     string
 }
 
 //golean:export
-func (node IncDecStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node IncDecStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node IncDecStmt) UseOperand() Node { return node.Operand }
@@ -1615,12 +1615,12 @@ func (node IncDecStmt) UseTokPos() uint { return node.TokPos }
 func (node IncDecStmt) UseTok() string { return node.Tok }
 
 //golean:export
-func MakeIncDecStmt(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 string) Node {
+func MakeIncDecStmt(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 string) Node {
 	return NewNodeIncDecStmt(IncDecStmt{Span: arg0, Operand: arg1, TokPos: arg2, Tok: arg3})
 }
 
 type AssignStmt struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Lhs        lean.List[Node]
 	TokPos     uint
 	Tok        string
@@ -1630,7 +1630,7 @@ type AssignStmt struct {
 }
 
 //golean:export
-func (node AssignStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node AssignStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node AssignStmt) UseLhs() lean.List[Node] { return node.Lhs }
@@ -1651,18 +1651,18 @@ func (node AssignStmt) UseShort() bool { return node.Short }
 func (node AssignStmt) UseIndividual() bool { return node.Individual }
 
 //golean:export
-func MakeAssignStmt(arg0 dep1.SourceSpan, arg1 lean.List[Node], arg2 uint, arg3 string, arg4 lean.List[Node], arg5 bool, arg6 bool) Node {
+func MakeAssignStmt(arg0 lean.Option[build.SourceSpan], arg1 lean.List[Node], arg2 uint, arg3 string, arg4 lean.List[Node], arg5 bool, arg6 bool) Node {
 	return NewNodeAssignStmt(AssignStmt{Span: arg0, Lhs: arg1, TokPos: arg2, Tok: arg3, Rhs: arg4, Short: arg5, Individual: arg6})
 }
 
 type GoStmt struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	Go   uint
 	Call Node
 }
 
 //golean:export
-func (node GoStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node GoStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node GoStmt) UseGo() uint { return node.Go }
@@ -1671,18 +1671,18 @@ func (node GoStmt) UseGo() uint { return node.Go }
 func (node GoStmt) UseCall() Node { return node.Call }
 
 //golean:export
-func MakeGoStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node) Node {
+func MakeGoStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node) Node {
 	return NewNodeGoStmt(GoStmt{Span: arg0, Go: arg1, Call: arg2})
 }
 
 type DeferStmt struct {
-	Span  dep1.SourceSpan
+	Span  lean.Option[build.SourceSpan]
 	Defer uint
 	Call  Node
 }
 
 //golean:export
-func (node DeferStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node DeferStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node DeferStmt) UseDefer() uint { return node.Defer }
@@ -1691,18 +1691,18 @@ func (node DeferStmt) UseDefer() uint { return node.Defer }
 func (node DeferStmt) UseCall() Node { return node.Call }
 
 //golean:export
-func MakeDeferStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node) Node {
+func MakeDeferStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node) Node {
 	return NewNodeDeferStmt(DeferStmt{Span: arg0, Defer: arg1, Call: arg2})
 }
 
 type ReturnStmt struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	Return  uint
 	Results lean.List[Node]
 }
 
 //golean:export
-func (node ReturnStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ReturnStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ReturnStmt) UseReturn() uint { return node.Return }
@@ -1711,19 +1711,19 @@ func (node ReturnStmt) UseReturn() uint { return node.Return }
 func (node ReturnStmt) UseResults() lean.List[Node] { return node.Results }
 
 //golean:export
-func MakeReturnStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 lean.List[Node]) Node {
+func MakeReturnStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 lean.List[Node]) Node {
 	return NewNodeReturnStmt(ReturnStmt{Span: arg0, Return: arg1, Results: arg2})
 }
 
 type BranchStmt struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	TokPos uint
 	Tok    string
 	Label  Node
 }
 
 //golean:export
-func (node BranchStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BranchStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BranchStmt) UseTokPos() uint { return node.TokPos }
@@ -1735,19 +1735,19 @@ func (node BranchStmt) UseTok() string { return node.Tok }
 func (node BranchStmt) UseLabel() Node { return node.Label }
 
 //golean:export
-func MakeBranchStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 string, arg3 Node) Node {
+func MakeBranchStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 string, arg3 Node) Node {
 	return NewNodeBranchStmt(BranchStmt{Span: arg0, TokPos: arg1, Tok: arg2, Label: arg3})
 }
 
 type BlockStmt struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	Lbrace uint
 	List   lean.List[Node]
 	Rbrace uint
 }
 
 //golean:export
-func (node BlockStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BlockStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BlockStmt) UseLbrace() uint { return node.Lbrace }
@@ -1759,12 +1759,12 @@ func (node BlockStmt) UseList() lean.List[Node] { return node.List }
 func (node BlockStmt) UseRbrace() uint { return node.Rbrace }
 
 //golean:export
-func MakeBlockStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 lean.List[Node], arg3 uint) Node {
+func MakeBlockStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 lean.List[Node], arg3 uint) Node {
 	return NewNodeBlockStmt(BlockStmt{Span: arg0, Lbrace: arg1, List: arg2, Rbrace: arg3})
 }
 
 type IfStmt struct {
-	Span           dep1.SourceSpan
+	Span           lean.Option[build.SourceSpan]
 	If             uint
 	Init           Node
 	Cond           Node
@@ -1774,7 +1774,7 @@ type IfStmt struct {
 }
 
 //golean:export
-func (node IfStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node IfStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node IfStmt) UseIf() uint { return node.If }
@@ -1795,12 +1795,12 @@ func (node IfStmt) UseElse() Node { return node.Else }
 func (node IfStmt) UseHasInitializer() bool { return node.HasInitializer }
 
 //golean:export
-func MakeIfStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 bool) Node {
+func MakeIfStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 bool) Node {
 	return NewNodeIfStmt(IfStmt{Span: arg0, If: arg1, Init: arg2, Cond: arg3, Body: arg4, Else: arg5, HasInitializer: arg6})
 }
 
 type CaseClause struct {
-	Span           dep1.SourceSpan
+	Span           lean.Option[build.SourceSpan]
 	Case           uint
 	List           lean.List[Node]
 	Colon          uint
@@ -1809,7 +1809,7 @@ type CaseClause struct {
 }
 
 //golean:export
-func (node CaseClause) UseSpan() dep1.SourceSpan { return node.Span }
+func (node CaseClause) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node CaseClause) UseCase() uint { return node.Case }
@@ -1827,12 +1827,12 @@ func (node CaseClause) UseBody() lean.List[Node] { return node.Body }
 func (node CaseClause) UseImplicitObject() uint { return node.ImplicitObject }
 
 //golean:export
-func MakeCaseClause(arg0 dep1.SourceSpan, arg1 uint, arg2 lean.List[Node], arg3 uint, arg4 lean.List[Node], arg5 uint) Node {
+func MakeCaseClause(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 lean.List[Node], arg3 uint, arg4 lean.List[Node], arg5 uint) Node {
 	return NewNodeCaseClause(CaseClause{Span: arg0, Case: arg1, List: arg2, Colon: arg3, Body: arg4, ImplicitObject: arg5})
 }
 
 type SwitchStmt struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	Switch uint
 	Init   Node
 	Tag    Node
@@ -1840,7 +1840,7 @@ type SwitchStmt struct {
 }
 
 //golean:export
-func (node SwitchStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node SwitchStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node SwitchStmt) UseSwitch() uint { return node.Switch }
@@ -1855,12 +1855,12 @@ func (node SwitchStmt) UseTag() Node { return node.Tag }
 func (node SwitchStmt) UseBody() Node { return node.Body }
 
 //golean:export
-func MakeSwitchStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 Node) Node {
+func MakeSwitchStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 Node) Node {
 	return NewNodeSwitchStmt(SwitchStmt{Span: arg0, Switch: arg1, Init: arg2, Tag: arg3, Body: arg4})
 }
 
 type TypeSwitchStmt struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	Switch uint
 	Init   Node
 	Assign Node
@@ -1868,7 +1868,7 @@ type TypeSwitchStmt struct {
 }
 
 //golean:export
-func (node TypeSwitchStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node TypeSwitchStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node TypeSwitchStmt) UseSwitch() uint { return node.Switch }
@@ -1883,12 +1883,12 @@ func (node TypeSwitchStmt) UseAssign() Node { return node.Assign }
 func (node TypeSwitchStmt) UseBody() Node { return node.Body }
 
 //golean:export
-func MakeTypeSwitchStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 Node) Node {
+func MakeTypeSwitchStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 Node) Node {
 	return NewNodeTypeSwitchStmt(TypeSwitchStmt{Span: arg0, Switch: arg1, Init: arg2, Assign: arg3, Body: arg4})
 }
 
 type CommClause struct {
-	Span  dep1.SourceSpan
+	Span  lean.Option[build.SourceSpan]
 	Case  uint
 	Comm  Node
 	Colon uint
@@ -1896,7 +1896,7 @@ type CommClause struct {
 }
 
 //golean:export
-func (node CommClause) UseSpan() dep1.SourceSpan { return node.Span }
+func (node CommClause) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node CommClause) UseCase() uint { return node.Case }
@@ -1911,18 +1911,18 @@ func (node CommClause) UseColon() uint { return node.Colon }
 func (node CommClause) UseBody() lean.List[Node] { return node.Body }
 
 //golean:export
-func MakeCommClause(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 uint, arg4 lean.List[Node]) Node {
+func MakeCommClause(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 uint, arg4 lean.List[Node]) Node {
 	return NewNodeCommClause(CommClause{Span: arg0, Case: arg1, Comm: arg2, Colon: arg3, Body: arg4})
 }
 
 type SelectStmt struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	Select uint
 	Body   Node
 }
 
 //golean:export
-func (node SelectStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node SelectStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node SelectStmt) UseSelect() uint { return node.Select }
@@ -1931,12 +1931,12 @@ func (node SelectStmt) UseSelect() uint { return node.Select }
 func (node SelectStmt) UseBody() Node { return node.Body }
 
 //golean:export
-func MakeSelectStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node) Node {
+func MakeSelectStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node) Node {
 	return NewNodeSelectStmt(SelectStmt{Span: arg0, Select: arg1, Body: arg2})
 }
 
 type ForStmt struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	For  uint
 	Init Node
 	Cond Node
@@ -1945,7 +1945,7 @@ type ForStmt struct {
 }
 
 //golean:export
-func (node ForStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ForStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ForStmt) UseFor() uint { return node.For }
@@ -1963,12 +1963,12 @@ func (node ForStmt) UsePost() Node { return node.Post }
 func (node ForStmt) UseBody() Node { return node.Body }
 
 //golean:export
-func MakeForStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 Node) Node {
+func MakeForStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 Node, arg5 Node) Node {
 	return NewNodeForStmt(ForStmt{Span: arg0, For: arg1, Init: arg2, Cond: arg3, Post: arg4, Body: arg5})
 }
 
 type RangeStmt struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	For     uint
 	Key     Node
 	Value   Node
@@ -1980,7 +1980,7 @@ type RangeStmt struct {
 }
 
 //golean:export
-func (node RangeStmt) UseSpan() dep1.SourceSpan { return node.Span }
+func (node RangeStmt) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node RangeStmt) UseFor() uint { return node.For }
@@ -2007,12 +2007,12 @@ func (node RangeStmt) UseOperand() Node { return node.Operand }
 func (node RangeStmt) UseBody() Node { return node.Body }
 
 //golean:export
-func MakeRangeStmt(arg0 dep1.SourceSpan, arg1 uint, arg2 Node, arg3 Node, arg4 uint, arg5 string, arg6 uint, arg7 Node, arg8 Node) Node {
+func MakeRangeStmt(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 Node, arg3 Node, arg4 uint, arg5 string, arg6 uint, arg7 Node, arg8 Node) Node {
 	return NewNodeRangeStmt(RangeStmt{Span: arg0, For: arg1, Key: arg2, Value: arg3, TokPos: arg4, Tok: arg5, Range: arg6, Operand: arg7, Body: arg8})
 }
 
 type ImportSpec struct {
-	Span           dep1.SourceSpan
+	Span           lean.Option[build.SourceSpan]
 	Doc            Node
 	Name           Node
 	Path           Node
@@ -2022,7 +2022,7 @@ type ImportSpec struct {
 }
 
 //golean:export
-func (node ImportSpec) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ImportSpec) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ImportSpec) UseDoc() Node { return node.Doc }
@@ -2043,12 +2043,12 @@ func (node ImportSpec) UseEndPos() uint { return node.EndPos }
 func (node ImportSpec) UseImplicitObject() uint { return node.ImplicitObject }
 
 //golean:export
-func MakeImportSpec(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 uint, arg6 uint) Node {
+func MakeImportSpec(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 uint, arg6 uint) Node {
 	return NewNodeImportSpec(ImportSpec{Span: arg0, Doc: arg1, Name: arg2, Path: arg3, Comment: arg4, EndPos: arg5, ImplicitObject: arg6})
 }
 
 type ValueSpec struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Doc        Node
 	Names      lean.List[Node]
 	TypeSyntax Node
@@ -2057,7 +2057,7 @@ type ValueSpec struct {
 }
 
 //golean:export
-func (node ValueSpec) UseSpan() dep1.SourceSpan { return node.Span }
+func (node ValueSpec) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node ValueSpec) UseDoc() Node { return node.Doc }
@@ -2075,12 +2075,12 @@ func (node ValueSpec) UseValues() lean.List[Node] { return node.Values }
 func (node ValueSpec) UseComment() Node { return node.Comment }
 
 //golean:export
-func MakeValueSpec(arg0 dep1.SourceSpan, arg1 Node, arg2 lean.List[Node], arg3 Node, arg4 lean.List[Node], arg5 Node) Node {
+func MakeValueSpec(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 lean.List[Node], arg3 Node, arg4 lean.List[Node], arg5 Node) Node {
 	return NewNodeValueSpec(ValueSpec{Span: arg0, Doc: arg1, Names: arg2, TypeSyntax: arg3, Values: arg4, Comment: arg5})
 }
 
 type TypeSpec struct {
-	Span       dep1.SourceSpan
+	Span       lean.Option[build.SourceSpan]
 	Doc        Node
 	Name       Node
 	TypeParams Node
@@ -2090,7 +2090,7 @@ type TypeSpec struct {
 }
 
 //golean:export
-func (node TypeSpec) UseSpan() dep1.SourceSpan { return node.Span }
+func (node TypeSpec) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node TypeSpec) UseDoc() Node { return node.Doc }
@@ -2111,18 +2111,18 @@ func (node TypeSpec) UseTypeSyntax() Node { return node.TypeSyntax }
 func (node TypeSpec) UseComment() Node { return node.Comment }
 
 //golean:export
-func MakeTypeSpec(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 Node, arg4 uint, arg5 Node, arg6 Node) Node {
+func MakeTypeSpec(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 Node, arg4 uint, arg5 Node, arg6 Node) Node {
 	return NewNodeTypeSpec(TypeSpec{Span: arg0, Doc: arg1, Name: arg2, TypeParams: arg3, Assign: arg4, TypeSyntax: arg5, Comment: arg6})
 }
 
 type BadDecl struct {
-	Span dep1.SourceSpan
+	Span lean.Option[build.SourceSpan]
 	From uint
 	To   uint
 }
 
 //golean:export
-func (node BadDecl) UseSpan() dep1.SourceSpan { return node.Span }
+func (node BadDecl) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node BadDecl) UseFrom() uint { return node.From }
@@ -2131,12 +2131,12 @@ func (node BadDecl) UseFrom() uint { return node.From }
 func (node BadDecl) UseTo() uint { return node.To }
 
 //golean:export
-func MakeBadDecl(arg0 dep1.SourceSpan, arg1 uint, arg2 uint) Node {
+func MakeBadDecl(arg0 lean.Option[build.SourceSpan], arg1 uint, arg2 uint) Node {
 	return NewNodeBadDecl(BadDecl{Span: arg0, From: arg1, To: arg2})
 }
 
 type GenDecl struct {
-	Span   dep1.SourceSpan
+	Span   lean.Option[build.SourceSpan]
 	Doc    Node
 	TokPos uint
 	Tok    string
@@ -2146,7 +2146,7 @@ type GenDecl struct {
 }
 
 //golean:export
-func (node GenDecl) UseSpan() dep1.SourceSpan { return node.Span }
+func (node GenDecl) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node GenDecl) UseDoc() Node { return node.Doc }
@@ -2167,12 +2167,12 @@ func (node GenDecl) UseSpecs() lean.List[Node] { return node.Specs }
 func (node GenDecl) UseRparen() uint { return node.Rparen }
 
 //golean:export
-func MakeGenDecl(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 string, arg4 uint, arg5 lean.List[Node], arg6 uint) Node {
+func MakeGenDecl(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 string, arg4 uint, arg5 lean.List[Node], arg6 uint) Node {
 	return NewNodeGenDecl(GenDecl{Span: arg0, Doc: arg1, TokPos: arg2, Tok: arg3, Lparen: arg4, Specs: arg5, Rparen: arg6})
 }
 
 type FuncDecl struct {
-	Span          dep1.SourceSpan
+	Span          lean.Option[build.SourceSpan]
 	Doc           Node
 	Recv          Node
 	Name          Node
@@ -2191,7 +2191,7 @@ type FuncDecl struct {
 }
 
 //golean:export
-func (node FuncDecl) UseSpan() dep1.SourceSpan { return node.Span }
+func (node FuncDecl) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node FuncDecl) UseDoc() Node { return node.Doc }
@@ -2239,12 +2239,12 @@ func (node FuncDecl) UseResultCount() uint { return node.ResultCount }
 func (node FuncDecl) UseNamedResult() bool { return node.NamedResult }
 
 //golean:export
-func MakeFuncDecl(arg0 dep1.SourceSpan, arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 lean.List[GoType], arg8 uint, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 bool, arg14 uint, arg15 bool) Node {
+func MakeFuncDecl(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 Node, arg3 Node, arg4 Node, arg5 Node, arg6 GoType, arg7 lean.List[GoType], arg8 uint, arg9 bool, arg10 bool, arg11 bool, arg12 bool, arg13 bool, arg14 uint, arg15 bool) Node {
 	return NewNodeFuncDecl(FuncDecl{Span: arg0, Doc: arg1, Recv: arg2, Name: arg3, TypeSyntax: arg4, Body: arg5, Type: arg6, ContractTypes: arg7, Object: arg8, Generic: arg9, Variadic: arg10, HasBody: arg11, HasReceiver: arg12, ValueReceiver: arg13, ResultCount: arg14, NamedResult: arg15})
 }
 
 type File struct {
-	Span      dep1.SourceSpan
+	Span      lean.Option[build.SourceSpan]
 	Doc       Node
 	Package   uint
 	Name      Node
@@ -2257,7 +2257,7 @@ type File struct {
 }
 
 //golean:export
-func (node File) UseSpan() dep1.SourceSpan { return node.Span }
+func (node File) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node File) UseDoc() Node { return node.Doc }
@@ -2287,12 +2287,12 @@ func (node File) UseGoVersion() string { return node.GoVersion }
 func (node File) UseGenerated() bool { return node.Generated }
 
 //golean:export
-func MakeFile(arg0 dep1.SourceSpan, arg1 Node, arg2 uint, arg3 Node, arg4 lean.List[Node], arg5 uint, arg6 uint, arg7 lean.List[Node], arg8 string, arg9 bool) Node {
+func MakeFile(arg0 lean.Option[build.SourceSpan], arg1 Node, arg2 uint, arg3 Node, arg4 lean.List[Node], arg5 uint, arg6 uint, arg7 lean.List[Node], arg8 string, arg9 bool) Node {
 	return NewNodeFile(File{Span: arg0, Doc: arg1, Package: arg2, Name: arg3, Decls: arg4, FileStart: arg5, FileEnd: arg6, Comments: arg7, GoVersion: arg8, Generated: arg9})
 }
 
 type Directive struct {
-	Span    dep1.SourceSpan
+	Span    lean.Option[build.SourceSpan]
 	Tool    string
 	Name    string
 	Args    string
@@ -2301,7 +2301,7 @@ type Directive struct {
 }
 
 //golean:export
-func (node Directive) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Directive) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Directive) UseTool() string { return node.Tool }
@@ -2319,18 +2319,18 @@ func (node Directive) UseSlash() uint { return node.Slash }
 func (node Directive) UseArgsPos() uint { return node.ArgsPos }
 
 //golean:export
-func MakeDirective(arg0 dep1.SourceSpan, arg1 string, arg2 string, arg3 string, arg4 uint, arg5 uint) Node {
+func MakeDirective(arg0 lean.Option[build.SourceSpan], arg1 string, arg2 string, arg3 string, arg4 uint, arg5 uint) Node {
 	return NewNodeDirective(Directive{Span: arg0, Tool: arg1, Name: arg2, Args: arg3, Slash: arg4, ArgsPos: arg5})
 }
 
 type UnsupportedSyntax struct {
-	Span     dep1.SourceSpan
+	Span     lean.Option[build.SourceSpan]
 	Kind     string
 	Children lean.List[Node]
 }
 
 //golean:export
-func (node UnsupportedSyntax) UseSpan() dep1.SourceSpan { return node.Span }
+func (node UnsupportedSyntax) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node UnsupportedSyntax) UseKind() string { return node.Kind }
@@ -2339,6 +2339,6 @@ func (node UnsupportedSyntax) UseKind() string { return node.Kind }
 func (node UnsupportedSyntax) UseChildren() lean.List[Node] { return node.Children }
 
 //golean:export
-func MakeUnsupportedSyntax(arg0 dep1.SourceSpan, arg1 string, arg2 lean.List[Node]) Node {
+func MakeUnsupportedSyntax(arg0 lean.Option[build.SourceSpan], arg1 string, arg2 lean.List[Node]) Node {
 	return NewNodeUnsupportedSyntax(UnsupportedSyntax{Span: arg0, Kind: arg1, Children: arg2})
 }

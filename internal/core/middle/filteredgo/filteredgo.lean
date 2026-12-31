@@ -3260,7 +3260,7 @@ theorem «EnumArm».«field_size:Body» (node : «EnumArm») :
 grind_pattern «EnumArm».«field_size:Body» => node.«field:Body»
 
 structure «Function» where
-  «field:Span» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»
+  «field:Span» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)
   «field:Symbol» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
   «field:Parameters» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)
   «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type»
@@ -3271,7 +3271,7 @@ structure «Function» where
   «field:Laws» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
 
 set_option linter.unusedVariables false in
-def «Function$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
+def «Function$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») :=
   («local:0»).«field:Span»
 
 set_option linter.unusedVariables false in
@@ -3307,7 +3307,7 @@ def «Function$UseLaws» («local:0» : _root_.GoLean.«github.com/frederik-jatz
   («local:0»).«field:Laws»
 
 structure «ValueMethod» where
-  «field:Span» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»
+  «field:Span» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)
   «field:Symbol» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol»
   «field:Receiver» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»
   «field:Parameters» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)
@@ -3319,7 +3319,7 @@ structure «ValueMethod» where
   «field:Laws» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)
 
 set_option linter.unusedVariables false in
-def «ValueMethod$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
+def «ValueMethod$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») :=
   («local:0»).«field:Span»
 
 set_option linter.unusedVariables false in
@@ -3531,11 +3531,11 @@ def «MakeConstant» («local:0» : _root_.GoLean.«github.com/frederik-jatzkows
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«Constant» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Constant».mk «local:0» «local:1» «local:2»))
 
 set_option linter.unusedVariables false in
-def «MakeFunction» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:4» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
+def «MakeFunction» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:4» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«Function» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Function».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8»))
 
 set_option linter.unusedVariables false in
-def «MakeValueMethod» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:5» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:6» : _root_.Bool) («local:7» : (_root_.List _root_.UInt8)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:9» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
+def «MakeValueMethod» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Symbol») («local:2» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter») («local:3» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Parameter»)) («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Type») («local:5» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Statement»)) («local:6» : _root_.Bool) («local:7» : (_root_.List _root_.UInt8)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Contract»)) («local:9» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Declaration».«ValueMethod» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«ValueMethod».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8» «local:9»))
 
 end GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo»

@@ -3254,7 +3254,7 @@ theorem «Arm».«field_size:Next» (node : «Arm») :
 grind_pattern «Arm».«field_size:Next» => node.«field:Next»
 
 structure «Function» where
-  «field:Span» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»
+  «field:Span» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)
   «field:Symbol» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Symbol»
   «field:Parameters» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Parameter»)
   «field:Result» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Type»
@@ -3265,7 +3265,7 @@ structure «Function» where
   «field:Laws» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Proposition»)
 
 set_option linter.unusedVariables false in
-def «Function$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Function») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan» :=
+def «Function$UseSpan» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Function») : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») :=
   («local:0»).«field:Span»
 
 set_option linter.unusedVariables false in
@@ -3500,7 +3500,7 @@ def «MakeConstant» («local:0» : _root_.GoLean.«github.com/frederik-jatzkows
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Declaration».«Constant» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Constant».mk «local:0» «local:1» «local:2»))
 
 set_option linter.unusedVariables false in
-def «MakeFunction» («local:0» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan») («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Type») («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Term») («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Contract»)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Declaration» :=
+def «MakeFunction» («local:0» : (_root_.Option _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«SourceSpan»)) («local:1» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Symbol») («local:2» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Parameter»)) («local:3» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Type») («local:4» : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Term») («local:5» : _root_.Bool) («local:6» : (_root_.List _root_.UInt8)) («local:7» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Contract»)) («local:8» : (_root_.List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Proposition»)) : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Declaration» :=
   (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Declaration».«Function» (_root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Function».mk «local:0» «local:1» «local:2» «local:3» «local:4» «local:5» «local:6» «local:7» «local:8»))
 
 end GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego»

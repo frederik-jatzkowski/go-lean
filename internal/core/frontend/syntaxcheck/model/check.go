@@ -60,8 +60,8 @@ func CheckUnsupportedSyntax(node loadedgo.UnsupportedSyntax) lean.Result[bool, b
 	return reject("unsupported_syntax", node.Kind, node.Span)
 }
 
-func reject(code string, message string, span build.SourceSpan) lean.Result[bool, build.Diagnostics] {
-	issue := build.NewDiagnostic("syntaxcheck", code, message, lean.Some(span))
+func reject(code string, message string, span lean.Option[build.SourceSpan]) lean.Result[bool, build.Diagnostics] {
+	issue := build.NewDiagnostic("syntaxcheck", code, message, span)
 	return lean.Err[bool](lean.Cons(issue, build.Diagnostics{}))
 }
 

@@ -14,14 +14,6 @@ func Spec() *gosetta.LowerSpec {
 	f := gosetta.IR().LoweringFactory[model.Context](lg.Spec(), tg.Spec())
 	fromProgram := f.For[lg.Program]()
 	fromPackage := f.For[lg.Package]()
-	fromObject := f.For[lg.Object]()
-	fromFunctionMetadata := f.For[lg.FunctionMetadata]()
-	fromProposition := f.For[lg.Proposition]()
-	fromAbstractCallee := f.For[lg.AbstractCallee]()
-	fromText := f.For[lg.Text]()
-	fromIdentity := f.For[lg.Identity]()
-	fromConstant := f.For[lg.Constant]()
-	fromSelection := f.For[lg.Selection]()
 	fromMissingType := f.For[lg.MissingType]()
 	fromRecursiveType := f.For[lg.RecursiveType]()
 	fromResolvedType := f.For[lg.ResolvedType]()
@@ -100,14 +92,6 @@ func Spec() *gosetta.LowerSpec {
 			fromResolvedType.Child[model.TypeFragment](lg.ResolvedType.UseUnderlying), fromResolvedType.Child[lean.List[model.TypeFragment]](lg.ResolvedType.UseArguments),
 			fromResolvedType.Child[model.TypeFragment](lg.ResolvedType.UseReceiver), fromResolvedType.Child[lean.List[model.TypeFragment]](lg.ResolvedType.UseFields),
 			fromResolvedType.Child[lean.List[model.TypeFragment]](lg.ResolvedType.UseParameters), fromResolvedType.Child[lean.List[model.TypeFragment]](lg.ResolvedType.UseResults)),
-		fromObject.Compute(model.MetadataObject),
-		fromFunctionMetadata.Compute(model.MetadataFunctionMetadata),
-		fromProposition.Compute(model.MetadataProposition),
-		fromAbstractCallee.Compute(model.MetadataAbstractCallee),
-		fromText.Compute(model.MetadataText),
-		fromIdentity.Compute(model.MetadataIdentity),
-		fromConstant.Compute(model.MetadataConstant),
-		fromSelection.Compute(model.MetadataSelection),
 		fromMissing.Compute(model.LowerSkipMissing),
 		fromComment.Compute(model.LowerSkipComment),
 		fromCommentGroup.Compute(model.LowerSkipCommentGroup),

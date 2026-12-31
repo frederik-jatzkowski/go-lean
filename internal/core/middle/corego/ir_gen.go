@@ -9,7 +9,7 @@
 package corego
 
 import (
-	dep1 "github.com/frederik-jatzkowski/go-lean/internal/core/build"
+	build "github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	lean "github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
@@ -330,7 +330,7 @@ func MakeConstant(arg0 Symbol, arg1 ScalarValue, arg2 Type) Declaration {
 }
 
 type Function struct {
-	Span        dep1.SourceSpan
+	Span        lean.Option[build.SourceSpan]
 	Symbol      Symbol
 	Parameters  lean.List[Parameter]
 	Result      Type
@@ -342,7 +342,7 @@ type Function struct {
 }
 
 //golean:export
-func (node Function) UseSpan() dep1.SourceSpan { return node.Span }
+func (node Function) UseSpan() lean.Option[build.SourceSpan] { return node.Span }
 
 //golean:export
 func (node Function) UseSymbol() Symbol { return node.Symbol }
@@ -369,7 +369,7 @@ func (node Function) UseContracts() lean.List[Contract] { return node.Contracts 
 func (node Function) UseLaws() lean.List[Proposition] { return node.Laws }
 
 //golean:export
-func MakeFunction(arg0 dep1.SourceSpan, arg1 Symbol, arg2 lean.List[Parameter], arg3 Type, arg4 Term, arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
+func MakeFunction(arg0 lean.Option[build.SourceSpan], arg1 Symbol, arg2 lean.List[Parameter], arg3 Type, arg4 Term, arg5 bool, arg6 string, arg7 lean.List[Contract], arg8 lean.List[Proposition]) Declaration {
 	return NewDeclarationFunction(Function{Span: arg0, Symbol: arg1, Parameters: arg2, Result: arg3, Body: arg4, Export: arg5, Termination: arg6, Contracts: arg7, Laws: arg8})
 }
 

@@ -6,6 +6,7 @@ import «internal».«core».«build».«build»
 
 namespace Gosetta.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize»
 
+set_option linter.unusedVariables false in
 mutual
 def lowerProgram (context : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/normalize/model».«Context») : _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/filteredgo».«Program» → Except (List _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/build».«Diagnostic») _root_.GoLean.«github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego».«Program»
   | (.mk field0) => do

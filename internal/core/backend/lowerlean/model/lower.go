@@ -6,6 +6,7 @@ import (
 	lm "github.com/frederik-jatzkowski/go-lean/internal/core/backend/leanmodel"
 	"github.com/frederik-jatzkowski/go-lean/internal/core/build"
 	cg "github.com/frederik-jatzkowski/go-lean/internal/core/middle/corego"
+	"github.com/frederik-jatzkowski/go-lean/pkg/lean"
 )
 
 type context struct {
@@ -18,7 +19,7 @@ type context struct {
 	optionSize    bool
 	bindings      map[uint]uint
 	continuations int
-	span          build.SourceSpan
+	span          lean.Option[build.SourceSpan]
 	folds         map[string]bool
 	memberFolds   map[string]bool
 	err           error
@@ -26,8 +27,8 @@ type context struct {
 
 func (c *context) fail(message string) {
 	if c.err == nil {
-		if c.span.Path != "" {
-			c.err = fmt.Errorf("%s:%d:%d: %s", c.span.Path, c.span.Line, c.span.Column, message)
+		if span := c.span.UnwrapOr(build.SourceSpan{}); span.Path != "" {
+			c.err = fmt.Errorf("%s:%d:%d: %s", span.Path, span.Line, span.Column, message)
 			return
 		}
 		c.err = fmt.Errorf("%s: %s", c.pkg.Path, message)
@@ -237,7 +238,7 @@ func (c *context) function(fn cg.Function) []lm.Command {
 	c.span = fn.Span
 	c.bindings = make(map[uint]uint)
 	c.continuations = 0
-	defer func() { c.span = build.SourceSpan{} }()
+	defer func() { c.span = lean.None[build.SourceSpan]() }()
 	var params []lm.Term
 	var defs []lm.Command
 	for _, contract := range list(fn.Contracts) {

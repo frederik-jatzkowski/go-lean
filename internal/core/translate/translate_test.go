@@ -11,7 +11,7 @@ import (
 
 func TestPipelinePropagatesLoweringFailure(t *testing.T) {
 	fn := fg.NewDeclarationFunction(fg.Function{
-		Span:   build.SourceSpan{Path: "model.go", Line: 3, Column: 1},
+		Span:   lean.Some(build.SourceSpan{Path: "model.go", Line: 3, Column: 1}),
 		Symbol: fg.MakeSymbol("example.test/model", "Value", ""),
 		Result: fg.MakeBoolType(),
 	})

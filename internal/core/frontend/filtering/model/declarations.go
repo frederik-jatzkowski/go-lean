@@ -29,7 +29,7 @@ func Package(_ Context, path string, name string, width int, files lean.List[Nod
 	return lean.Ok[tg.Package, build.Diagnostics](tg.MakePackage(path, name, width, lean.FoldList(lean.FoldList(modelImports, lean.List[lg.Text]{}, reverseText), lean.List[tg.Text]{}, convertText), leanImports, declarations, laws(propositions)))
 }
 
-func Function(c Context, span build.SourceSpan, id uint, signature TypePart, receiver bool, signatures lean.List[TypePart], body Node) lean.Result[Node, build.Diagnostics] {
+func Function(c Context, span lean.Option[build.SourceSpan], id uint, signature TypePart, receiver bool, signatures lean.List[TypePart], body Node) lean.Result[Node, build.Diagnostics] {
 	f := object(c, id).Function
 	contracts := functionContracts(c, f.Abstract, signatures)
 	if receiver {

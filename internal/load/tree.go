@@ -51,7 +51,7 @@ func (l syntaxLoader) read(root ast.Node) loadedgo.Node {
 	if absolute, err := filepath.Abs(path); err == nil {
 		path = absolute
 	}
-	span := corebuild.SourceSpan{Path: path, Start: uint(start.Offset), End: uint(end.Offset), Line: uint(start.Line), Column: uint(start.Column)}
+	span := lean.Some(corebuild.SourceSpan{Path: path, Start: uint(start.Offset), End: uint(end.Offset), Line: uint(start.Line), Column: uint(start.Column)})
 	info := l.pkg.TypesInfo
 	var typ types.Type
 	var value types.TypeAndValue
